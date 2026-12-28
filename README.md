@@ -1,0 +1,137 @@
+# vibe-video-deepseek
+
+**用代码动画做「vibe 知识视频」的制片技能**——把《我是如何借助 AI 制作一支长视频的》的六审阅节点方法论，和当前开源 skill 生态（Remotion skills、vibe-video、chao-remotion、HyperFrames、Manim skill、anatomy 等）结合，并针对 DeepSeek 模型做了深度适配。
+
+- 方法论来源：[ploto.me · 我是如何借助 AI 制作一支长视频的](https://ploto.me/posts/how-i-made-a-long-video-with-ai/)
+- 开源参考：见 [references/10-resources.md](references/10-resources.md)
+- 核心文件：[SKILL.md](SKILL.md)（路由壳）
+
+> 非官方项目。DeepSeek 的模型名、价格与参数以 [api-docs.deepseek.com](https://api-docs.deepseek.com) 为准（本文数据截至 2026-12）。
+
+## 它解决什么
+
+一句话做 60 秒科普片已经很够用了；真正难的是**几十分钟、几百句、上千格分镜**的长视频——稿子改一句、风格换一个元素，后面全部重来。
+
+本技能把长片做成一条有门禁的流水线：
+
+| 节点 | 你要拍板的 | Agent 做的 |
+|---|---|---|
+| **N1 立项** | 讲什么、给谁看 | 列候选题、钩子、时长预算 → `brief.md` |
+| **N2 剧本冻结** | 主张与结构、批注 | 调研取证、逐字稿、事实/易懂双检 → `narration.md`（SSOT） |
+| **N3 风格冻结** | 选风格、确认元素 | 拆参考片、试镜三轮、元素表、配乐方向、合规预检 |
+| **N4 关键静帧** | 每句「意思对不对」 | 逐句分镜、静帧、批注闭环 → `storyboard.yaml` |
+| **N5 动画初版** | 按章看节奏 | 分段写场景、按章渲染、抽帧 QA、只重渲受影响段 |
+| **N6 成片放行** | 通看一遍、点发布 | 拼接、混音、终检、发布物料 |
+
+核心不变量：
+
+1. **文本 SSOT**：`narration.md` 是唯一事实源，分镜/配音/时间轴/字幕全是派生物。
+2. **句 id 永不复用**，`[locked]` 冻结段改稿不动。
+3. **一句话一个锚**：每句口播至少挂一个元素/动作，无锚句 = 画面空转。
+4. **段是渲染最小单位**：两张关键静帧之间一段，改哪里只重渲哪里（`--affected` 自动算）。
+5. **人做决策，agent 做执行**：六个节点必须由用户点头（`approve --by`），agent 不得自行通过。
+
+## DeepSeek 深度适配（不是换个 base_url 而已）
+
+| 能力 | 用法 |
+|---|---|
+| **双模型路由** | `deepseek-flash` 做 95% 的活（1M 上下文、384K 输出、**支持图像理解**、Tool Calls、JSON）；`deepseek-v4-pro` 只用于风格规范终稿与最难镜头（pro **不支持图**，且贵 3–4.5 倍） |
+| **思考强度** | 写稿/编码默认 `thinking: enabled` + `reasoning_effort: high`；批量格式活 `off`（此时才可用 temperature）；脚本 `ds.py --think` 直传 |
+| **前缀缓存** | 价格是未命中的 1/50（flash 空闲 0.02 vs 1 元/M）。`assets/deepseek/prompt-blocks.md` 给了固定消息布局：system + 项目块 + 章节块 + task，**只追加不改前缀**；`ds.py` 每次打印命中率与成本 |
+| **结构化输出** | 分镜/审校/审片全部 JSON 模式 + schema 示例；脚本落盘前校验 |
+| **视觉审帧** | 拆参考片联系表、静帧核对、抽帧体检全部走 `deepseek-flash` 看图（按图压缩到 ≤1024px、单次 ≤8 张） |
+| **内置语音** | DeepSeek TTS（`stella`/`tide`，自动语种，无逐字时间）句级切分合成；ASR（≤120s）做念错字抽检；`tts-batch` 按 `text_hash` 幂等，改稿只重配改过的句 |
+| **宿主接入** | Claude Code 用官方 Anthropic 兼容端点（`assets/deepseek/claude-code-env.sh`）；Codex/OpenCode 用 OpenAI 兼容；也可纯脚本 `scripts/ds.py` |
+
+## 安装
+
+```bash
+# 1) 放好本 skill（整目录）
+git clone <你的仓库地址> ~/projects/vibe-video-deepseek
+
+# 2) 软链接到你的 agent 宿主
+ln -s ~/projects/vibe-video-deepseek ~/.claude/skills/vibe-video-deepseek
+# 其他宿主：~/.codex/skills/、~/.config/opencode/skill/ 等（按宿主文档）
+
+# 3) 依赖：Python 3.9+、ffmpeg/ffprobe、Pillow；渲染阶段再装 Node 22+ 与 Remotion
+python3 -c "import PIL" || pip install pillow
+```
+
+**没有安装 node/Remotion 也能跑完** N1–N4 的全部内容层与校验（初始化、拆片、剧本、分镜校验、时间轴、字幕、TTS、质检）；渲染引擎按 `references/10-resources.md` 选一个装。
+
+## 配置 DeepSeek
+
+```bash
+export DEEPSEEK_API_KEY=sk-...
+# 宿主是 Claude Code 时：
+source assets/deepseek/claude-code-env.sh
+```
+
+## 快速开始
+
+```bash
+export T=~/projects/vibe-video-deepseek
+export W=~/videos/my-series
+export P=$W/episodes/demo
+
+# 初始化
+python3 $T/scripts/init_project.py --workspace $W --slug demo --title "为什么你总在低点卖出" --seconds 480
+
+# 在宿主里对新会话说：
+#   「按 vibe-video-deepseek 流程做 demo 这一集，从 N1 开始」
+# 或者手动按 SKILL.md 的 7 步命令逐步跑
+```
+
+60 秒以内的短片不需要工程，直接用 `examples/short-video-prompt.md` 的提示词走快车道。
+
+## 目录
+
+```text
+SKILL.md                         路由壳：任务分流、六节点门、铁律、命令
+README.md
+LICENSE
+references/
+  00-overview.md                 两种通道、六节点职责、角色分工
+  01-intake.md                   立项：选题、一句话主张、钩子、预算
+  02-script.md                   剧本：取证分级、逐字稿格式、双检、改稿传播链
+  03-style.md                    风格：拆片（抽帧+帧差）、试镜三轮、元素表、配乐
+  04-voice.md                    配音：方案对照、句级合成、时间戳、克隆红线
+  05-storyboard.md               分镜：keyframes/segments/shots、审帧规则、批注
+  06-motion.md                   动画：分段渲染、依赖映射、场景规范、抽帧 QA
+  07-finish.md                   收尾：混音、看板、终检、发布、归档
+  08-compliance.md               合规：字体/地图/声音/曲库/素材/代码许可
+  09-deepseek.md                 DeepSeek 适配手册（模型/缓存/JSON/视觉/语音/成本）
+  10-resources.md                开源 skill 与引擎选型
+  PIPELINE.md                    文件契约、命令参考、排障
+scripts/
+  init_project.py                建工作区与分集骨架
+  build_timeline.py              剧本解析、时间轴、分段、字幕、混音、拼接、影响面
+  check_project.py               N1–N6 门禁、点头记录、doctor、看板、--final 终检
+  ref_extract.py                 参考片抽帧、帧差峰值、联系表、密抽
+  qa_frames.py                   草渲体检：黑帧/冻结帧/时长 + 联系表
+  ds.py                          DeepSeek 客户端：chat/vision/JSON/TTS 批量/ASR/成本
+  vvcommon.py                    公共函数（TOML/JSON、YAML 精简解析、narration 解析）
+assets/
+  *.tmpl                         立项/剧本/风格规范/元素表/分镜模板
+  deepseek/models.yaml           角色→模型路由表
+  deepseek/prompt-blocks.md      缓存友好的稳定前缀与各角色 task 示例
+  deepseek/claude-code-env.sh    Claude Code 接入 DeepSeek 环境变量
+examples/
+  short-video-prompt.md          快车道一句话提示词模板与示例
+```
+
+## 关于开源项目的分工
+
+本技能是**制片层**（流程、门禁、SSOT、时间轴、DeepSeek 适配），不重复造渲染轮子：
+
+- 默认引擎 **Remotion**（配 `remotion-dev/skills`）；可选 HyperFrames / Manim / Blender / Canvas。
+- 画法风格可直接用 `chao-remotion`（小超知识视频）、`anatomy`（等轴机械）、`anidoodle`（黑板）、`lemo-opuscar`（纸笔手绘）等。
+- `ThreeFish-AI/vibe-video` 是同一题材的十阶段实现（仅 macOS），其「门禁 + 参考库 + 抽帧 QA」的做法与本技能一致；二者选其一即可，别叠着用。
+- 详细对照、安装与许可注意：[references/10-resources.md](references/10-resources.md)。
+
+## 许可与致谢
+
+- 本仓库代码与文档：MIT（见 [LICENSE](LICENSE)）。
+- 方法论改写自 [ploto《我是如何借助 AI 制作一支长视频的》](https://ploto.me/posts/how-i-made-a-long-video-with-ai/)，版权归原作者；本技能仅做结构化落地，未复制其图片与视频。
+- 引用的开源项目各自保留其许可；Remotion 对 >3 人公司需商业授权，使用前确认。
+- 本文中 DeepSeek 价格、模型名、接口能力引用自官方文档（2026-12），请以最新官方页面为准。

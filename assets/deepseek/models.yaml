@@ -1,0 +1,75 @@
+# DeepSeek 角色路由表（vibe-video-deepseek）
+# 用法：每个工序按 role 取 model / think / vision，传给 scripts/ds.py 或宿主子代理。
+# 价格与参数以 https://api-docs.deepseek.com/zh-cn/quick_start/pricing 为准（2026-12）。
+
+provider:
+  base_url: https://api.deepseek.com
+  anthropic_base_url: https://api.deepseek.com/anthropic
+  api_key_env: DEEPSEEK_API_KEY
+
+roles:
+  showrunner:                 # 主编：派活、汇总、维护 SSOT
+    model: deepseek-flash
+    think: high
+    vision: true
+  writer:                     # 撰稿
+    model: deepseek-flash
+    think: high
+    vision: false
+  critic_fact:                # 事实校验（独立会话）
+    model: deepseek-flash
+    think: high
+    vision: false
+    output: json
+  critic_easy:                # 易懂性校验（独立会话）
+    model: deepseek-flash
+    think: high
+    vision: false
+    output: json
+  art_director:               # 拆片、试镜、元素表
+    model: deepseek-flash
+    think: high
+    vision: true
+  style_architect:            # 风格规范终稿（少数架构活，可升 pro）
+    model: deepseek-v4-pro
+    think: high
+    vision: false
+  storyboarder:               # 逐句分镜
+    model: deepseek-flash
+    think: high
+    vision: true
+    output: json
+  scene_coder:                # 常规段场景代码
+    model: deepseek-flash
+    think: high
+    vision: false
+  scene_coder_hard:           # 最难镜头
+    model: deepseek-v4-pro
+    think: high
+    vision: false
+  frame_reviewer:             # 静帧/抽帧评审（看图筛问题）
+    model: deepseek-flash
+    think: low
+    vision: true
+    output: json
+  format_batch:               # 批量格式活（拆句、转 yaml、清字幕）
+    model: deepseek-flash
+    think: off
+    temperature: 0.3
+    vision: false
+  final_reviewer:             # 全片终审（独立会话）
+    model: deepseek-flash
+    think: high
+    vision: true
+    output: json
+
+# 价格（元 / 百万 token，2026-12，空闲时段；高峰时段 ×2）
+pricing_cny_per_m:
+  deepseek-flash:    { hit: 0.02, miss: 1.0, out: 4.0 }
+  deepseek-v4-pro:   { hit: 0.15, miss: 4.5, out: 13.5 }
+
+# 注意：
+# - deepseek-v4-pro 不支持图像理解；任何带图任务只能 deepseek-flash。
+# - 思考模式（默认开，effort 默认 high）下 temperature 不生效。
+# - 高峰时段：北京时间工作日（不含法定节假日）09:00-12:00、14:00-18:00；批量任务排空闲时段。
+# - 旧模型名 deepseek-chat / deepseek-reasoner 已于 2026-07-24 弃用。

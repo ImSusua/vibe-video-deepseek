@@ -1,0 +1,144 @@
+# 06 · N5 动画初版：分段渲染与按章审片
+
+N4 静帧审完，剩下的基本交给 agent 跑：按章写动画、分段渲染、抽帧、你看批注、它改。**核心纪律只有一条：改哪里，只重渲哪里。**
+
+## 1. 分段渲染架构（文章是这么做，也是本技能的硬要求）
+
+```text
+keyframe kf-001 ──seg-001──▶ kf-002 ──seg-002──▶ kf-003 ──seg-003──▶ kf-004
+   静帧            2–6 秒           静帧            …                  静帧
+```
+
+- 一段 = 两张相邻关键帧之间的过渡。每段是一个**独立的场景组件/独立渲染单元**（`Seg001.tsx`，输出 `out/seg-001.mp4`）。
+- 段之间互不依赖；段的时长由时间轴算出（两关键帧对应的句起点之差），组件通过 `durationInFrames` prop 接收。
+- 音频不进段成片：段只渲画面，旁白/配乐/音效在最后统一混。
+- 全片 = 按时间轴拼接段 + 每张关键帧停留的「静帧段」（无过渡时 `segments[].scene: null`，直接 concat 静帧图 或 用 ffmpeg 把 png 转对应帧数视频）。
+
+### 依赖映射（改了什么重渲哪些）
+
+| 改了什么 | 重渲范围 |
+|---|---|
+| 一张关键帧的静帧/构图 | 它两侧的两段 |
+| 一段动画 | 仅该段 |
+| 一句旁白的时长/字幕时间 | 这句覆盖的段，以及后面所有段时间点后移（画面不重渲，只重拼） |
+| 全局运动层/引擎设置/后期参数 | 全部段 |
+| 章标题/章节分隔卡 | 仅该章的首尾段 |
+
+因此：**改稿导致的时间变化只重拼不重渲**；只有画面内容变了才重渲段。实现上依靠 `build_timeline.py --timeline` 重新计算时间并 `--concat` 拼接；重渲段用 `--only seg-007,seg-008`。
+
+## 2. 引擎选择与工程结构
+
+系列内一次选定（`series.json` 的 `engine`），**不中途换**。默认 Remotion。
+
+| 引擎 | 何时选 | 备注 |
+|---|---|---|
+| **Remotion** | 默认；信息图、图表、卡片、2D 动效 | React 组件；`remotion-dev/skills` 作为 agent 的规范补充；3 人以上公司需商业许可 |
+| HyperFrames | 需要 HTML/CSS/GSAP 或复杂 DOM 效果 | 先写 5 帧分镜再组装；`hyperframes` 技能 |
+| Manim | 数学推导、公式、几何 | `Yusuke710/manim-skill`；节奏较慢 |
+| Blender（Python 脚本） | 3D 质感、真实材质、光池、等轴机械 | 文章用 Blender 做出高质量片；渲染慢，适合少量镜头 |
+| Three.js / Canvas | 轻量 3D 或快速原型 | 文章实测质感上限不如 Blender，先做最难的镜头再定 |
+
+Remotion 工程目录建议（`video/`）：
+
+```text
+video/
+  package.json
+  tsconfig.json
+  src/
+    Root.tsx                  # 注册所有段 Composition
+    timing.ts                 # 从 ../timeline.json 生成/读取常量（唯一时序来源）
+    theme.ts                  # 色板/字体/字号令牌（读 style-spec）
+    segments/
+      Seg001.tsx
+      Seg002.tsx
+      ...
+    components/               # 元素组件（对应 elements.yaml 的 id）
+      FigureBlock.tsx
+      NumberRoll.tsx
+      ...
+    data/
+      storyboard.generated.json   # 由 build_timeline.py 生成，勿手改
+  scripts/
+    render-seg.mjs            # npx remotion render <Comp> out/seg-NNN.mp4
+    still.mjs                 # 关键帧静帧渲染
+```
+
+每段一个 `<Composition id="seg-001" durationInFrames={...} fps={30} width={1920} height={1080}>`。
+`Root.tsx` 从 `data/storyboard.generated.json` 读每段时长，**不要手写硬编码帧数**。
+
+## 3. 场景编写规范（给 agent 的硬约束）
+
+1. **确定性**：不用 `Math.random()`、`Date.now()`；随机用 `random(seed)`（Remotion 提供）。同一帧每次渲染必须一致。
+2. **纯帧驱动**：动画由 `useCurrentFrame()` 与 `useVideoConfig()` 算；不用 CSS transition/animation 定时器，不用 `requestAnimationFrame`。
+3. **时序来自时间轴**：段内切分点用「句在段内的相对起止」（timeline 的 sentence 时间 − 段起点），不写死秒数。
+4. **一屏一事**：一个段只做一个视觉动作（一个物体变形 / 一个数字滚动 / 一次镜头推进）。要同时发生两件事就拆成两段或让一个动作做主角。
+5. **强调色唯一**：一段里 `accent` 最多出现一处（复用 `theme.ts` 的令牌，禁止裸写 hex）。
+6. **字体已加载**：用 `@remotion/google-fonts` 或本地字体 `staticFile` + `delayRender`；不用系统字体等到渲染时才发现缺字。
+7. **媒体先加载**：用 `staticFile()`，图片/视频加 `Img`/`OffthreadVideo`；不为网络 URL 直接渲染。
+8. **类型零错误**：每次改完 `npx tsc --noEmit`；`npx eslint` 不作强制，但 error 级要修。
+9. **单段代码 ≤ 300 行**；超过就抽组件到 `components/`。
+10. **不引入未冻结元素**：用到的每个视觉单位必须在 `elements.yaml` 有 id；新增先改表（升版本）再写代码。
+
+Remotion 的 API 细节（`interpolate`、`spring`、`Sequence`、`Series`、音频、字幕）优先看 `remotion-dev/skills` 的 `remotion-markup` / `remotion-best-practices`，或直接读 [remotion.dev/docs](https://www.remotion.dev/docs)。本技能不复制它的 API 文档。
+
+## 4. 渲染与拼接
+
+```bash
+# 渲染一段（段级）
+cd $P/video && npx remotion render src/index.ts seg-001 ../out/seg-001.mp4 --concurrency=4
+# 关键帧静帧
+cd $P/video && npx remotion still src/index.ts kf-001 ../storyboard/renders/kf-001.png
+
+# 按时间轴拼接（纯拼接不重渲；缺段会报出缺哪些）
+python3 $T/scripts/build_timeline.py --project $P --concat --chapter 1
+
+# 局部重渲提示：先看哪些段受影响
+python3 $T/scripts/build_timeline.py --project $P --affected seg-003
+```
+
+**并行渲染**（文章的经验）：段之间独立，天然可并行。渲染时分两批（两台机器或两个进程），段号奇偶分；拼回来按 `timeline.json` 的顺序 concat。渲染前确认所有机器的 `timeline.json` 一致（同一 hash）。
+
+## 5. 抽帧 QA（机器点名 + 定点目检）
+
+段/章渲完，先跑机器体检，再人看：
+
+```bash
+python3 $T/scripts/qa_frames.py --video out/chapter-01.mp4 --out out/qa-01.json --fps 1
+```
+
+机器查：
+
+- **黑帧**：连续 > 0.5s 的近全黑帧（允许但需要声明，如转场）。
+- **冻结帧**：连续 > 3s 画面几乎不变（静止的讲解拍可以，但需要知道）。
+- **时长**：实际时长与时间轴预算的偏差（> ±1s 告警）。
+- **抽帧图**：每秒一张拼成联系表，供人目检连续性、安全区、文字截断。
+
+人查（定点看）：转场是否顺畅、字幕有没有被挡、元素是否出画、图表数字是否与口播一致。
+
+## 6. 按章审片循环
+
+1. 每做完一章：`build_timeline.py --concat --chapter N` → 得到 `out/chapter-N.mp4`（+ 抽帧联系表）。
+2. 用户按章看（720p 就够），问题写到 `review/board.jsonl`，`stage: "N5"`、`target: "seg-007"` 或 `sentence`。
+3. agent 只改受影响的段 → 小批重渲 → 更新章成片，**不整章重做**。
+4. 每章 3 轮以内收敛；3 轮还不过多半是分镜/风格问题，退回 N4/N3 修源头，而不是继续磨代码。
+5. 全部章完成后过 N5 门 → 进入 N6（拼全片、混音）。
+
+## 7. 通过门（N5）
+
+```bash
+python3 $T/scripts/check_project.py --project $P --node N5
+```
+
+- `out/chapter-*.mp4` 覆盖所有章；`out/seg-*.mp4` 覆盖所有非空段（或已 `--concat`）。
+- `qa-*.json` 已生成且无 FAIL；每个 FAIL 已处理或在看板有豁免记录。
+- `board.jsonl` 中 N4/N5 的 meaning/content/motion 类 open 批注为 0。
+- `tsc --noEmit` 零错误记录（`video/.tsc-ok` 或 check 命令里跑）。
+- 用户点头。
+
+## 8. DeepSeek 用法
+
+- 场景编码：`deepseek-flash` 思考 `high`（默认）；一次只给它**该段的分镜 + 相关元素 + theme/timing**，不要把整集代码塞进上下文（1M 也装得下，但注意力会摊薄，改错文件）。
+- 最难的 1–2 个段（3D 质感/复杂推理动画）：单独升 `deepseek-v4-pro`，思考 `high`；产出后回归 flash 做常规段。
+- 每轮改完必须跑 `npx tsc --noEmit` 并回报错误；要求 agent「先复述要改的 2–3 个点再动手」，减少大改误伤。
+- 前缀缓存：`style-spec + elements + theme` 固定放会话最前，段代码在尾部；同一段的连续修改在同一会话里追加（命中缓存），跨段开新会话复用同一前缀。
+- 提交渲染前让它写一句 changelog 进 `video/CHANGELOG.md`（改了什么、影响哪些段）。

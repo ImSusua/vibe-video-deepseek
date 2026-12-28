@@ -1,0 +1,34 @@
+# 分镜表（N4）。字段说明见 references/05-storyboard.md。
+version: 1
+canvas: { width: 1920, height: 1080, fps: 30 }
+
+keyframes:
+  - id: kf-001
+    at_sentence: c01-s001
+    still: storyboard/renders/kf-001.png
+    screen_text: "屏幕大字"
+  - id: kf-002
+    at_sentence: c01-s002
+    still: storyboard/renders/kf-002.png
+    screen_text: "第二屏大字"
+
+segments:
+  - id: seg-001
+    keyframes: [kf-001, kf-002]
+    scene: video/src/scenes/Seg001.tsx
+    motion: "一句话描述段内动作"
+    note: ""
+
+shots:
+  - sentence: c01-s001
+    keyframe: kf-001
+    visual: "一句话画面说明"
+    anchor:
+      - element: figure.block
+        action: "从右侧走入，停在问号下"
+  - sentence: c01-s002
+    keyframe: kf-002
+    visual: "一句话画面说明"
+    anchor:
+      - element: chart.line
+        action: "从左到右画出曲线"

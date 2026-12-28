@@ -1,0 +1,170 @@
+---
+name: vibe-video-deepseek
+description: "用代码动画制作「vibe 知识视频」（AI 科普动效视频）的制片技能：以文章《我是如何借助 AI 制作一支长视频的》的六审阅节点为骨架，整合开源 skill 生态（Remotion skills、HyperFrames、Manim skill、anatomy、vibe-video、chao-remotion 等），并深度适配 DeepSeek 模型（flash/pro 双模型路由、前缀缓存、思考强度、JSON 输出、视觉审帧、内置 TTS/ASR）。Use when 用户想做 AI 知识视频、科普动画、动效解说视频、长视频、vibe 视频，或要做参考片拆解、风格冻结、关键静帧、分镜、配音、抽帧 QA、分段重渲、字幕与发布检查——即使没有点名本 skill。不用于：真人拍摄剪辑；纯文生视频/图生视频模型出片；只写文章不出视频；与视频无关的通用网页开发。"
+license: MIT
+compatibility: "需要 Python 3.9+ 与 ffmpeg/ffprobe；渲染需要 Node.js 22+ 与 Remotion（或 Manim / HyperFrames 等引擎，按系列选定）。默认以 DeepSeek API 为模型后端：Claude Code / Codex / OpenCode 等宿主可通过 Anthropic 兼容端点接入（见 assets/deepseek/claude-code-env.sh），也可用 scripts/ds.py 直接调用。"
+metadata:
+  version: "0.1.0"
+  author: "vibe-video-deepseek"
+  model: "DeepSeek-V4.1-Flash / DeepSeek-V4-Pro"
+allowed-tools: Read Write Edit Glob Grep Bash
+---
+
+# vibe-video-deepseek：vibe 知识视频制片技能（路由壳）
+
+本文件是**路由层**：阶段规格在 `references/NN-*.md`，可执行脚本在 `scripts/`，模板在 `assets/`。
+原则只有三条：**单一事实源（SSOT）**、**六个审阅节点**、**改哪里只重渲哪里**。
+
+路径变量（唯一定义处 [references/PIPELINE.md](references/PIPELINE.md)）：
+`$T` = 本 skill 根目录（本文件所在目录）；`$W` = 工作区（含 `series.json`）；`$P` = 分集工程 `$W/episodes/<slug>`；
+`$DS` = `python3 $T/scripts`。
+
+## 先判任务类型
+
+| 任务 | 走法 | 先读 |
+|---|---|---|
+| 60 秒内短片 / 一句话试水 | **快车道**：不建工程，直接按「参考 → 提示词 → 出片 → 自审」做（模板见 [examples/short-video-prompt.md](examples/short-video-prompt.md)） | [references/00-overview.md](references/00-overview.md) §快车道 |
+| 3 分钟以上长片 / 要可维护 | 完整流水线，六节点逐个过门（见下） | [00](references/00-overview.md) |
+| 拿到参考片要拆解 | `ref_extract.py` 抽帧 + 帧差找峰值 → 按 [03](references/03-style.md) 写拆片报告 | [03](references/03-style.md) |
+| 已有工程改稿 | 只改 `script/narration.md` → `build` → `check` → 重配音受影响句 → `timeline` → 局部重渲 | [02](references/02-script.md) §改稿 |
+| 只改画面 | 改对应 `seg-NN` 场景 → 只渲该段 → 合章 → 抽帧 QA | [06](references/06-motion.md) §分段增量 |
+| 审片 / 处理批注 | 批注进 `review/board.jsonl`，逐条闭环，再按上两行执行 | [07](references/07-finish.md) §看板 |
+| 配音与字幕 | 句级 TTS（默认 DeepSeek TTS 或 edge-tts）→ 时长 manifest → 字级对齐 → srt/vtt | [04](references/04-voice.md) |
+| 风格 / 元素还没定 | 走「试镜」三轮：画法 → 工具 → 质感；冻结 `style-spec.md` 与 `elements.yaml` | [03](references/03-style.md) |
+| 选引擎 / 选开源 skill | 查对照表，系列内一次选定、不中途换 | [10](references/10-resources.md) |
+| 合规预检 / 发布前 | 逐项过清单：字体、地图、声音、曲库、代码许可、素材 | [08](references/08-compliance.md) |
+| 模型/成本/缓存调参 | 查 DeepSeek 适配手册（路由、前缀缓存、思考强度、JSON、视觉、TTS） | [09](references/09-deepseek.md) |
+| 环境排障 | `python3 $T/scripts/check_project.py --doctor` | [PIPELINE.md](references/PIPELINE.md) §排障 |
+
+## 六个审阅节点（硬门，不过不进下一步）
+
+| 节点 | 通过条件（门） | 记录 |
+|---|---|---|
+| **N1 立项** | `brief.md` 五节齐：讲什么 / 给谁看 / 一句话主张 / 钩子与结构 / 时长预算 | `approve N1` |
+| **N2 剧本冻结** | `narration.md` 逐句可回溯、事实校验零 FAIL、锁定段已标 `[locked]` | `approve N2` |
+| **N3 风格冻结** | 试镜片段（开头 1 分钟）通过；`style-spec.md` + `elements.yaml` + 配乐方向已定；合规预检无 RED | `approve N3` |
+| **N4 关键静帧** | 每句一帧、分镜覆盖 100%、意思先对再看好看；静帧批注全部 closed | `approve N4` |
+| **N5 动画初版** | 按章渲染完成；`qa_frames.py` 零 FAIL；每章批注 closed（每章 ≤3 轮） | `approve N5` |
+| **N6 成片放行** | 全片审阅版（旁白+音效+配乐）通看一遍；`check_project.py --project $P --final` 全 PASS | `approve N6` |
+
+「点头」必须由**用户**做出；agent 不得自行 approve，也不得在用户没点头时推进到配音/终渲（草稿试跑除外，记 `--draft`）。
+
+## 铁律（不变量）
+
+1. **文本 SSOT**：`script/narration.md` 是全片唯一事实源；分镜、配音、时间轴、字幕都是从它派生的产物。改稿从 narration 开始，绝不反向手改 timeline/字幕。
+2. **句 id 永不复用**：`c01-s001` 形如 `章-句`；删句留空号，不重排；`[locked]` 段冻结（事实、措辞都锁）——改稿只动未锁定句。
+3. **一句话一个锚**：每句口播在分镜里至少有一个 `anchor`（元素 id + 动作），无锚句 = 画面空转，`check_project.py` 直接 FAIL。
+4. **段是渲染最小单位**：两个关键静帧之间为一段（`seg-NN`）；改一张静帧只重渲它相邻两段。时间轴、分镜、场景文件名必须共用同一套 `seg` 编号。
+5. **风格先于量产**：`style-spec.md` 冻结前不写任何成片场景；冻结后不得私自引入新色板/新字体/新构图。
+6. **合规红线**：字体只用可商用开源字体；地图一律用审图号标准地图；他人声音须书面授权；曲库逐首核许可；生成式画面（生图/文生视频）必须标注且不得冒充实拍。
+7. **人做决策，agent 做执行**：选题、风格取舍、静帧「意思对不对」、成片放行四类判断归用户；不替用户拍板。
+
+## 目录结构（单集）
+
+```text
+$W/
+├── series.json                    # 系列级：引擎、色板、字体、语言、默认音色
+└── episodes/<slug>/
+    ├── project.toml               # 本集配置（slug/title/lang/engine/预算）
+    ├── brief.md                   # N1 立项
+    ├── research/                  # 调研取证与来源清单
+    ├── script/
+    │   ├── narration.md           # 逐字稿 SSOT（句 id + [locked]）
+    │   └── narration.json         # build 派生
+    ├── style/
+    │   ├── reference-report.md    # 拆片报告（可选）
+    │   ├── style-spec.md          # 风格规范（冻结）
+    │   ├── elements.yaml          # 元素表（冻结）
+    │   └── pilot/                 # 试镜片段
+    ├── storyboard/
+    │   ├── storyboard.yaml        # 逐句分镜（shots）+ 分段（segments）
+    │   └── renders/               # 关键静帧 c01-s001.png
+    ├── audio/
+    │   ├── manifest.json          # 句级时长与路径
+    │   └── clips/                 # 每句一个 wav
+    ├── timeline.json              # 由 build_timeline.py 生成
+    ├── video/                     # 渲染工程（Remotion 等）
+    ├── review/
+    │   ├── board.jsonl            # 问题看板（一问题一行）
+    │   └── approvals.json         # 六节点点头记录
+    └── out/                       # draft / chapter / final / 字幕
+```
+
+## 工作流（长片，按顺序执行）
+
+```bash
+export T=/path/to/vibe-video-deepseek          # 本 skill 根
+export W=/path/to/workspace                    # 工作区
+export S=episode-slug                          # 分集 slug
+export P=$W/episodes/$S
+
+# 0) 初始化（仅首次）
+python3 $T/scripts/init_project.py --workspace $W --slug $S --title "本集标题" --lang zh
+
+# 1) N1 立项：写 brief.md，用户点头
+python3 $T/scripts/check_project.py --project $P --node N1 --approve --by "用户原话"
+
+# 2) N2 剧本：写 research/ → narration.md → build → check → 用户点头
+python3 $T/scripts/build_timeline.py --project $P --script      # narration.md → narration.json
+python3 $T/scripts/check_project.py --project $P --node N2
+
+# 3) N3 风格：拆参考片 → 试镜 → style-spec.md + elements.yaml → 用户点头
+python3 $T/scripts/ref_extract.py --video ref.mp4 --out style/ref-frames --sheet 12
+
+# 4) N4 关键静帧：storyboard.yaml + 静帧 → 用户逐句审 → 点头
+python3 $T/scripts/check_project.py --project $P --node N4
+
+# 5) 配音：句级合成 → manifest → 对齐（字级可选）→ 时间轴/分段/字幕
+python3 $T/scripts/ds.py tts --text-file audio/clips/c01-s001.txt --out audio/clips/c01-s001.wav
+python3 $T/scripts/build_timeline.py --project $P --timeline --captions
+
+# 6) N5 动画：按 segments 写场景 → 按章渲染 → 抽帧 QA → 用户按章审
+python3 $T/scripts/qa_frames.py --video out/chapter-01.mp4 --out out/qa-01.json
+python3 $T/scripts/check_project.py --project $P --node N5
+
+# 7) N6 成片：全片拼接混音 → 审阅版 → 用户点头 → 终渲 → 发布前检查
+python3 $T/scripts/check_project.py --project $P --final
+```
+
+每步报错就修，修完**重跑同一条命令**直到 PASS；不要跳过门继续往下做。
+
+## DeepSeek 适配速查（详见 [09](references/09-deepseek.md)）
+
+| 场景 | 模型 / 设置 | 要点 |
+|---|---|---|
+| 默认主力（写稿、分镜、场景代码、拆片、审美） | `deepseek-flash`，思考 `high` | 1M 上下文、384K 输出、支持图像理解与 Tool Calls |
+| 架构级难题（风格规范、最难镜头） | `deepseek-v4-pro`，思考 `high` | 只用于关键少数，成本约 flash 的 3–4.5 倍 |
+| 批量格式活（拆句、清字幕、转 yaml、压缩摘要） | `deepseek-flash`，`thinking:disabled` 或 effort `low` | 关思考后可用 `temperature`；快且省 |
+| 审帧 / 看静帧 / 拆参考片 | `deepseek-flash` + 图片块 | 抽帧压到长边 ≤1024px、单次 ≤8 张；pro 不支持图 |
+| 结构化产物（storyboard/elements/审片 JSON） | `response_format={"type":"json_object"}` | 提示词里必须出现 "json" 和格式示例；给足 max_tokens |
+| 长上下文省钱 | 前缀缓存 | 稳定内容（规范/元素表/参考摘要）放最前，变动内容放最后；多轮只追加不改写前缀 |
+| 配音 / 字幕 | DeepSeek TTS（stella/tide）或 edge-tts | 句级切分合成，天然得到句级时间；无字级时间戳，字级用 ASR 或比例估算 |
+| 宿主接入 | Anthropic 兼容端点 | `ANTHROPIC_BASE_URL=https://api.deepseek.com/anthropic`，`ANTHROPIC_MODEL=deepseek-flash[1m]` |
+
+## 阶段规格索引
+
+| 文件 | 内容 |
+|---|---|
+| [00-overview.md](references/00-overview.md) | 两种通道（快车道/长片）、六节点、角色分工、交付物 |
+| [01-intake.md](references/01-intake.md) | 立项：选题来源、一句话主张、钩子、时长预算、brief 模板 |
+| [02-script.md](references/02-script.md) | 剧本冻结：调研、逐字稿格式、事实/易懂双检、锁定与改稿传播 |
+| [03-style.md](references/03-style.md) | 风格冻结：拆参考片（抽帧法）、试镜三轮、元素表、配乐方向 |
+| [04-voice.md](references/04-voice.md) | 配音：音色、句级合成、时间戳、两档配音、字幕对齐 |
+| [05-storyboard.md](references/05-storyboard.md) | 关键静帧：逐句分镜、静帧生成、审帧规则、批注格式 |
+| [06-motion.md](references/06-motion.md) | 动画初版：分段渲染架构、场景编写规范、抽帧 QA、并行 |
+| [07-finish.md](references/07-finish.md) | 拼装、混音、成片放行、看板、发布与归档 |
+| [08-compliance.md](references/08-compliance.md) | 合规清单（字体/地图/声音/曲库/素材/代码许可） |
+| [09-deepseek.md](references/09-deepseek.md) | DeepSeek 深度适配：路由、缓存、提示词、视觉、TTS/ASR、成本 |
+| [10-resources.md](references/10-resources.md) | 开源 skill 与工具选型、安装、相邻关系 |
+| [PIPELINE.md](references/PIPELINE.md) | 文件契约、命令参考、排障 |
+
+## 脚本索引
+
+| 脚本 | 作用 |
+|---|---|
+| `scripts/init_project.py` | 建工作区与分集骨架、写 project.toml |
+| `scripts/build_timeline.py` | narration.md → narration.json；按音频 manifest 生成 timeline.json、分段、srt/vtt |
+| `scripts/check_project.py` | 节点门校验、approve 记录、`--doctor` 排障、`--final` 发布检查 |
+| `scripts/ref_extract.py` | 参考片抽帧、帧差峰值、联系表（contact sheet）、拆片素材包 |
+| `scripts/qa_frames.py` | 草渲体检：黑帧、冻结帧、时长、抽帧图 |
+| `scripts/ds.py` | DeepSeek 客户端：chat/vision/JSON、TTS、ASR、缓存命中与成本统计 |

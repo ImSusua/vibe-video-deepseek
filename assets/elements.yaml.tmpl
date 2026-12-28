@@ -1,0 +1,18 @@
+# 元素表（N3 冻结）。每个视觉单位一条；id 是分镜与代码的唯一引用名。
+- id: figure.block
+  name: 方块人
+  kind: character        # character | prop | chart | effect | background | typography
+  spec: "单色方块躯干+圆角，2D，无描边；情绪只用姿态与倾斜表达"
+  sizes: [small, medium]
+  sample: style/elements/figure-block.svg
+  usage: "表示一个普通人；一格最多一个主角"
+  avoid: "不要五官；不要用强调色"
+
+- id: chart.line
+  name: 折线图
+  kind: chart
+  spec: "细线 2px，起点与终点有圆点，坐标轴只用 muted 色"
+  sizes: [medium]
+  sample: style/elements/chart-line.svg
+  usage: "表达随时间变化的量"
+  avoid: "不画网格背景；同时只画一条主线"
