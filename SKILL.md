@@ -1,10 +1,10 @@
 ---
 name: vibe-video-deepseek
-description: "用代码动画制作「vibe 知识视频」（AI 科普动效视频）的制片技能：以文章《我是如何借助 AI 制作一支长视频的》的六审阅节点为骨架，整合开源 skill 生态（Remotion skills、HyperFrames、Manim skill、anatomy、vibe-video、video-talkcraft/shotcraft 方法、chao-remotion 等），并深度适配 DeepSeek 模型（flash/pro 双模型路由、前缀缓存、思考强度、JSON 输出、视觉审帧、内置 TTS/ASR）。含电影感镜头工艺（反 PPT 相机/转场/版式轮换）与开源素材库/许可清单。Use when 用户想做 AI 知识视频、科普动画、动效解说视频、长视频、vibe 视频，或要做参考片拆解、风格冻结、关键静帧、分镜、配音、抽帧 QA、分段重渲、字幕与发布检查、找开源图标/字体/音效/模板、改善画面像 PPT——即使没有点名本 skill。不用于：真人拍摄剪辑；纯文生视频/图生视频模型出片；只写文章不出视频；与视频无关的通用网页开发。"
+description: "用代码动画制作「vibe 知识视频」（AI 科普动效视频）的制片技能：以文章《我是如何借助 AI 制作一支长视频的》的六审阅节点为骨架，整合开源 skill 生态（Remotion skills、HyperFrames、Manim skill、anatomy、vibe-video、video-talkcraft/shotcraft 方法、chao-remotion 等），并深度适配 DeepSeek 模型（flash/pro 双模型路由、前缀缓存、思考强度、JSON 输出、视觉审帧、内置 TTS/ASR）。含电影感镜头工艺（反 PPT 相机/转场/版式轮换）与开源素材库/许可清单。Use when 用户想做 AI 知识视频、科普动画、动效解说视频、长视频、vibe 视频，或要做参考片拆解、风格冻结、关键静帧、分镜、配音、抽帧 QA、分段重渲、字幕与发布检查、找开源图标/字体/音效/模板、改善画面像 PPT、配乐平/像 4 小节循环（做章节叙事编曲与混音）——即使没有点名本 skill。不用于：真人拍摄剪辑；纯文生视频/图生视频模型出片；只写文章不出视频；与视频无关的通用网页开发。"
 license: MIT
 compatibility: "需要 Python 3.9+ 与 ffmpeg/ffprobe；渲染需要 Node.js 22+ 与 Remotion（或 Manim / HyperFrames 等引擎，按系列选定）。默认以 DeepSeek API 为模型后端：Claude Code / Codex / OpenCode 等宿主可通过 Anthropic 兼容端点接入（见 assets/deepseek/claude-code-env.sh），也可用 scripts/ds.py 直接调用。"
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
   author: "vibe-video-deepseek"
   model: "DeepSeek-V4.1-Flash / DeepSeek-V4-Pro"
 allowed-tools: Read Write Edit Glob Grep Bash
@@ -179,5 +179,6 @@ python3 $T/scripts/check_project.py --project $P --final
 | `scripts/tts_edge.py` | edge-tts 句级配音（无 DEEPSEEK_API_KEY 时的备选；带 WordBoundary 字级时间，text_hash 幂等） |
 | `scripts/make_ass.py` | timeline.json → out/captions.ass（烧录用，1080p 安全边距，按分辨率缩放） |
 | `scripts/build_final.py` | 分段直拼 + 旁白/配乐/音效混音（-14 LUFS / 限幅）+ 烧字幕 + 成片编码 |
+| `scripts/synth_audio.py` | 自制配乐/音效合成模板（零外部素材，numpy/scipy）：按章编曲六型（night/lab/groove/build/drive/resolve）+ 旋律动机表 + 混响/延迟/侧链泵感/riser+impact，自归一 -19 LUFS |
 | `scripts/bench_scan.py` | 对标基准扫描：切点/镜头分位、响度（LUFS/TP/LRA）、停顿占比、前 12s hook 与全片联系表 |
 | `scripts/fetch_assets.py` | 开源素材助手：`list` 清单 / `search` 搜 Iconify 图标 / `icon` 下 SVG 并写 CREDITS.md（含许可） |

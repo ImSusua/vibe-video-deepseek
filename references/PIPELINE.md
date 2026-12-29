@@ -140,6 +140,9 @@ python3 scripts/fetch_assets.py list
 python3 scripts/fetch_assets.py search "brain" --set lucide --limit 20
 python3 scripts/fetch_assets.py icon lucide:brain lucide:smartphone --out $P/video/assets/icons --color "#FFC24B" --size 96
 
+# 配乐/音效（可选，零外部素材）：在工程根运行；模板需按章改 CHAPTER_CFG / MEL / SFX 时间点
+cd $P && python3 $T/scripts/synth_audio.py        # -> audio/bgm_raw.wav、audio/bgm.wav(-19 LUFS)、audio/sfx.wav
+
 # 收尾：ASS 字幕 + 成片（混音/烧字幕/编码）
 python3 scripts/make_ass.py --project $P
 python3 scripts/build_final.py --project $P [--draft] [--no-burn-subs] [--crf 16] [--out out/final.mp4]

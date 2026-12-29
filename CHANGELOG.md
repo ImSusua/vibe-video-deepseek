@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.3.1 — 2026-12-30
+
+### 新增
+- `scripts/synth_audio.py`：自制配乐/音效合成模板（numpy/scipy，零外部素材）——六种章节编曲型（night / lab / groove / build / drive / resolve）、旋律动机表、12 种乐器/鼓组合成（加性带限锯齿 pad、FM 电钢、马林巴、双振荡器主奏、bell、kick/snare/clap/hat/shaker/rim/tom）、合成 IR 混响、附点八分乒乓延迟、kick 侧链泵感、riser/impact/黑胶底噪；分轨按参考段 RMS 定标，输出自归一 −19.0 LUFS。
+- `references/07-finish.md` §2.1「自制配乐：章节叙事编曲」：六型对照表、写作规则（和声服务叙事 / 每章记忆点 / 按章首重新起拍 / 延伸填章间空隙 / riser+impact 分工）、混音链路参数、5 条无耳朵自检（LRA≥4、分章 RMS 阶梯、章界 0.3s 窗无深谷、频段分布、L/R 相关 0.6–0.8）。
+- `references/11-pitfalls.md` §4.3：配乐像循环 BGM（LRA 1.3）的识别与三个易漏点。
+
+### 修改
+- `scripts/build_final.py`：配乐在侧链前先线性归一到 −19 LUFS（与 07 文档一致；实测 208s 成片：bgm −19.0 / 侧链后 −22.1 / 成片 −14.0 LUFS / 真峰 −1.2 dBFS）。
+- `SKILL.md`（0.3.1，路由与脚本索引）、`PIPELINE.md`（synth_audio 命令）、`README.md`、`references/13-open-assets.md`（指向模板）。
+
 ## v0.3.0 — 2026-12-29
 
 ### 新增

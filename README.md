@@ -59,6 +59,16 @@ python3 -c "import PIL" || pip install pillow
 
 **没有安装 node/Remotion 也能跑完** N1–N4 的全部内容层与校验（初始化、拆片、剧本、分镜校验、时间轴、字幕、TTS、质检）；渲染引擎按 `references/10-resources.md` 选一个装。
 
+## v0.3.1：配乐 v2（章节叙事编曲）
+
+对着 208s 长片「配乐 3 分半只是一个 4 小节循环、LRA 1.3 LU」的更新：
+
+- **`scripts/synth_audio.py`**（新，纯 numpy/scipy 模板）：按章编曲的配乐/音效合成器——96 BPM、六种编曲型（`night` 开场留白 / `lab` 木槌+半拍 / `groove` 四拍驱动 / `build` 长章五段式 / `drive` 全编制峰值 / `resolve` 转大调解决）、旋律动机表 `MEL`（A 小调五声，最紧张章主题停在 E7 的 G# 不解决）、加性带限锯齿 pad / FM 电钢 / 木槌 / 双振荡器主奏 / 合成鼓组 / 合成 IR 混响 / 乒乓延迟 / kick 侧链泵感 / riser+impact 转场，输出自归一 −19 LUFS。
+- **`references/07-finish.md` §2.1**（新）：配乐写作规则（和声服务叙事、每章记忆点、按章首重新起拍、填 1.2s 章间空隙、riser 与 impact 分工）、分轨电平表、无耳朵时的 5 条数据自检（LRA ≥ 4、章 RMS 阶梯、章界 0.3s 窗无深谷、频段分布、立体声相关）。
+- **`scripts/build_final.py`**：侧链前先把配乐线性归一到 −19 LUFS（已归一则 0 dB），文档与代码一致。
+- **`references/11-pitfalls.md` §4.3**（新）：配乐像循环 BGM 的识别与修法（LRA、章间空隙、riser 太轻、侧链前未归一）。
+- **实测**：bgm −19.0 LUFS / LRA 4.4 LU（旧 1.3）/ 章均 RMS c1 −23.0 → c5 −19.0 → c6 −22.0；侧链后 −22.1 LUFS（LRA 6.0）；成片 −14.0 LUFS / 真峰 −1.2 dBFS。
+
 ## v0.3.0：电影感（反 PPT）+ 开源素材库
 
 对着 208s 长片复盘「为什么像 PPT、为什么比 Claude/GPT 做的差」后的更新：
@@ -151,6 +161,7 @@ scripts/
   build_final.py                 成片：直拼 + 混音 + 烧字幕 + 编码
   bench_scan.py                  对标扫描：切点/镜头分位/LUFS/停顿 + hook/全片联系表
   fetch_assets.py                开源素材助手：清单 / Iconify 搜索 / 图标下载 + CREDITS.md
+  synth_audio.py                 配乐/音效合成模板：按章编曲六型 + 动机表 + 混响/侧链/riser，自归一 -19 LUFS
   vvcommon.py                    公共函数（TOML/JSON、YAML 精简解析、narration 解析、ffmpeg 选择）
 assets/
   *.tmpl                         立项/剧本/风格规范/元素表/分镜模板

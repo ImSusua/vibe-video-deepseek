@@ -120,7 +120,7 @@
 | [Stability-AI/stable-audio-tools](https://github.com/Stability-AI/stable-audio-tools) 3.9k★ | 代码 MIT；权重有专属社区许可 | 音频生成 |
 | [openai/whisper](https://github.com/openai/whisper) 116.8k★ | MIT | ASR / 字幕时间对齐 / 质检"念错字" |
 
-**本 skill 的做法**：默认**程序化合成配乐与音效**（`audio/synth_audio.py`，零版权风险、可复现），外部音效只补"关键 3–6 个"（转场 whoosh、命中 ding、翻页 click），并写进 `compliance.md`；旁白混音仍守 -14 LUFS / TP ≤ -1 dBFS（见 07）。
+**本 skill 的做法**：默认**程序化合成配乐与音效**（工程内 `audio/synth_audio.py`，模板见 `scripts/synth_audio.py`；零版权风险、可复现），外部音效只补"关键 3–6 个"（转场 whoosh、命中 ding、翻页 click），并写进 `compliance.md`；旁白混音仍守 -14 LUFS / TP ≤ -1 dBFS（见 07）。
 
 ---
 

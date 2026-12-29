@@ -68,15 +68,16 @@ def build_audio(root: Path, out: Path, target_i: float) -> Path:
          "-ac", "2", "-c:a", "pcm_s16le", str(nar2)])
     print(f"[audio] 旁白 {measure(nar2)[0]:.1f} LUFS")
 
-    # 2) 配乐：旁白出现时侧链压低 4–6 dB
+    # 2) 配乐：先线性归一到 -19 LUFS（已归一则≈0dB），再在旁白出现时侧链压低 4–6 dB
     bgd = None
     if bgm.exists():
         bgd = work / "bgd.wav"
+        bg_gain = -19.0 - measure(bgm)[0]
         run([ff, "-y", "-loglevel", "error", "-i", str(bgm), "-i", str(nar2), "-filter_complex",
-             "[0:a]aresample=48000[bgm];[bgm][1:a]sidechaincompress="
+             f"[0:a]aresample=48000,volume={bg_gain:.2f}dB[bgm];[bgm][1:a]sidechaincompress="
              "threshold=0.05:ratio=5:attack=20:release=350[bgd]",
              "-map", "[bgd]", "-c:a", "pcm_s16le", str(bgd)])
-        print(f"[audio] 配乐（侧链后）{measure(bgd)[0]:.1f} LUFS")
+        print(f"[audio] 配乐 原始 {measure(bgm)[0]:.1f} LUFS → 归一 {bg_gain:+.1f} dB → 侧链后 {measure(bgd)[0]:.1f} LUFS")
 
     # 3) 混音：旁白 + 配乐 + 音效（音效略高于配乐）
     if bgd or sfx.exists():
