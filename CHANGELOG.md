@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.3.0 — 2026-12-29
+
+### 新增
+- `references/14-camera-craft.md`：镜头与动效工艺（反 PPT）——四病根、七层镜头模型、G1 极缓推拉相机 / G3 让位 / G5 线稿示意、六式转场（推穿/甩镜/过曝/黑震/后拉/粒子）、排版预算 12 条 + 版式轮换、动效 token、字幕素排、hyperframes 舞台落地代码（相机 + 质感层 8 条）与验收 8 项。方法对标 video-talkcraft（PolyForm Noncommercial：只学方法不抄代码）与 video-shotcraft（Apache-2.0）。
+- `references/13-open-assets.md`：开源素材库与工具全景——引擎/动效库、同类视频 Agent Skill 与组件库（含 GitHub 星标快照）、图标/字体/音效/配乐/语音/实拍/纹理/3D、许可红线速查与接入流程。
+- `scripts/fetch_assets.py`：零依赖素材助手（`list` / `search` / `icon`），Iconify 图标 SVG 下载 + `CREDITS.md` 自动写许可与来源。
+- 成片视觉 v2（208s 工程）：相机层（段间 push/pull 交替、切点 scale 连续、首尾 zoom+blur 承接）、质感层（多层渐变底/三光斑/网格/顶光锥/噪点/暗角/玻璃卡/金属发光主体/字影）、开场角色重绘、seg-004 重排。
+- 修复：seg-002 红线改按 **canvas 字形墨迹盒**（`actualBoundingBox*` + 字体 ascent/descent）定位，不再压字脚或划进「？」；seg-003 手机缩放/位移导致与说明文字、字幕带重叠。
+
+### 文档联动
+- `references/06-motion.md`（相机/转场/质感层/规则）、`references/05-storyboard.md`（版式轮换/相机与转场行）、`references/11-pitfalls.md`（§2.8 PPT 味、§2.9 行盒 vs 墨迹盒、§2.10 缩放后重叠）、`references/10-resources.md`（§1.2 新发现项目 + 13/14 指引）、`references/PIPELINE.md`（fetch_assets 命令）、`SKILL.md` / `README.md`。
+
 ## v0.2.1 — 2026-12-29
 
 ### 修复

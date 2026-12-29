@@ -59,6 +59,17 @@ python3 -c "import PIL" || pip install pillow
 
 **没有安装 node/Remotion 也能跑完** N1–N4 的全部内容层与校验（初始化、拆片、剧本、分镜校验、时间轴、字幕、TTS、质检）；渲染引擎按 `references/10-resources.md` 选一个装。
 
+## v0.3.0：电影感（反 PPT）+ 开源素材库
+
+对着 208s 长片复盘「为什么像 PPT、为什么比 Claude/GPT 做的差」后的更新：
+
+- **[references/14-camera-craft.md](references/14-camera-craft.md)**（新）：镜头与动效工艺——**四个 PPT 病根**（没相机层 / 入场即死 / 硬切翻页 / 文档版式堆信息）、七层镜头模型、G1 相机极缓推拉、G3 让位状态机、G5 线稿示意、**六式转场**（推穿/甩镜/过曝/黑震/后拉/粒子）、排版预算 12 条 + 版式轮换、动效 token、字幕素排、hyperframes 舞台落地代码（相机 + 质感层 8 条）与验收 8 项。方法论对标 video-talkcraft（PolyForm Noncommercial，只学不抄）与 video-shotcraft（Apache-2.0）。
+- **[references/13-open-assets.md](references/13-open-assets.md)**（新）：开源素材库与工具全景——引擎/动效库（Remotion、Motion Canvas、Revideo、Theatre、Motion、anime、Lottie、Manim、PixiJS、Three、rough-notation…）、同类视频 skill 与组件库（video-talkcraft 3.0k★、video-shotcraft 29.8k★、remotion-dev/skills 10.6k★、BrewReel、remotion-bits、Onda、remotion-qa…）、图标（Iconify/Lucide/Tabler/Phosphor/Twemoji）、字体（Smiley、思源、霞鹜文楷、Google Fonts）、音频（Freesound/Pixabay/Mixkit/Kenney/Sonniss/edge-tts/Kokoro…）、实拍/纹理/3D（Pexels/Unsplash/Poly Haven/NASA…）、**许可红线速查表**与接入流程。
+- **`scripts/fetch_assets.py`**（新，零依赖）：`list` 速查清单；`search "brain" --set lucide` 搜 Iconify；`icon lucide:brain --out video/assets/icons --color "#FFC24B"` 下 SVG 并自动写 `CREDITS.md`（记集/许可/作者/来源）。
+- **成片升级（208s 长片 v2）**：全片加相机层（段间 push/pull 交替、切点 scale 连续）+ 段首沉降/段尾推穿（zoom+blur）+ 质感层（多层渐变底、三团光斑、静态网格、顶光锥、噪点、玻璃卡、金属/发光主体、字影与辉光）+ 开场角色重绘；同时修掉 seg-002 红线「按行盒定位」偏低（改为 **canvas 字形墨迹盒** 度量，`actualBoundingBox*`）与 seg-003 手机/字幕/说明文字重叠。
+- **文档联动**：`06-motion`（相机/转场/质感层）、`05-storyboard`（版式轮换/相机/转场行）、`11-pitfalls`（PPT 味、行盒 vs 墨迹盒、缩放后重叠）、`10-resources`（新增 13/14 与同类 skill）、`PIPELINE`（fetch_assets 命令）。
+- **[11-pitfalls.md](references/11-pitfalls.md)** 新增 §2.8–§2.10：成片像 PPT、标注按行盒定位的误差、缩放后元素重叠。
+
 ## v0.2.1：标注线修复 + 对标基准
 
 同一条 208s 长片复检后追加：
@@ -125,6 +136,8 @@ references/
   10-resources.md                开源 skill 与引擎选型
   11-pitfalls.md                 实战踩坑手册（环境/构图/动效/声音/复检/标注线定位）
   12-benchmark.md                对标基准：7 条视频实测、开场三拍、段长/字幕/响度规则、自查表
+  13-open-assets.md              开源素材库与工具全景（引擎/技能/图标/字体/音频/许可红线）
+  14-camera-craft.md             镜头与动效工艺：反 PPT 四病根、七层模型、转场、排版预算、验收
   PIPELINE.md                    文件契约、命令参考、排障
 scripts/
   init_project.py                建工作区与分集骨架
@@ -137,6 +150,7 @@ scripts/
   make_ass.py                    timeline.json → captions.ass（烧录用）
   build_final.py                 成片：直拼 + 混音 + 烧字幕 + 编码
   bench_scan.py                  对标扫描：切点/镜头分位/LUFS/停顿 + hook/全片联系表
+  fetch_assets.py                开源素材助手：清单 / Iconify 搜索 / 图标下载 + CREDITS.md
   vvcommon.py                    公共函数（TOML/JSON、YAML 精简解析、narration 解析、ffmpeg 选择）
 assets/
   *.tmpl                         立项/剧本/风格规范/元素表/分镜模板

@@ -31,6 +31,19 @@
 2. **文字重叠/死区要机器审计，不能只靠人眼**（BusyBee3333 的 0.5s 两两重叠审计、retention pass）→ 本技能的「成片 4s 抽帧扫全片 + 原分辨率复核」（[11 §3.5](11-pitfalls.md)）与 `qa_frames.py`。
 3. **每句口播都要有来源、成片要被检查**（brief2mp4）→ 本技能 N2 的事实/易懂双检 + `check_project.py --final` 全项 PASS 才放行。
 
+### 1.2 2026-12 追加：最值得拆的两个口播/宣传片 Skill 与组件库（详见 [13](13-open-assets.md) / [14](14-camera-craft.md)）
+
+| 项目 | 星标 | 许可 | 为什么值得看 | 本技能怎么用 |
+|---|---|---|---|---|
+| [video-talkcraft](https://github.com/Vincentwei1021/video-talkcraft) | 3.0k | **PolyForm Noncommercial**（商用需授权） | 口播解说视频的"标准答案"之一：109 张动效卡、Apple 范式 token 体系、**反 PPT 镜头方法论**（极缓推拉相机 / 让位状态机 / 六式转场 / 排版预算 / 版式轮换）、三重验收 | **只学方法不抄代码**：蒸馏进 [14](14-camera-craft.md)，并用自研帧驱动舞台实现 |
+| [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) | 29.8k | Apache-2.0 | 产品宣传片：124 张镜头卡 / 150 镜 / 10 类，`aesthetic-rules.md`、`music-beat-sync.md`、Freesound 取音 + 登记流程、成片 QA | 镜头卡分类、可读性质检、Freesound 流程参考 |
+| [remotion-dev/skills](https://github.com/remotion-dev/skills) | 10.6k | 见仓库 | Remotion 官方 Agent Skills | `engine: remotion` 时首选 |
+| [remotion-bits](https://github.com/av/remotion-bits) / [remotion-ui](https://github.com/riaz37/remotion-ui) / [Onda](https://github.com/degueba/onda) / [snapcn](https://github.com/snapcndev/snapcn) / [Remocn](https://github.com/kapishdima/remocn) | 535 / 106 / 34 / — | 各自（多为 MIT） | Remotion 预制组件：图表、转场、文字揭示、仿软件 UI | 组件形态与转场清单参考 |
+| [BrewReel](https://github.com/Finderchangchang/brewreel) / [make.pictures](https://github.com/make-pictures/make-pictures-studio) / [remotion-qa](https://github.com/GroMarketing/remotion-qa) / [audio-bed-check](https://github.com/oo-pibe/audio-bed-check) | 203 / 7 / 1 / 2 | Apache/MIT | "模型只写 storyboard，组件负责质感"的竖版片；视频工作室；可读性/音床 QA | 分工范式 + QA 思路 |
+| [awesome-ai-motion](https://github.com/guanmo-ai/awesome-ai-motion) | 788 | 见仓库 | 动效/创意视频源码与提示词汇总（中文友好） | 找灵感与案例第一站 |
+
+其余引擎/动效库（Motion Canvas、Revideo、Theatre.js、Motion、anime.js、Lottie、Rive、Manim、PixiJS、Three.js、rough-notation、number-flow）与**开源素材库/许可红线**统一在 [13-open-assets.md](13-open-assets.md)；图标用 `scripts/fetch_assets.py` 直接取。
+
 ## 2. 参考库 / 选题与风格灵感
 
 | 资源 | 用处 |

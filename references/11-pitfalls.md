@@ -100,6 +100,41 @@
 - **推广**：圈选框、下划线、箭头、光圈、连接线，凡「依附于某段文字/某个元素」的装饰图形，都用实测盒算；不要手调像素。「写死坐标」只允许用于全屏定位的固定 chrome。
 - **验收**：把红线覆盖目标的 2–3 帧（动画中 + 完成 + 消失前）原分辨率抽出来看：线的左端应在目标首字左缘 ±8px，右端在末字右缘 ±8px，垂直穿过字的中线，不碰相邻字。
 
+#### 2.7.1 二次返工：span 的「行盒」≠ 字形「墨迹盒」
+
+- **症状**：按 `offsetTop + offsetHeight*0.53` 算出的线，放大看仍压在字的下三分之一，且右端越过「力」伸到「？」下面（span 宽 324 < 字形墨迹宽 + 字距）。
+- **原因**：inline span 的盒子是**行盒**（含行距与字体上下留白，高 163px 而 h1 盒才 144px）；Smiley 这类字体 glyph 只占 em 的一部分（约 0.7em 高），墨迹中心比行盒中心高 ~25px；`offsetWidth` 也不含字符侧边空白与斜体探出。
+- **正解**：用 canvas 字体度量拿**墨迹盒**（在 `document.fonts.load('132px Smiley')` 完成后重算一次）：
+  ```js
+  const cs = getComputedStyle(sp);
+  const ctx = document.createElement('canvas').getContext('2d');
+  ctx.font = parseFloat(cs.fontSize) + 'px Smiley';
+  const m = ctx.measureText('自制力');           // 要划线的那几个字
+  const sr = sp.getBoundingClientRect(), cr = cont.getBoundingClientRect(); // cont = 同一个 positioned 容器
+  const lineH = parseFloat(cs.lineHeight);
+  const halfLead = (lineH - (m.fontBoundingBoxAscent + m.fontBoundingBoxDescent)) / 2;
+  const baseline = (sr.top - cr.top) + halfLead + m.fontBoundingBoxAscent;
+  const cy = baseline - (m.actualBoundingBoxAscent - m.actualBoundingBoxDescent) / 2;  // 墨迹垂直中心
+  const x0 = sr.left - cr.left - m.actualBoundingBoxLeft;   // 墨迹左缘
+  const x1 = sr.left - cr.left + m.actualBoundingBoxRight;  // 墨迹右缘
+  ```
+  `viewBox` 宽 = `x1-x0 + 2*pad`，`left = x0-pad`，`top = cy - boxH/2`。`init()` 时字可能还没 load 完：先算一次，再在 `document.fonts.load(...)` 的 `.then` 里重算，并让 `update()` 第一帧兜底重算一次。
+- **绘制自管**：路径长度随重排变化，别再靠 `data-draw` 在 boot 时缓存的 `len`——在 `update(t,U)` 里按 `this._len = path.getTotalLength()` 设 `strokeDasharray/offset` 更稳。
+- **验收**：1200×300 裁剪放大看：线穿过字高 45–55% 处，两端各出字缘 ~12px，不伸进标点。
+
+### 2.8 成片像 PPT（不是某帧的 bug，是系统缺层）
+
+- **症状**：全片每一段都是「左上标题 + 居中卡片 + 底部字幕」，画布全程静止，段与段之间硬切，看完像"带配音的幻灯片"，和 Claude/GPT 做的视频差距明显。
+- **原因**：① 没有相机层（只靠元素淡入）；② 元素入场后就冻结；③ 段边界裸切；④ 版式一个模子 + 同屏堆信息。
+- **处理**（详见 [14 §0/§6](14-camera-craft.md)）：舞台加**相机层**（段间 push/pull 交替 + 头尾 zoom/blur 承接，切点 scale 连续）；加**质感层**（多层渐变底、三光团、静态网格、顶光锥、噪点、暗角、玻璃卡、金属/发光主体、字影与辉光）；逐段排**版式轮换**；同屏 ≤3 组、一屏一 hero。
+- **验收**：段首/段尾帧 scale 差 >2%，边界前后 3 帧可见模糊/缩放；相邻三段定妆帧不是同一构图。
+
+### 2.9 元素缩放/位移后互压、压字幕带（布局改动必查边界）
+
+- **症状**：手机按 `scale(0.84)` 摆放后又 `translateX(-140px)` 向内靠拢，底部 914px 压到 836px 的说明文字与「手机」标签，还探进字幕带；设备标签写在设备正下方，一挪位就跟着压字。
+- **处理**：缩放后的实际占位要重算（`top + 600*scale`，要 ≤840）；标签放设备上方或侧边；说明文字放在两台设备**中间的空档**（先算左右设备占位再定中心）；改完抽**动画完成帧**（不是起始帧）核对。
+- **验收**：该帧原分辨率看，每个元素包围盒互不相交、底边 ≤840、字幕带（y≥870）为空。
+
 ---
 
 ## 3. 动效与抽帧 QA

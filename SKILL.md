@@ -1,10 +1,10 @@
 ---
 name: vibe-video-deepseek
-description: "用代码动画制作「vibe 知识视频」（AI 科普动效视频）的制片技能：以文章《我是如何借助 AI 制作一支长视频的》的六审阅节点为骨架，整合开源 skill 生态（Remotion skills、HyperFrames、Manim skill、anatomy、vibe-video、chao-remotion 等），并深度适配 DeepSeek 模型（flash/pro 双模型路由、前缀缓存、思考强度、JSON 输出、视觉审帧、内置 TTS/ASR）。Use when 用户想做 AI 知识视频、科普动画、动效解说视频、长视频、vibe 视频，或要做参考片拆解、风格冻结、关键静帧、分镜、配音、抽帧 QA、分段重渲、字幕与发布检查——即使没有点名本 skill。不用于：真人拍摄剪辑；纯文生视频/图生视频模型出片；只写文章不出视频；与视频无关的通用网页开发。"
+description: "用代码动画制作「vibe 知识视频」（AI 科普动效视频）的制片技能：以文章《我是如何借助 AI 制作一支长视频的》的六审阅节点为骨架，整合开源 skill 生态（Remotion skills、HyperFrames、Manim skill、anatomy、vibe-video、video-talkcraft/shotcraft 方法、chao-remotion 等），并深度适配 DeepSeek 模型（flash/pro 双模型路由、前缀缓存、思考强度、JSON 输出、视觉审帧、内置 TTS/ASR）。含电影感镜头工艺（反 PPT 相机/转场/版式轮换）与开源素材库/许可清单。Use when 用户想做 AI 知识视频、科普动画、动效解说视频、长视频、vibe 视频，或要做参考片拆解、风格冻结、关键静帧、分镜、配音、抽帧 QA、分段重渲、字幕与发布检查、找开源图标/字体/音效/模板、改善画面像 PPT——即使没有点名本 skill。不用于：真人拍摄剪辑；纯文生视频/图生视频模型出片；只写文章不出视频；与视频无关的通用网页开发。"
 license: MIT
 compatibility: "需要 Python 3.9+ 与 ffmpeg/ffprobe；渲染需要 Node.js 22+ 与 Remotion（或 Manim / HyperFrames 等引擎，按系列选定）。默认以 DeepSeek API 为模型后端：Claude Code / Codex / OpenCode 等宿主可通过 Anthropic 兼容端点接入（见 assets/deepseek/claude-code-env.sh），也可用 scripts/ds.py 直接调用。"
 metadata:
-  version: "0.2.1"
+  version: "0.3.0"
   author: "vibe-video-deepseek"
   model: "DeepSeek-V4.1-Flash / DeepSeek-V4-Pro"
 allowed-tools: Read Write Edit Glob Grep Bash
@@ -37,6 +37,8 @@ allowed-tools: Read Write Edit Glob Grep Bash
 | 环境排障 | `python3 $T/scripts/check_project.py --doctor` | [PIPELINE.md](references/PIPELINE.md) §排障 |
 | 踩坑 / 成片复检 | 先查实战踩坑手册（字幕安全区、空窗、残影、freeze、响度、libx264） | [11-pitfalls.md](references/11-pitfalls.md) |
 | 对标头部视频 / 定节奏与响度基准 | `bench_scan.py` 扫参考片与成片 → 按基准表核开场三拍、段长、字幕、响度 | [12-benchmark.md](references/12-benchmark.md) |
+| 成片"像 PPT" / 不够电影感 | 四病根自检 → 加相机层 + 段间转场 + 版式轮换 + 质感层（grain/grid/glass） | [14-camera-craft.md](references/14-camera-craft.md) |
+| 找素材：图标/字体/音效/配乐/实拍/3D | 先查开源清单与许可红线 → `fetch_assets.py icon/search` 取图标并写 CREDITS | [13-open-assets.md](references/13-open-assets.md) |
 
 ## 六个审阅节点（硬门，不过不进下一步）
 
@@ -160,6 +162,8 @@ python3 $T/scripts/check_project.py --project $P --final
 | [10-resources.md](references/10-resources.md) | 开源 skill 与工具选型、安装、相邻关系 |
 | [11-pitfalls.md](references/11-pitfalls.md) | 实战踩坑手册：环境、字幕安全区、空窗/残影/灰块/标注线错位、防冻结、响度、复检 |
 | [12-benchmark.md](references/12-benchmark.md) | 对标基准：6 条头部知识视频实测（切点/镜头/响度/停顿/开场/字幕）+ 可执行规则 + 自查表 |
+| [13-open-assets.md](references/13-open-assets.md) | 开源素材库与工具全景：引擎/组件库/同类视频 skill、图标/字体/音效/实拍/3D、许可红线、接入流程 |
+| [14-camera-craft.md](references/14-camera-craft.md) | 镜头与动效工艺：反 PPT 四病根、七层模型、相机/让位/转场/排版预算/版式轮换、舞台落地与验收 |
 | [PIPELINE.md](references/PIPELINE.md) | 文件契约、命令参考、排障 |
 
 ## 脚本索引
@@ -176,3 +180,4 @@ python3 $T/scripts/check_project.py --project $P --final
 | `scripts/make_ass.py` | timeline.json → out/captions.ass（烧录用，1080p 安全边距，按分辨率缩放） |
 | `scripts/build_final.py` | 分段直拼 + 旁白/配乐/音效混音（-14 LUFS / 限幅）+ 烧字幕 + 成片编码 |
 | `scripts/bench_scan.py` | 对标基准扫描：切点/镜头分位、响度（LUFS/TP/LRA）、停顿占比、前 12s hook 与全片联系表 |
+| `scripts/fetch_assets.py` | 开源素材助手：`list` 清单 / `search` 搜 Iconify 图标 / `icon` 下 SVG 并写 CREDITS.md（含许可） |

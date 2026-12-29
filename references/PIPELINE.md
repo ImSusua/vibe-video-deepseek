@@ -135,6 +135,11 @@ python3 scripts/bench_scan.py $P/out/final.mp4 --no-sheets          # 只出数�
 # 草渲体检
 python3 scripts/qa_frames.py --video $P/out/chapter-01.mp4 --out $P/out/qa-01.json --fps 1
 
+# 开源素材：清单 / 搜图标 / 下图标（自动写 CREDITS.md 记许可）
+python3 scripts/fetch_assets.py list
+python3 scripts/fetch_assets.py search "brain" --set lucide --limit 20
+python3 scripts/fetch_assets.py icon lucide:brain lucide:smartphone --out $P/video/assets/icons --color "#FFC24B" --size 96
+
 # 收尾：ASS 字幕 + 成片（混音/烧字幕/编码）
 python3 scripts/make_ass.py --project $P
 python3 scripts/build_final.py --project $P [--draft] [--no-burn-subs] [--crf 16] [--out out/final.mp4]
