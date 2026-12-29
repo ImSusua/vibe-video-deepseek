@@ -1,0 +1,149 @@
+# 11 · 实战踩坑手册（来自一次完整长片制作）
+
+这份清单来自一次真实的长片全流程（208 秒、6 章、53 句、21 段、hyperframes 自建 HTML 舞台、无 DeepSeek Key）。每条都是**实际踩到并修掉**的问题，照着查能少走一整轮返工。症状按「你会看到什么」记录。
+
+> 结论先行：**渲染前先跑 `check_project.py --project $P --doctor`**，它会替你查出 ffmpeg/libx264 与 edge-tts 这两个最常见环境坑（§1）。
+
+---
+
+## 1. 环境与工具
+
+### 1.1 `ffmpeg` 没编进 libx264，拼接/成片直接失败
+
+- **症状**：`build_timeline.py --concat` 报错 `Unknown encoder 'libx264'`，或编码退出非 0。
+- **原因**：不少发行版（含本沙箱）的 `/usr/bin/ffmpeg` 出于许可原因不带 x264；脚本默认优先 `libx264`。
+- **处理**：
+  - 首选 `pip install imageio-ffmpeg`（自带带 x264 的二进制，无需 root）；
+  - 或显式指定：`export VV_FFMPEG=/path/to/ffmpeg`；
+  - `vvcommon.ffmpeg_bin()` 会按 `VV_FFMPEG` → PATH 上带 x264 的 ffmpeg → imageio-ffmpeg → 任意 ffmpeg 解析，全脚本统一使用它；`--doctor` 会检查当前选中的 ffmpeg 是否含 libx264。
+
+### 1.2 没有 `DEEPSEEK_API_KEY`：配音退回 edge-tts
+
+- **症状**：`ds.py tts` 401/缺少 key。
+- **处理**：用本 skill 自带的 `scripts/tts_edge.py` 做句级配音（带 WordBoundary 字级时间）：
+  ```bash
+  python3 $T/scripts/tts_edge.py --project $P --voice zh-CN-YunxiNeural --rate +8%
+  python3 $T/scripts/tts_edge.py --project $P --only c05-s006 --force   # 只重配改过的句
+  ```
+  产出 `audio/clips/<id>.wav`（24k 单声道 s16）、`audio/manifest.json`（含 `text_hash`，幂等）、`audio/word-timings.json`。
+- **解释器坑**：`edge-tts` 常被装进系统 Python（`/usr/bin/python3`）而不是 pyenv/venv 的 `python3`。报 `ModuleNotFoundError: edge_tts` 时换解释器再跑，例如 `/usr/bin/python3 $T/scripts/tts_edge.py ...`。`--doctor` 只检查当前解释器，会有 WARN 属正常。
+
+### 1.3 搜索工具不可用（WebSearch 403）：改用资料 API 取证
+
+- **症状**：WebSearch 返回 403/拦截，无法直连 PubMed 页面（Auth/cookie 墙）。
+- **处理**：
+  - 文献元数据与摘要用 **Europe PMC REST API**（无鉴权）：
+    `curl "https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=TITLE:%22Schedules%20of%20Reinforcement%22&format=json"`
+    或 `query=DOI:10.1126/science.275.5306.1593`；
+  - 维基百科用 `WebFetch` 取正文（对专利/声明类事实**核对一手来源**，不把未证实的说法写进稿子）；
+  - 查不到一手来源的细节（例如「某年某公司申请了滚动专利」）要么降级为不断言，要么删掉。
+- 把每条来源落到 `research/sources.md`，N2 审校只引它。
+
+---
+
+## 2. 画面构图与文字
+
+### 2.1 字幕安全区（最容易犯，且 N4 静帧看不出来）
+
+- 1080p 下，底部字幕（54px、MarginV 58、最多两行）实际占用 **y ≈ 870–1030**，且字幕由 `build_final` 在最后一步才烧上去——**写场景时根本看不见它**。
+- **硬规则**：场景内任何**必须可读**的元素（正文、标题、标签、pill、卡片、人偶脚底）下沿留在 **y ≤ 840**；底部 200px 留给字幕与留白。
+- 实例：`seg-015` 的「手，却停不下来」原本落在 y≈900，成片里正压字幕——静帧审查看不出来，只能在成片抽帧时发现。
+
+### 2.2 交叉淡出不留残影
+
+- **症状**：新画面出现时，旧画面的卡片/大字还以 ~5% 透明度叠在上面，读起来像重影。
+- **处理**：旧层淡出必须到 **opacity 0**（不要留 5–10%），并同时上移/缩小错开 ≥100px；淡出时长 400–600ms 与淡入错开 60–150ms。窗口期只应存在 1–2 帧的过渡灰，不应有可辨认残影。
+
+### 2.3 大字不要拿字符当图形
+
+- **症状**：用 `❚❚`（U+275A）、`▶`、emoji 做 800px 大图标，结果渲染成两个**灰色实心块**（或字体回退成豆腐块）。
+- **处理**：大于 ~150px 的符号一律用 SVG 画（圆角 rect / path / circle），并固定 `fill` 颜色与透明度；小字号（≤46px）的符号可用字符，但优先统一成同一套 SVG 图标。
+
+### 2.4 滚动信息流必须「两轮内容 + 周期 = 单轮高度」
+
+- **症状**：手机信息流滚着滚着**整块变空**（或只剩底部半张卡）——每轮快结束的那 1–2 秒出现「空窗」。
+- **原因**：`translateY(-(t*speed % P))` 里的周期 `P` 若大于单轮内容高度，或内容只有一轮，取模后段就会露出空白。
+- **正解**：
+  - 渲染 **两轮**卡片（同一套 hot 标记重复一遍）；
+  - 周期 `P` = 单轮卡数 ×（卡高 + 间距），例如 8 × (150+14) = 1312px；`off = (t * speed) % 1312`；
+  - 第二轮的 y 正好接在第一轮之后，首尾无缝。
+- 验证：把 `t` 设到周期末尾（`P/speed - 0.2s`）截一帧，看手机是否仍有卡。
+
+### 2.5 小图标与数字别贴边
+
+- 电池与「4%」、pill 与图标等行内元素给 `gap ≥ 24px`；用 `gap: 36px` 这种明确数值比 `gap16` 更省心。
+
+### 2.6 片尾卡至少留 2 秒「满不透明」
+
+- **症状**：片尾卡（标题 + 来源 + AI 声明）在 s2+1700ms 才淡入，全片 208s 就结束了，只有约 1 秒可读。
+- **处理**：显形时间提前到 s2+1100ms 或更早（淡入 400–500ms），保证成片结尾有 ≥2s 的完全可见时间；片尾卡不要与上方卡片重叠，下沿同样要避开字幕区。
+
+---
+
+## 3. 动效与抽帧 QA
+
+### 3.1 静止段被 QA 判 freeze：加「永远在动」的环境层
+
+- **症状**：`qa_frames.py` 对 2–3 秒的字幕/静物段报 `freeze` WARN（>1.5s 帧差过小）。
+- **处理**：给全场加 **连续** 环境动效，而不是只靠元素入场：
+  1. **柔光带横扫**：一条 1500×1200 的 `linear-gradient` 以 `mix-blend-mode: screen` 每 12s 扫过全屏 5000px（位移匀速，不要缓动）；
+  2. **背景光斑匀速漂移**：用三角波 `tri(u)=asin(sin(u))*2/π` 代替 `sin`——`sin` 在极值附近速度为 0，长镜头中段仍会「冻住」；
+  3. **舞台微呼吸**：`scale(1 + 0.0075*sin(t*0.52))`（约 0.7%，肉眼稳定但帧差可见）；
+  4. 元素级：关键道具 `float / breathe` 循环。
+- 这些是「化妆」不是「讲事」：一屏仍然只做一件事（见 06 §3.4）。
+
+### 3.2 帧驱动舞台的三个不变量（自建 HTML 舞台 / hyperframes 变体）
+
+1. **t 是唯一输入**：所有动画写成 `f(t)`，禁止 CSS transition/定时器/Date.now；
+2. **同 t 幂等**：同一 t 重复截图结果一致（无随机、无累积状态）；
+3. **全局帧对齐**：段内时间 `t = gframe * 1000/fps - seg.start_ms`，跨段拼接才不抖。
+
+### 3.3 渲染耗时与断点续渲
+
+- 参考量级：1080p、21 段共 6245 帧，4 worker 约 20 分钟；5 段（~1750 帧）约 4 分钟。
+- 实现断点续渲：若 `video/.frames/<seg>/` 已有 ≥ 帧数，跳过抓帧直接编码；改场景后先清该段帧目录。
+
+### 3.4 QA 节奏
+
+- 每章渲完：`qa_frames.py --video out/chapter-NN.mp4 --out out/qa-NN.json --fps 1 --expect <章时长>`
+- 成片后：再跑一遍 `--video out/final.mp4 --out out/qa-final.json`。
+- freeze WARN 属可接受项（在本项目里最多 8 条，均为 2–3 秒的静物段）；**FAIL 必须清零**。
+
+### 3.5 成片复检（一次性抓「静帧看不出来」的问题）
+
+1. 每 4 秒抽 1 帧、拼 3×3 联系表扫全片（208s ≈ 52 帧 ≈ 6 张表）；
+2. 可疑时间点再抽**原分辨率**帧放大核对（文字重叠、压字幕、空窗、灰块）；
+3. 修复后：重渲受影响段 → 重建受影响章 → 重跑章节 QA → `build_final.py` → 全片 QA → `--final`。
+4. 重点排查清单：**手机/信息流空窗**、**场景文字压字幕**、**残影**、**大字符块**、**片尾卡时长**、**开关/状态与口播相反**。
+
+---
+
+## 4. 声音
+
+### 4.1 响度链路（实测有效）
+
+| 步 | 做法 | 实测 |
+|---|---|---|
+| 旁白 | `acompressor=threshold=0.05:ratio=3:attack=4:release=160:makeup=1.6` + 两遍 `loudnorm`（I=-14, TP=-1, LRA=9, linear=true） | -14 LUFS |
+| 配乐 | 先独立 loudnorm 到 -19 LUFS；再做**侧链**：`[bgm][nar]sidechaincompress=threshold=0.05:ratio=5:attack=20:release=350` | -21.9 LUFS（旁白下） |
+| 音效 | `volume=0.85`，只挂动作点 | — |
+| 总混 | `amix=inputs=3:duration=first:normalize=0` → 量 I，`volume=<delta>dB` 线性补到 -14 → `alimiter=limit=0.80:attack=5:release=60:level=disabled` | -14.0 LUFS / -1.5 dBTP |
+
+- 成品校验：`ffmpeg -i out/final.mp4 -filter_complex ebur128=peak=true -f null - 2>&1 | sed -n '/Summary/,$p' | grep -E "I:|Peak:"`。
+
+### 4.2 烧字幕
+
+- `scripts/make_ass.py` 生成 `out/captions.ass`（与 srt 同源同步，标点断行，两行）；
+- `scripts/build_final.py` 在编码时用 `ass=filename=...:fontsdir=...` 烧录；字体文件放 `video/assets/fonts/` 或 `assets/fonts/`；
+- 样式：Noto Sans CJK SC Bold 54px、字色 #F5F1E6、描边 4px 深色、MarginV 58、左右 120——与场景底色对比够用；
+- **改了台词必须重生成 ass**（timeline → make_ass → build_final）。
+
+---
+
+## 5. 流程与门禁
+
+- **N3 的 `style/pilot/` 必须非空**：把 2–4 张已渲的关键静帧拷进去即可作为「试镜」证据。
+- **每章首句必须有 keyframe**：否则 `--concat --chapter N` 报「章首没有段起点」。分段边界与章节边界对齐，哪怕章首是句单独的静帧段。
+- **改一句稿的传播**：改 narration → `--script` → 只重配改过的句（`text_hash`）→ `--timeline --captions` → 重拼受影响的章（不重渲画面）→ `build_final`。
+- **交付前清中间产物**：`video/.frames/`、`audio/.work/`、`*.tmp` 可删；`out/qa-*.json`、联系表、`out/mix_audio.wav` 保留作证据。
+- **发布前人工项**：平台「AI 生成语音」标注、简介口径核对、点发布——这三件事永远由人做。

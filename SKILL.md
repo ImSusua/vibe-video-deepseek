@@ -4,7 +4,7 @@ description: "用代码动画制作「vibe 知识视频」（AI 科普动效视�
 license: MIT
 compatibility: "需要 Python 3.9+ 与 ffmpeg/ffprobe；渲染需要 Node.js 22+ 与 Remotion（或 Manim / HyperFrames 等引擎，按系列选定）。默认以 DeepSeek API 为模型后端：Claude Code / Codex / OpenCode 等宿主可通过 Anthropic 兼容端点接入（见 assets/deepseek/claude-code-env.sh），也可用 scripts/ds.py 直接调用。"
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
   author: "vibe-video-deepseek"
   model: "DeepSeek-V4.1-Flash / DeepSeek-V4-Pro"
 allowed-tools: Read Write Edit Glob Grep Bash
@@ -29,12 +29,13 @@ allowed-tools: Read Write Edit Glob Grep Bash
 | 已有工程改稿 | 只改 `script/narration.md` → `build` → `check` → 重配音受影响句 → `timeline` → 局部重渲 | [02](references/02-script.md) §改稿 |
 | 只改画面 | 改对应 `seg-NN` 场景 → 只渲该段 → 合章 → 抽帧 QA | [06](references/06-motion.md) §分段增量 |
 | 审片 / 处理批注 | 批注进 `review/board.jsonl`，逐条闭环，再按上两行执行 | [07](references/07-finish.md) §看板 |
-| 配音与字幕 | 句级 TTS（默认 DeepSeek TTS 或 edge-tts）→ 时长 manifest → 字级对齐 → srt/vtt | [04](references/04-voice.md) |
+| 配音与字幕 | 句级 TTS（`ds.py tts-batch`，无 key 时用 `tts_edge.py`）→ 时长 manifest → 字级对齐 → srt/vtt → ASS | [04](references/04-voice.md) |
 | 风格 / 元素还没定 | 走「试镜」三轮：画法 → 工具 → 质感；冻结 `style-spec.md` 与 `elements.yaml` | [03](references/03-style.md) |
 | 选引擎 / 选开源 skill | 查对照表，系列内一次选定、不中途换 | [10](references/10-resources.md) |
 | 合规预检 / 发布前 | 逐项过清单：字体、地图、声音、曲库、代码许可、素材 | [08](references/08-compliance.md) |
 | 模型/成本/缓存调参 | 查 DeepSeek 适配手册（路由、前缀缓存、思考强度、JSON、视觉、TTS） | [09](references/09-deepseek.md) |
 | 环境排障 | `python3 $T/scripts/check_project.py --doctor` | [PIPELINE.md](references/PIPELINE.md) §排障 |
+| 踩坑 / 成片复检 | 先查实战踩坑手册（字幕安全区、空窗、残影、freeze、响度、libx264） | [11-pitfalls.md](references/11-pitfalls.md) |
 
 ## 六个审阅节点（硬门，不过不进下一步）
 
@@ -156,6 +157,7 @@ python3 $T/scripts/check_project.py --project $P --final
 | [08-compliance.md](references/08-compliance.md) | 合规清单（字体/地图/声音/曲库/素材/代码许可） |
 | [09-deepseek.md](references/09-deepseek.md) | DeepSeek 深度适配：路由、缓存、提示词、视觉、TTS/ASR、成本 |
 | [10-resources.md](references/10-resources.md) | 开源 skill 与工具选型、安装、相邻关系 |
+| [11-pitfalls.md](references/11-pitfalls.md) | 实战踩坑手册：环境、字幕安全区、空窗/残影/灰块、防冻结、响度、复检 |
 | [PIPELINE.md](references/PIPELINE.md) | 文件契约、命令参考、排障 |
 
 ## 脚本索引
@@ -168,3 +170,6 @@ python3 $T/scripts/check_project.py --project $P --final
 | `scripts/ref_extract.py` | 参考片抽帧、帧差峰值、联系表（contact sheet）、拆片素材包 |
 | `scripts/qa_frames.py` | 草渲体检：黑帧、冻结帧、时长、抽帧图 |
 | `scripts/ds.py` | DeepSeek 客户端：chat/vision/JSON、TTS、ASR、缓存命中与成本统计 |
+| `scripts/tts_edge.py` | edge-tts 句级配音（无 DEEPSEEK_API_KEY 时的备选；带 WordBoundary 字级时间，text_hash 幂等） |
+| `scripts/make_ass.py` | timeline.json → out/captions.ass（烧录用，1080p 安全边距，按分辨率缩放） |
+| `scripts/build_final.py` | 分段直拼 + 旁白/配乐/音效混音（-14 LUFS / 限幅）+ 烧字幕 + 成片编码 |

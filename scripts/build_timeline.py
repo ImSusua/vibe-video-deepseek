@@ -25,8 +25,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vvcommon import (  # noqa: E402
-    die, load_toml, load_yaml_file, parse_narration, project_paths, read_json, video_encoder_args,
-    write_json,
+    die, ffmpeg_bin, load_toml, load_yaml_file, parse_narration, project_paths, read_json,
+    video_encoder_args, write_json,
 )
 
 
@@ -316,9 +316,9 @@ def _normalize_wav(src: Path, dst: Path, rate: int = 24000) -> None:
                 return
     except Exception:
         pass
-    if not shutil.which("ffmpeg"):
+    if not ffmpeg_bin():
         die(f"{src} 不是 24k 单声道 16-bit wav，且没有 ffmpeg 可转换")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src),
+    subprocess.run([ffmpeg_bin(), "-y", "-loglevel", "error", "-i", str(src),
                     "-ar", str(rate), "-ac", "1", "-c:a", "pcm_s16le", str(dst)], check=True)
 
 
@@ -392,7 +392,7 @@ def _make_still_video(still: Path, dur_ms: int, out: Path, cfg: dict) -> None:
     w, h = _res_of(cfg)
     fps = int(cfg.get("fps", 30))
     dur = max(dur_ms / 1000.0, 0.04)
-    cmd = ["ffmpeg", "-y", "-loglevel", "error", "-loop", "1", "-framerate", str(fps),
+    cmd = [ffmpeg_bin(), "-y", "-loglevel", "error", "-loop", "1", "-framerate", str(fps),
            "-t", f"{dur:.3f}", "-i", str(still), "-vf",
            f"scale={w}:{h}:force_original_aspect_ratio=decrease,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps={fps},format=yuv420p",
            *video_encoder_args(), "-pix_fmt", "yuv420p", "-an", str(out)]
@@ -400,7 +400,7 @@ def _make_still_video(still: Path, dur_ms: int, out: Path, cfg: dict) -> None:
 
 
 def cmd_concat(p: dict, cfg: dict, args) -> int:
-    if not shutil.which("ffmpeg"):
+    if not ffmpeg_bin():
         die("需要 ffmpeg")
     tl = read_json(p["timeline"])
     if not tl:
@@ -464,7 +464,7 @@ def cmd_concat(p: dict, cfg: dict, args) -> int:
     concat_in = "".join(f"[v{i}]" for i in range(len(files)))
     filt = ";".join(fparts) + f";{concat_in}concat=n={len(files)}:v=1:a=0[outv]"
     out_file.parent.mkdir(parents=True, exist_ok=True)
-    cmd = ["ffmpeg", "-y", "-loglevel", "error"] + inputs + [
+    cmd = [ffmpeg_bin(), "-y", "-loglevel", "error"] + inputs + [
         "-filter_complex", filt, "-map", "[outv]", "-r", str(fps),
         *video_encoder_args(), "-pix_fmt", "yuv420p",
         "-an", str(out_file),

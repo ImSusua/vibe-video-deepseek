@@ -17,6 +17,19 @@
 | [feitangyuan/onetake](https://github.com/feitangyuan/onetake) | 一镜到底变形（钉子→三角→钉子） | 极简单概念短片 | 画法 skill | **作者声明不能商用** |
 | [actionow-ai/vvv](https://github.com/actionow-ai/vvv) | 模板契约式短视频（照片/文案/音乐填模板），带 `describe/validate/check` | 婚礼、社交短片、产品宣传 | 模板类短片可替代本技能 | 不生成视频和配音；早期项目，API 可能变 |
 | [3b1b/manim](https://github.com/3b1b/manim) | Manim 本体 | — | 引擎底层 | — |
+| [zhuyansen/awesome-claude-video-skills](https://github.com/zhuyansen/awesome-claude-video-skills) | 视频 skill 索引 + 16 个 skill 端到端实测横评（含渲染耗时、踩坑） | 选型前先看它的横评 | 选型参考 | 榜单会变，以实测为准 |
+| [qualixar/brief2mp4](https://github.com/qualixar/brief2mp4) | 「一页 brief → 有出处的成片」，脚本每行带来源、渲染带 checks | 纪实/资料向、需要逐句溯源 | 可作 N2/N6 的流程参照 | 体量大，偏重自有工作流 |
+| [iart-ai/explainer-video-skills](https://github.com/iart-ai/explainer-video-skills) | 6 个 skill：explainer / repo-launch / wrapped / diagram / whiteboard / isometric | 30–90s 说明片、图表渐显、白板手绘 | 画法/组件参考，接入 `engine: remotion` | 偏短视频，长片仍走本技能 |
+| [feicaiclub/video-spec-builder](https://github.com/feicaiclub/video-spec-builder) | 访谈式提问，把模糊想法逼成精确到秒的逐秒分镜 `video-spec.md`，交 HyperFrames 渲染 | 只有想法没有分镜时 | 可借它的追问清单做 N1/N4 | 不负责渲染 |
+| [BusyBee3333/animated-explainer-skills](https://github.com/BusyBee3333/animated-explainer-skills) | 单文件 HTML + GSAP 的 Kurzgesagt 风说明片；含 0.5s 分辨率两两重叠审计、retention/死区审计 | 概念讲解、强视觉动画 | 画法与「重叠审计」思路可借鉴 | GSAP 生态，与帧驱动舞台二选一 |
+| [op7418/guizang-product-video-skill](https://github.com/op7418/guizang-product-video-skill) | 产品更新宣传片：卖点 → 文案 → 原创配乐 + 动作音效 → 渲染 | 软件/产品发布片 | 声音设计与发布片结构参考 | 面向产品宣传，非知识长片 |
+| [mini-yifan/open-source-video-gen-skill](https://github.com/mini-yifan/open-source-video-gen-skill) | 一句话 → 成片（MiniMax H3 + 弹性 GPU），10 个技能 | 纯模型出片 | **不同路线**：本技能是代码动画 + 可审片 | 模型出片不可逐句控图 |
+
+### 1.1 从相邻项目吸收的三条做法（已并入本技能）
+
+1. **分镜必须精确到秒、拒绝形容词**（video-spec-builder）→ 本技能 N1 的时长预算 + N4 的「一句话一个锚」与段时长。
+2. **文字重叠/死区要机器审计，不能只靠人眼**（BusyBee3333 的 0.5s 两两重叠审计、retention pass）→ 本技能的「成片 4s 抽帧扫全片 + 原分辨率复核」（[11 §3.5](11-pitfalls.md)）与 `qa_frames.py`。
+3. **每句口播都要有来源、成片要被检查**（brief2mp4）→ 本技能 N2 的事实/易懂双检 + `check_project.py --final` 全项 PASS 才放行。
 
 ## 2. 参考库 / 选题与风格灵感
 

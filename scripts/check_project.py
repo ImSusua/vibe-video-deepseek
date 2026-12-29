@@ -14,6 +14,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -22,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from vvcommon import (  # noqa: E402
-    die, load_toml, load_yaml_file, parse_narration, project_paths, read_board,
+    die, ffmpeg_bin, load_toml, load_yaml_file, parse_narration, project_paths, read_board,
     read_json, write_json,
 )
 
@@ -580,6 +581,24 @@ def cmd_doctor(p: dict, cfg: dict) -> int:
             r.fail(f"缺少 {tool}")
         else:
             r.warn(f"缺少 {tool}（渲染阶段才需要）")
+    # H.264 编码器：不少发行版 ffmpeg 没编进 libx264，拼接/成片会直接失败
+    ff = ffmpeg_bin()
+    try:
+        enc = subprocess.run([ff, "-hide_banner", "-encoders"],
+                             capture_output=True, text=True, timeout=20).stdout or ""
+    except Exception:
+        enc = ""
+    if re.search(r"\blibx264\b", enc):
+        r.ok(f"ffmpeg 可用 libx264: {ff}")
+    else:
+        r.fail(f"当前 ffmpeg 没有 libx264（{ff}）：拼接/成片会失败。"
+               "可 pip install imageio-ffmpeg，或设 VV_FFMPEG=/path/to/ffmpeg")
+    # 可选 TTS 后端
+    try:
+        import edge_tts  # noqa: F401
+        r.ok("edge-tts 可用（可做草声/无 DEEPSEEK_API_KEY 时的句级配音）")
+    except Exception:
+        r.warn("未安装 edge-tts：pip install edge-tts（无 DEEPSEEK_API_KEY 时的备选配音）")
     try:
         import yaml  # noqa: F401
         r.ok("PyYAML 可用")

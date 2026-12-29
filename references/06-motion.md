@@ -79,6 +79,18 @@ video/
 9. **单段代码 ≤ 300 行**；超过就抽组件到 `components/`。
 10. **不引入未冻结元素**：用到的每个视觉单位必须在 `elements.yaml` 有 id；新增先改表（升版本）再写代码。
 
+### 3.1 画面安全区与防冻结（踩坑总结，详见 [11](11-pitfalls.md)）
+
+这些坑**在静帧上几乎看不出来**，要等成片抽帧才暴露，写场景时先按规则做：
+
+- **字幕安全区**：1080p 字幕占 y ≈ 870–1030（且最后才烧上去）。场景内必须可读的内容下沿 **≤ 840**；底部 200px 只放装饰。
+- **持续环境动效**：全屏加「涓流」——柔光带每 12s 匀速横扫（`mix-blend-mode: screen`）、背景光斑用**三角波匀速**漂移（`asin(sin(u))`，别用 `sin`：极值处速度为 0 会冻住）、舞台 `scale(1 + 0.0075·sin)` 微呼吸。这样 1.5–3s 的静物段也不会被 QA 判 freeze。
+- **无缝循环**：滚动列表（信息流/跑马灯）必须渲染**两轮**内容，位移周期 = 单轮高度（如 8 × (150+14) = 1312px）。否则每轮后段会露出空窗（手机黑屏、整块空白）。
+- **大字用 SVG，不用字符**：>150px 的符号/图标用 `<rect>/<path>/<circle>` 画；`❚❚`、emoji 在大字号下会变成灰色实心块或豆腐块。
+- **交叉淡出不留残影**：旧层淡出到 `opacity 0`（不留 5%），同时上移/缩小错开 ≥100px，过渡 400–600ms。
+- **片尾卡 ≥2s 满不透明**：标题/来源/AI 声明提前到 s2+1100ms 左右淡入（淡入 400–500ms），别让观众只看到 1 秒。
+- **行内图标留间距**：电池与数字、图标与文字 `gap ≥ 24px`，别贴边。
+
 Remotion 的 API 细节（`interpolate`、`spring`、`Sequence`、`Series`、音频、字幕）优先看 `remotion-dev/skills` 的 `remotion-markup` / `remotion-best-practices`，或直接读 [remotion.dev/docs](https://www.remotion.dev/docs)。本技能不复制它的 API 文档。
 
 ## 4. 渲染与拼接
@@ -94,7 +106,14 @@ python3 $T/scripts/build_timeline.py --project $P --concat --chapter 1
 
 # 局部重渲提示：先看哪些段受影响
 python3 $T/scripts/build_timeline.py --project $P --affected seg-003
+
+# 收尾：旁白轨 → 字幕 ASS → 成片（混音 + 烧字幕 + 编码，-14 LUFS）
+python3 $T/scripts/build_timeline.py --project $P --voice-mix
+python3 $T/scripts/make_ass.py --project $P
+python3 $T/scripts/build_final.py --project $P            # out/final.mp4；--draft 出 720p 审阅版
 ```
+
+> `build_final.py` 假定 `out/seg-NNN.mp4` 已齐、`out/narration.wav` 已生成、`audio/bgm.wav` 与 `audio/sfx.wav` 可选存在、`out/captions.ass` 由 `make_ass.py` 生成（字体放 `video/assets/fonts/` 或 `assets/fonts/`）。混音链路与实测响度见 [11 §4](11-pitfalls.md)。
 
 **并行渲染**（文章的经验）：段之间独立，天然可并行。渲染时分两批（两台机器或两个进程），段号奇偶分；拼回来按 `timeline.json` 的顺序 concat。渲染前确认所有机器的 `timeline.json` 一致（同一 hash）。
 
@@ -114,6 +133,8 @@ python3 $T/scripts/qa_frames.py --video out/chapter-01.mp4 --out out/qa-01.json 
 - **抽帧图**：每秒一张拼成联系表，供人目检连续性、安全区、文字截断。
 
 人查（定点看）：转场是否顺畅、字幕有没有被挡、元素是否出画、图表数字是否与口播一致。
+
+**成片复检（合完 final 之后做一次，抓静帧看不出的问题）**：每 4 秒抽 1 帧拼 3×3 联系表扫全片（208s ≈ 6 张表），可疑点再抽**原分辨率**帧放大看。重点查：信息流空窗、场景文字压字幕、淡出残影、巨型字符块、片尾卡时长、开关/状态与口播相反。步骤见 [11 §3.5](11-pitfalls.md)。
 
 ## 6. 按章审片循环
 

@@ -39,6 +39,17 @@ ffmpeg -i out/narration.wav -i bgm.wav -filter_complex \
 - 配乐**逐首核许可**（见 [08](08-compliance.md)），片尾按许可要求署名。
 - 音效优先本地算法合成（正弦/噪声包络，零版权），避免第三方素材风险（chao-remotion 的做法）。
 
+**本技能的收尾脚本（实测链路）**：
+
+```bash
+python3 $T/scripts/build_timeline.py --project $P --voice-mix   # out/narration.wav
+python3 $T/scripts/make_ass.py --project $P                     # out/captions.ass（烧录用）
+python3 $T/scripts/build_final.py --project $P                  # out/final.mp4（+out/mix_audio.wav）
+```
+
+`build_final.py` 内部：旁白 `acompressor` + 两遍 `loudnorm`（I=-14, TP=-1）→ 配乐（若 `audio/bgm.wav` 存在）先 -19 LUFS 再侧链压低 → `amix` 混入 `audio/sfx.wav` → 量综合响度并线性补到 -14 → `alimiter=limit=0.80` → 直拼分段 + 烧 ASS + libx264 编码。实测成片：**-14.0 LUFS / 真峰 -1.5 dBFS**。`--draft` 出 720p 审阅版，`--no-burn-subs` 可跳过烧字幕。
+- 烧字幕字体目录：`video/assets/fonts/` 或 `assets/fonts/`（放 Noto Sans CJK / 得意黑等 OFL 字体文件）。
+
 ## 3. 全片审阅版与交付版
 
 | 版本 | 分辨率 | 用途 |
@@ -65,6 +76,7 @@ python3 $T/scripts/check_project.py --project $P --final
 - `qa_frames.py` 对全片无 FAIL；`check_project.py` 的合规清单全 PASS。
 - 成片 `out/final.*.mp4` 存在，`ffprobe` 的分辨率/帧率/时长与 `project.toml` 一致（±15% 时长窗）。
 - 字幕 srt/vtt 与成片同目录同名；封面、标题、描述、章节时间点已备好 `out/publish.md`。
+- **成片复检做过一遍**（见 [11 §3.5](11-pitfalls.md)）：每 4s 抽帧扫全片 + 可疑点原分辨率复核；修完重跑 `qa-*.json` 与 `--final`。
 - 用户点头后才执行发布动作。
 
 ## 5. 发布

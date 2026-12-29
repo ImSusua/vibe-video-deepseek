@@ -17,7 +17,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from vvcommon import die, write_json  # noqa: E402
+from vvcommon import die, ffmpeg_bin, write_json  # noqa: E402
 
 
 def ffprobe_duration(video: Path) -> float:
@@ -67,7 +67,7 @@ def cmd_sheet(video: Path, out: Path, interval: float, thumb_w: int, cols: int, 
     out.mkdir(parents=True, exist_ok=True)
     frames_dir = out / "frames"
     frames_dir.mkdir(exist_ok=True)
-    run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video),
+    run([ffmpeg_bin(), "-y", "-loglevel", "error", "-i", str(video),
          "-vf", f"fps=1/{interval},scale=1024:-2", "-q:v", "3", str(frames_dir / "f_%04d.jpg")])
     files = sorted(frames_dir.glob("f_*.jpg"))
     times = [i * interval for i in range(len(files))]
@@ -91,7 +91,7 @@ def cmd_dense(video: Path, out: Path, rng: str, dense_fps: float, thumb_w: int) 
     frames_dir = out / "frames"
     frames_dir.mkdir(exist_ok=True)
     dur = max(0.1, end - start)
-    run(["ffmpeg", "-y", "-loglevel", "error", "-ss", str(start), "-t", f"{dur:.2f}",
+    run([ffmpeg_bin(), "-y", "-loglevel", "error", "-ss", str(start), "-t", f"{dur:.2f}",
          "-i", str(video), "-vf", f"fps={dense_fps},scale=1024:-2", "-q:v", "3",
          str(frames_dir / "d_%04d.jpg")])
     files = sorted(frames_dir.glob("d_*.jpg"))
@@ -114,7 +114,7 @@ def scan_motion(video: Path, tmp: Path, scan_fps: int = 1):
     from PIL import Image, ImageChops, ImageStat
     scan_dir = tmp / "scan"
     scan_dir.mkdir(parents=True, exist_ok=True)
-    run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video),
+    run([ffmpeg_bin(), "-y", "-loglevel", "error", "-i", str(video),
          "-vf", f"fps={scan_fps},scale=160:-2", "-q:v", "5", str(scan_dir / "%05d.jpg")])
     files = sorted(scan_dir.glob("*.jpg"))
     scores = []
@@ -165,7 +165,7 @@ def main() -> None:
     video = Path(args.video).expanduser().resolve()
     if not video.exists():
         die(f"视频不存在: {video}")
-    if not shutil.which("ffmpeg"):
+    if not ffmpeg_bin():
         die("需要 ffmpeg")
     out = Path(args.out).expanduser().resolve()
     out.mkdir(parents=True, exist_ok=True)

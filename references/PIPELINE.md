@@ -130,6 +130,13 @@ python3 scripts/ref_extract.py --video ref.mp4 --dense 12-20 --out $P/style/ref-
 # 草渲体检
 python3 scripts/qa_frames.py --video $P/out/chapter-01.mp4 --out $P/out/qa-01.json --fps 1
 
+# 收尾：ASS 字幕 + 成片（混音/烧字幕/编码）
+python3 scripts/make_ass.py --project $P
+python3 scripts/build_final.py --project $P [--draft] [--no-burn-subs] [--crf 16] [--out out/final.mp4]
+
+# edge-tts 句级配音（无 DEEPSEEK_API_KEY 的备选）
+python3 scripts/tts_edge.py --project $P --voice zh-CN-YunxiNeural --rate +8% [--only c05-s006 --force]
+
 # DeepSeek 客户端
 python3 scripts/ds.py chat --model deepseek-flash --think high --system-file sys.txt --prompt-file p.txt --out out.json --json
 python3 scripts/ds.py vision --image sheet.jpg --prompt-file p.txt --json --out r.json
@@ -140,6 +147,7 @@ python3 scripts/ds.py asr --audio clip.wav
 
 ## 4. 脚本行为细节
 
+- **ffmpeg 选择**：`vvcommon.ffmpeg_bin()` 统一解析（`VV_FFMPEG` → PATH 上带 libx264 的 ffmpeg → `imageio-ffmpeg` 自带二进制 → 任意 ffmpeg）；`--doctor` 会报当前选中的 ffmpeg 是否含 libx264。不要在各脚本里硬编码 `"ffmpeg"`。
 - `build_timeline.py --timeline`：句时长优先取 `audio/manifest.json`，不在 manifest 的按 `chars / 4.5` 字每秒估算并标 `estimated: true`（N5 门前必须消除 estimated）。
 - 字幕：句级 cue，起点 = 句起点，终点 = 句终点（**不含句间停顿**）；每行 ≤16 字，超过按标点断两行。
 - `--concat`：读取 `timeline.json`，每段找 `out/seg-<id>.mp4`（`id` 去 `seg-` 前缀的 3 位数字：`out/seg-001.mp4`）；`scene: null` 的段用 `storyboard/renders/<from-kf>.png` 生成静态视频；段缺失则失败并列出。使用 ffmpeg concat demuxer + 重编码（H.264, 30fps, yuv420p, 无音轨），保证各段时长以 timeline 为准。
@@ -171,3 +179,10 @@ python3 scripts/ds.py asr --audio clip.wav
 | 缓存命中率低 | 前缀是否被改写/重排/含时间戳 | 按 [09 §4](09-deepseek.md) 固定消息布局 |
 | 中文标点导致 JSON 解析失败 | 是否开启 `response_format` + 提示词带 "json" | 重试并校验；仍失败分小批 |
 | `check N6` 系数值不符 | 时长与 `target_seconds` 偏差 >15% | 回 N2 删句/补句重走时间轴 |
+| 编码报 `Unknown encoder 'libx264'` | `check_project.py --doctor` 的 libx264 行 | `pip install imageio-ffmpeg` 或 `export VV_FFMPEG=…`；脚本会自动选带 x264 的 ffmpeg |
+| `ModuleNotFoundError: edge_tts` | 当前解释器 | 换装了解释器跑 `scripts/tts_edge.py`（常见是 `/usr/bin/python3`） |
+| WebSearch 403 / PubMed 打不开 | — | 用 Europe PMC REST API + WebFetch 取证（[11 §1.3](11-pitfalls.md)） |
+| 手机/列表滚动到后面变空白 | 滚动周期是否 > 内容高、是否渲染两轮 | 两轮内容 + 周期 = 单轮高度（[11 §2.4](11-pitfalls.md)） |
+| 成片里文字压字幕 | 场景内容下沿是否 > 840（1080p） | 提到 y ≤ 840；字幕占 870–1030（[11 §2.1](11-pitfalls.md)） |
+| 大字/图标变成灰色方块 | 是否用字符（❚❚/emoji）画大图形 | 换 SVG 形状（[11 §2.3](11-pitfalls.md)） |
+| QA freeze WARN 偏多 | 静物段是否有持续环境动效 | 柔光带/三角波漂移/舞台微呼吸（[11 §3.1](11-pitfalls.md)） |

@@ -4,6 +4,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -349,7 +350,59 @@ def load_yaml_file_force_mini(text: str):
     return mini_yaml_load(text)
 
 
+_FFMPEG_BIN = None
+_ENCODERS_OUT = None
 _ENCODER_ARGS = None
+
+
+def _encoders_of(binary: str) -> str:
+    try:
+        return subprocess.run([binary, "-hide_banner", "-encoders"],
+                              capture_output=True, text=True, timeout=20).stdout or ""
+    except Exception:
+        return ""
+
+
+def ffmpeg_bin() -> str:
+    """Return an ffmpeg binary that can encode H.264 (prefer one with libx264).
+
+    Some distro builds of ffmpeg ship without libx264 (the encoder is licensed
+    separately).  Resolution order:
+      1. $VV_FFMPEG (explicit override)
+      2. `ffmpeg` on PATH, if it reports libx264
+      3. imageio-ffmpeg's bundled binary (`pip install imageio-ffmpeg`)
+      4. `ffmpeg` on PATH (whatever it is)
+    The chosen path is cached for the process.
+    """
+    global _FFMPEG_BIN, _ENCODERS_OUT
+    if _FFMPEG_BIN:
+        return _FFMPEG_BIN
+    cands: list = []
+    env = os.environ.get("VV_FFMPEG")
+    if env:
+        cands.append(env)
+    sys_ff = shutil.which("ffmpeg")
+    if sys_ff:
+        cands.append(sys_ff)
+    try:
+        import imageio_ffmpeg  # type: ignore
+        cands.append(imageio_ffmpeg.get_ffmpeg_exe())
+    except Exception:
+        pass
+    first = None
+    for b in cands:
+        if not b or not Path(b).exists():
+            continue
+        if first is None:
+            first = b
+        out = _encoders_of(b)
+        if re.search(r"\blibx264\b", out):
+            _FFMPEG_BIN = b
+            _ENCODERS_OUT = out
+            return b
+    _FFMPEG_BIN = first or "ffmpeg"
+    _ENCODERS_OUT = _encoders_of(_FFMPEG_BIN)
+    return _FFMPEG_BIN
 
 
 def video_encoder_args() -> list:
@@ -357,11 +410,7 @@ def video_encoder_args() -> list:
     global _ENCODER_ARGS
     if _ENCODER_ARGS is not None:
         return _ENCODER_ARGS
-    try:
-        out = subprocess.run(["ffmpeg", "-hide_banner", "-encoders"],
-                             capture_output=True, text=True).stdout
-    except Exception:
-        out = ""
+    out = _ENCODERS_OUT if _ENCODERS_OUT is not None else _encoders_of(ffmpeg_bin())
     candidates = [
         ("libx264", ["-c:v", "libx264", "-preset", "veryfast", "-crf", "18"]),
         ("libopenh264", ["-c:v", "libopenh264", "-b:v", "8000000"]),

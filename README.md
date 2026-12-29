@@ -59,6 +59,18 @@ python3 -c "import PIL" || pip install pillow
 
 **没有安装 node/Remotion 也能跑完** N1–N4 的全部内容层与校验（初始化、拆片、剧本、分镜校验、时间轴、字幕、TTS、质检）；渲染引擎按 `references/10-resources.md` 选一个装。
 
+## v0.2：一次完整长片实战后的更新
+
+v0.1 之后我们按本技能从头做了一支 208 秒、6 章、53 句、21 段的长片（无 DeepSeek Key、hyperframes 自建 HTML 舞台），把踩到的坑全部回收进仓库：
+
+- **[references/11-pitfalls.md](references/11-pitfalls.md)**（新）：实战踩坑手册——ffmpeg 无 libx264、无 Key 时用 edge-tts、WebSearch 403 改用 Europe PMC API、**字幕安全区 y≤840**、**信息流滚动空窗**（两轮内容+周期=单轮高）、**大字别用字符当图形**、**残影/交叉淡出**、**防 freeze 的环境动效**、**响度链路（-14 LUFS / -1.5 dBTP）**、**成片 4s 抽帧复检**。
+- **新脚本**：
+  - `scripts/tts_edge.py`：edge-tts 句级配音（`text_hash` 幂等 + WordBoundary 字级时间）——没有 DeepSeek Key 也能走完配音；
+  - `scripts/make_ass.py`：`timeline.json` → 烧录用 `out/captions.ass`（1080p 安全边距、标点断行、按分辨率缩放）；
+  - `scripts/build_final.py`：分段直拼 + 旁白/配乐/音效混音（压缩 → 两遍 loudnorm → 侧链 → 限幅）+ 烧字幕 + 成片编码，`--draft` 出 720p 审阅版。
+- **环境自适应**：`vvcommon.ffmpeg_bin()` 自动挑选带 libx264 的 ffmpeg（`VV_FFMPEG` → PATH → imageio-ffmpeg）；`check_project.py --doctor` 新增 libx264 与 edge-tts 检查。
+- **文档补强**：`06-motion` 加「画面安全区与防冻结」与成片复检；`05-storyboard` 写明字幕安全区；`07-finish` 写入实测混音链路；`10-resources` 增补 2026 年新出现的相邻 skill 项目（awesome-claude-video-skills、brief2mp4、explainer-video-skills、video-spec-builder、animated-explainer-skills、guizang-product-video-skill 等）与可借鉴做法。
+
 ## 配置 DeepSeek
 
 ```bash
@@ -102,6 +114,7 @@ references/
   08-compliance.md               合规：字体/地图/声音/曲库/素材/代码许可
   09-deepseek.md                 DeepSeek 适配手册（模型/缓存/JSON/视觉/语音/成本）
   10-resources.md                开源 skill 与引擎选型
+  11-pitfalls.md                 实战踩坑手册（环境/构图/动效/声音/复检）
   PIPELINE.md                    文件契约、命令参考、排障
 scripts/
   init_project.py                建工作区与分集骨架
@@ -110,7 +123,10 @@ scripts/
   ref_extract.py                 参考片抽帧、帧差峰值、联系表、密抽
   qa_frames.py                   草渲体检：黑帧/冻结帧/时长 + 联系表
   ds.py                          DeepSeek 客户端：chat/vision/JSON/TTS 批量/ASR/成本
-  vvcommon.py                    公共函数（TOML/JSON、YAML 精简解析、narration 解析）
+  tts_edge.py                    edge-tts 句级配音（无 Key 备选；字级时间；幂等）
+  make_ass.py                    timeline.json → captions.ass（烧录用）
+  build_final.py                 成片：直拼 + 混音 + 烧字幕 + 编码
+  vvcommon.py                    公共函数（TOML/JSON、YAML 精简解析、narration 解析、ffmpeg 选择）
 assets/
   *.tmpl                         立项/剧本/风格规范/元素表/分镜模板
   deepseek/models.yaml           角色→模型路由表

@@ -44,6 +44,17 @@ LINKS = {"deepseek-flash": ("deepseek-flash", "deepseek-v4-flash", "deepseek-cha
          "deepseek-v4-pro": ("deepseek-v4-pro",)}
 
 
+
+def _ffmpeg() -> str:
+    """优先用带 libx264 的 ffmpeg（与其它脚本一致；没有 vvcommon 时退回 PATH 上的 ffmpeg）。"""
+    try:
+        sys.path.insert(0, str(Path(__file__).resolve().parent))
+        from vvcommon import ffmpeg_bin  # type: ignore
+        return ffmpeg_bin()
+    except Exception:
+        return shutil.which("ffmpeg") or "ffmpeg"
+
+
 def _base() -> str:
     b = os.environ.get("DEEPSEEK_BASE_URL", "https://api.deepseek.com").rstrip("/")
     if b.endswith("/v1"):
@@ -199,12 +210,12 @@ def cmd_chat(args) -> None:
 
 def _normalize_wav(src: Path, dst: Path, rate: int = 24000) -> bool:
     """Convert to 24k mono s16 wav if ffmpeg available. Returns True if ffmpeg used."""
-    if not shutil.which("ffmpeg"):
+    if not shutil.which(_ffmpeg()):
         if src != dst:
             shutil.copyfile(src, dst)
         return False
     tmp = dst.with_suffix(".tmp.wav")
-    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(src),
+    subprocess.run([_ffmpeg(), "-y", "-loglevel", "error", "-i", str(src),
                     "-ar", str(rate), "-ac", "1", "-c:a", "pcm_s16le", str(tmp)],
                    check=True)
     tmp.replace(dst)
@@ -225,7 +236,7 @@ def cmd_tts(args) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".raw.wav")
     tmp.write_bytes(raw)
-    if shutil.which("ffmpeg"):
+    if shutil.which(_ffmpeg()):
         _normalize_wav(tmp, out)
         tmp.unlink(missing_ok=True)
     else:
@@ -254,7 +265,7 @@ def _tts_one(text: str, voice: str, dest: Path, retries: int = 4) -> int:
             tmp = dest.with_suffix(".raw.wav")
             tmp.parent.mkdir(parents=True, exist_ok=True)
             tmp.write_bytes(raw)
-            if shutil.which("ffmpeg"):
+            if shutil.which(_ffmpeg()):
                 _normalize_wav(tmp, dest)
                 tmp.unlink(missing_ok=True)
             else:

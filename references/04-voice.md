@@ -67,6 +67,17 @@ python3 $T/scripts/ds.py tts --text "一句话。" --out audio/clips/c01-s001.wa
 
 > TTS 没有语速参数。需要整体调速用 ffmpeg `atempo`（保持音色），建议范围 0.92–1.10；调完重新 ffprobe 时长。
 
+**没有 `DEEPSEEK_API_KEY`（或做草声）：用 `scripts/tts_edge.py`**。同样是句级、`text_hash` 幂等，并且因为 edge-tts 带 WordBoundary，额外产出 `audio/word-timings.json`（毫秒级字级时间）：
+
+```bash
+python3 $T/scripts/tts_edge.py --project $P --voice zh-CN-YunxiNeural --rate +8%
+python3 $T/scripts/tts_edge.py --project $P --only c05-s006 --force   # 事后只重配改过的句
+```
+
+- 产出 `audio/clips/<id>.wav`（24k 单声道 s16）、同目录 `<id>.txt`、`audio/manifest.json`（`"voice": {"provider": "edge", ...}`）、`audio/word-timings.json`。
+- **解释器坑**：`edge-tts` 常被装在系统 Python 而非当前 pyenv/venv 里。报 `ModuleNotFoundError: edge_tts` 就换解释器跑（`/usr/bin/python3 $T/scripts/tts_edge.py ...`）。
+- 发布前记得勾选平台的「AI 合成语音」声明（见 [08](08-compliance.md)）。
+
 ## 5. 时间戳
 
 ### 5.1 句级（必需，100% 可得到）

@@ -17,7 +17,7 @@ import tempfile
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from vvcommon import die, write_json  # noqa: E402
+from vvcommon import die, ffmpeg_bin, write_json  # noqa: E402
 
 
 def ffprobe_info(video: Path) -> dict:
@@ -76,7 +76,7 @@ def main() -> None:
     out_json = Path(args.out).expanduser().resolve()
     if not video.exists():
         die(f"视频不存在: {video}")
-    if not shutil.which("ffmpeg"):
+    if not ffmpeg_bin():
         die("需要 ffmpeg")
 
     from PIL import Image, ImageChops, ImageStat
@@ -87,7 +87,7 @@ def main() -> None:
     try:
         frames_dir = tmp / "f"
         frames_dir.mkdir()
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", str(video),
+        subprocess.run([ffmpeg_bin(), "-y", "-loglevel", "error", "-i", str(video),
                         "-vf", f"fps={args.fps},scale=480:-2", "-q:v", "4",
                         str(frames_dir / "%06d.jpg")], check=True)
         files = sorted(frames_dir.glob("*.jpg"))
