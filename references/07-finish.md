@@ -48,6 +48,8 @@ python3 $T/scripts/build_final.py --project $P                  # out/final.mp4�
 ```
 
 `build_final.py` 内部：旁白 `acompressor` + 两遍 `loudnorm`（I=-14, TP=-1）→ 配乐（若 `audio/bgm.wav` 存在）先 -19 LUFS 再侧链压低 → `amix` 混入 `audio/sfx.wav` → 量综合响度并线性补到 -14 → `alimiter=limit=0.80` → 直拼分段 + 烧 ASS + libx264 编码。实测成片：**-14.0 LUFS / 真峰 -1.5 dBFS**。`--draft` 出 720p 审阅版，`--no-burn-subs` 可跳过烧字幕。
+- **响度参照**（[12](12-benchmark.md) §1）：头部知识视频实测 −13.6 ~ −17.2 LUFS；−7 LUFS 的短平快素材流不要学（会被平台再压限、长听疲劳），−22 LUFS 偏轻观众要手动调音量。守住 **−14 ±1 / TP ≤ −1.0**。
+- **成片对标自查**：`python3 $T/scripts/bench_scan.py out/final.mp4 --out out/bench` —— 输出响度/停顿/切点/镜头分位与联系表，可和任何本地参考片放一起比（`bench_scan.py a.mp4 b.mp4 --out bench`）。
 - 烧字幕字体目录：`video/assets/fonts/` 或 `assets/fonts/`（放 Noto Sans CJK / 得意黑等 OFL 字体文件）。
 
 ## 3. 全片审阅版与交付版

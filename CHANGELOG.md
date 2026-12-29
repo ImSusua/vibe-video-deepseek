@@ -1,5 +1,21 @@
 # Changelog
 
+## v0.2.1 — 2026-12-29
+
+### 修复
+- 场景里的「划线/圈选/箭头」等标注图形禁止写死像素：开场「没自制力？」的红线原用 `left:186px;top:74px;width:430` + 写死 `d`，实际偏右上、切字脚并划到问号上。改为 `init()` 按目标 span 的 `offsetLeft/Top/Width/Height` 计算 SVG 位置、`viewBox` 与曲线（`references/11-pitfalls.md` §2.7 附代码与验收法）。
+
+### 新增
+- `references/12-benchmark.md`：6 条头部知识视频（Kurzgesagt / 小Lin说 / 王阿华 / 歌白说 / 溪子心理 / 行者道荣）同口径实测：切点/分 6.6–36.2、镜头中位 1.6–7.6s、响度 −13.6 ~ −22.1 LUFS、停顿 0.5–1.8%；沉淀「开场 15 秒三拍」「段长 6–12s + 每 10s ≥2 次可读变化」「字幕 54–64px/≤16 字」「−14±1 LUFS」「停顿 0.5–2%」「每 15–25s 知识锚点图形」等规则与 N5/N6 自查表；并与本技能 208s 成片（21 段中位 10.4s、−14.0 LUFS/−1.5 dBTP、停顿 0.3%）逐项对照。
+- `scripts/bench_scan.py`：对标基准扫描（ffprobe / scene 切点 / 镜头分位 / ebur128 / silencedetect + 前 12s hook 与全片联系表，输出 `bench-stats.json`）。
+
+### 文档补强
+- `references/05-storyboard.md`：开场 15 秒三拍、段长 6–12s、知识锚点图形间隔 ≤25s。
+- `references/06-motion.md`：§3.1 加「标注线按实测盒定位」；新增 §3.2「节奏密度（对标基准）」。
+- `references/04-voice.md`：加全片停顿占比 0.5–2% 与口径。
+- `references/07-finish.md`：加响度参照区间与 `bench_scan.py` 成片对标命令。
+- `SKILL.md` / `README.md` / `PIPELINE.md`：路由表、阶段索引、脚本索引、命令参考与版本号（0.2.1）。
+
 ## v0.2.0 — 2026-12-29
 
 按一次完整长片实战（208s / 6 章 / 53 句 / 21 段，hyperframes 自建 HTML 舞台，无 DeepSeek Key）回收的修复与补强。

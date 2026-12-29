@@ -105,6 +105,7 @@ python3 $T/scripts/build_timeline.py --project $P --timeline --captions
 
 - 旁白目标 **-14 LUFS**（±1），真峰 ≤ -1 dBTP；配乐在旁白下压到 -18 ~ -20 LUFS。
 - 每句开头结尾不要有爆音/截断；静音段不要长于 0.6s（句内）。
+- **全片停顿占比 0.5–2%**（`silencedetect noise=-35dB d=0.35s` 口径，头部知识视频实测 0.5–1.8%，见 [12](12-benchmark.md) §1）：只在章节切换处留 0.8–1.5s 呼吸，句间不留 ≥0.35s 空白；连成一片 0% 会让 3 分钟以上长片显得赶。
 - 试听一遍：用 `ds.py asr` 或人工抽 5 句确认「合成没念错字」（专名、数字、多音字）。专名读音词典写进 `style/pronunciation.yaml`，重配时只跑 `--only c03-s007` 这类局部句。
 
 ## 7. 声音克隆的红线

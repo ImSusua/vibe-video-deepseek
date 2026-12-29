@@ -59,6 +59,15 @@ python3 -c "import PIL" || pip install pillow
 
 **没有安装 node/Remotion 也能跑完** N1–N4 的全部内容层与校验（初始化、拆片、剧本、分镜校验、时间轴、字幕、TTS、质检）；渲染引擎按 `references/10-resources.md` 选一个装。
 
+## v0.2.1：标注线修复 + 对标基准
+
+同一条 208s 长片复检后追加：
+
+- **修掉「红线划偏」**：开场「没~~自制力~~？」的 SVG 划线写死了 `left/top/width` 与路径，结果偏右上、切到字脚并划到问号上。改为在 `init()` 里按目标 span 的实测盒（`offsetLeft/Top/Width/Height`）算 SVG 的位置、`viewBox` 与曲线 —— 规则写进 [11 §2.7](references/11-pitfalls.md)，并给出可直接抄的代码片段。
+- **[references/12-benchmark.md](references/12-benchmark.md)**（新）：6 条头部知识视频（Kurzgesagt / 小Lin说 / 王阿华 / 歌白说 / 溪子心理 / 行者道荣）同口径实测——切点/分 6.6–36.2、镜头中位 1.6–7.6s、响度 −13.6 ~ −22.1 LUFS、停顿 0.5–1.8%；提炼出**开场 15 秒三拍**、**段长 6–12s + 每 10s ≥2 次可读变化**、字幕规格、响度/停顿安全区与 N5/N6 自查表，并对照本技能 208s 成片（段中位 10.4s、−14.0 LUFS / −1.5 dBTP、停顿 0.3%）。
+- **`scripts/bench_scan.py`**（新）：一条命令把参考片或自家成片扫成可对比的硬指标（切点/镜头分位、LUFS/TP/LRA、停顿占比、前 12s hook 联系表 + 全片联系表），输出 `bench-stats.json`。
+- **文档补强**：`05-storyboard` 加开场三拍/段长/锚点图形间隔；`06-motion` 加「标注线实测盒定位」与节奏密度；`04-voice` 加停顿占比 0.5–2%；`07-finish` 加响度参照与成片对标命令。
+
 ## v0.2：一次完整长片实战后的更新
 
 v0.1 之后我们按本技能从头做了一支 208 秒、6 章、53 句、21 段的长片（无 DeepSeek Key、hyperframes 自建 HTML 舞台），把踩到的坑全部回收进仓库：
@@ -114,7 +123,8 @@ references/
   08-compliance.md               合规：字体/地图/声音/曲库/素材/代码许可
   09-deepseek.md                 DeepSeek 适配手册（模型/缓存/JSON/视觉/语音/成本）
   10-resources.md                开源 skill 与引擎选型
-  11-pitfalls.md                 实战踩坑手册（环境/构图/动效/声音/复检）
+  11-pitfalls.md                 实战踩坑手册（环境/构图/动效/声音/复检/标注线定位）
+  12-benchmark.md                对标基准：7 条视频实测、开场三拍、段长/字幕/响度规则、自查表
   PIPELINE.md                    文件契约、命令参考、排障
 scripts/
   init_project.py                建工作区与分集骨架
@@ -126,6 +136,7 @@ scripts/
   tts_edge.py                    edge-tts 句级配音（无 Key 备选；字级时间；幂等）
   make_ass.py                    timeline.json → captions.ass（烧录用）
   build_final.py                 成片：直拼 + 混音 + 烧字幕 + 编码
+  bench_scan.py                  对标扫描：切点/镜头分位/LUFS/停顿 + hook/全片联系表
   vvcommon.py                    公共函数（TOML/JSON、YAML 精简解析、narration 解析、ffmpeg 选择）
 assets/
   *.tmpl                         立项/剧本/风格规范/元素表/分镜模板

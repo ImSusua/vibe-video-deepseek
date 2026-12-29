@@ -78,6 +78,28 @@
 - **症状**：片尾卡（标题 + 来源 + AI 声明）在 s2+1700ms 才淡入，全片 208s 就结束了，只有约 1 秒可读。
 - **处理**：显形时间提前到 s2+1100ms 或更早（淡入 400–500ms），保证成片结尾有 ≥2s 的完全可见时间；片尾卡不要与上方卡片重叠，下沿同样要避开字幕区。
 
+### 2.7 标注线（划掉/圈选/箭头）写死坐标，一定划偏
+
+- **症状**：开场「没**自制力**？」的红线没有划在「自制力」上——红线整体偏右下，左端从「自」字中间起、右端穿到「？」上，字脚被切、问号被连坐。静帧看起来「差不多」，成片放大后很显眼。
+- **原因**：SVG 用写死的 `left:186px; top:74px; width:430px` + 写死的 `d` 路径去对齐另一段文字。字号 132px × 5 个汉字的总宽、字距、行高、字体度量一变，坐标就错位（实际「自制力」起点比写死值早约 54px、宽约 396px 不是 430px）。
+- **正解**（在场景 `init()` 里按目标元素实测盒计算，再交给舞台动画）：
+  ```js
+  const sp = root.querySelector('#strike');           // 要被划掉的那个 span
+  const svg = root.querySelector('#strikeline');
+  const pad = 14, boxH = 40;
+  const w = sp.offsetWidth, x0 = sp.offsetLeft, y0 = sp.offsetTop;
+  const cy = y0 + sp.offsetHeight * 0.53;              // 汉字视觉中线
+  const W = w + pad * 2;
+  svg.setAttribute('viewBox', `0 0 ${W} ${boxH}`);
+  svg.setAttribute('width', W); svg.setAttribute('height', boxH);
+  svg.style.left = (x0 - pad) + 'px';
+  svg.style.top = (cy - boxH / 2) + 'px';
+  path.setAttribute('d', `M6 ${boxH*.60} C ${W*.34} ${boxH*.18}, ${W*.68} ${boxH*.86}, ${W-6} ${boxH*.40}`);
+  ```
+  要点：`offsetLeft/Top/Width` 与绝对定位的 SVG 必须相对**同一个 positioned 容器**；先设 `d` 再让 `buildAnims()` 调 `getTotalLength()`（顺序：`init → buildAnims`）；用 `getBoundingClientRect()` 会带 transform，入场动画期间算不准，改用 offset 系列。
+- **推广**：圈选框、下划线、箭头、光圈、连接线，凡「依附于某段文字/某个元素」的装饰图形，都用实测盒算；不要手调像素。「写死坐标」只允许用于全屏定位的固定 chrome。
+- **验收**：把红线覆盖目标的 2–3 帧（动画中 + 完成 + 消失前）原分辨率抽出来看：线的左端应在目标首字左缘 ±8px，右端在末字右缘 ±8px，垂直穿过字的中线，不碰相邻字。
+
 ---
 
 ## 3. 动效与抽帧 QA

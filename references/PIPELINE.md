@@ -127,6 +127,11 @@ python3 scripts/check_project.py --project $P --final
 python3 scripts/ref_extract.py --video ref.mp4 --out $P/style/ref-frames --sheet 15
 python3 scripts/ref_extract.py --video ref.mp4 --dense 12-20 --out $P/style/ref-dense
 
+# 对标基准扫描（参考片/成片 → 切点·镜头分位·LUFS/TP·停顿·hook与全片联系表）
+python3 scripts/bench_scan.py $P/out/final.mp4 --out $P/out/bench
+python3 scripts/bench_scan.py refA.mp4 refB.mp4 --out bench        # 多条一起比
+python3 scripts/bench_scan.py $P/out/final.mp4 --no-sheets          # 只出数字
+
 # 草渲体检
 python3 scripts/qa_frames.py --video $P/out/chapter-01.mp4 --out $P/out/qa-01.json --fps 1
 
