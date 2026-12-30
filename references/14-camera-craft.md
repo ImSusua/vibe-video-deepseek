@@ -166,6 +166,7 @@ sceneEl.style.filter = camBlur > 0.08 ? 'blur(' + camBlur + 'px)' : 'none';
 | 6 | 让位 | 旧主体说完后 0.3–0.5s 内退场/降权；不见"满屏静物" |
 | 7 | 可读性 | 字幕单行 ≤16 字；字幕带无主体；画面字 ≥28px（列表 ≥40px） |
 | 8 | 质感 | 噪点/暗角/网格存在且不抢字；卡片统一材质；无灰块/残影/空窗（[11](11-pitfalls.md)） |
+| 9 | 排版体检 | `python3 $T/scripts/layout_audit.py --project $P` 退出码 0（无 SUBBAND / OVERLAP / BLOCK / SMALL / EDGE） |
 
 缺陷分级：P0（坏帧/越界/穿帮/版权）必修；P1（排版九项、版式连用、静止、无转场）必修；P2（节奏偏好）记录。
 

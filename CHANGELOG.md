@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.3.2 — 2026-12-30
+
+### 新增
+- `scripts/layout_audit.py`：程序化排版体检（Playwright + Range 墨迹盒 + overflow 裁剪；含相机层实际坐标）。检查 SUBBAND（>868 字幕带，两行字幕上沿 ≈870）、OVERLAP（>25% 小盒）、SMALL（<28px）、EDGE（<56px）、BLOCK（有描边/实色底主体块下沿越界）；`--seg` 局部、`--json` 落盘、有问题退出码 1。
+- `references/11-pitfalls.md` §2.10：`data-in` 与 inline `transform: scale()` 冲突（舞台每帧覆盖 transform → 缩放丢失 / 入场位移被 update 覆盖），定位/入场/缩放三层分离修法。
+- `references/11-pitfalls.md` §2.11：字幕带按两行算（y≥870）+ 用排版体检代替肉眼抽帧；常见修法四条。
+
+### 修改
+- `references/14-camera-craft.md` §7 验收表加第 9 行（排版体检退出码 0）；`SKILL.md`（0.3.2，路由/脚本表/N5 命令；version→0.3.2）、`PIPELINE.md`、`README.md`。
+- 实测（208s 工程 v1.5）：体检初测 13 段压字幕带或字号<28、2 段缩放被吞（seg-011 手机 300×600 原大、seg-020 老虎机 1.0×）；修完二次体检 0 条（SUBBAND/OVERLAP/SMALL/EDGE/BLOCK）。
+
 ## v0.3.1 — 2026-12-30
 
 ### 新增

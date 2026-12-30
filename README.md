@@ -59,6 +59,13 @@ python3 -c "import PIL" || pip install pillow
 
 **没有安装 node/Remotion 也能跑完** N1–N4 的全部内容层与校验（初始化、拆片、剧本、分镜校验、时间轴、字幕、TTS、质检）；渲染引擎按 `references/10-resources.md` 选一个装。
 
+## v0.3.2：排版体检 + 两个新坑
+
+- **`scripts/layout_audit.py`（新）**：程序化排版体检——直接量真实舞台页面（含相机 transform），用 Range 墨迹盒 + overflow 裁剪，在每句 start+0.9s / end−0.25s / 段尾采点，报 `SUBBAND`（压字幕带 y>868）、`OVERLAP`（文字互叠）、`SMALL`（字号 <28）、`EDGE`（拍边 <56px）、`BLOCK`（手机/卡片/机器等主体块下沿越界），`--json` 落盘，退出码非 0 可进门禁。
+- **`references/11-pitfalls.md` §2.10**：`data-in` 元素上写 inline `transform: scale()` 会被舞台动画每帧覆盖——手机按原大渲染、压字压字幕带；定位/入场/缩放要分三层。
+- **`references/11-pitfalls.md` §2.11**：字幕带按两行算（上沿 ≈ y870），并改用排版体检代替肉眼抽帧。
+- **实测修复（208s 工程 v1.5）**：21 段里 13 段存在压字幕带/小字号，2 段缩放被吞（手机/老虎机原大出界）；全部修正后 `layout_audit.py` 0 条、成片重渲重混。
+
 ## v0.3.1：配乐 v2（章节叙事编曲）
 
 对着 208s 长片「配乐 3 分半只是一个 4 小节循环、LRA 1.3 LU」的更新：
@@ -162,6 +169,7 @@ scripts/
   bench_scan.py                  对标扫描：切点/镜头分位/LUFS/停顿 + hook/全片联系表
   fetch_assets.py                开源素材助手：清单 / Iconify 搜索 / 图标下载 + CREDITS.md
   synth_audio.py                 配乐/音效合成模板：按章编曲六型 + 动机表 + 混响/侧链/riser，自归一 -19 LUFS
+  layout_audit.py                排版体检：字幕带侵入 / 文字互叠 / 小字号 / 贴边 / 主体块越界（成片坐标）
   vvcommon.py                    公共函数（TOML/JSON、YAML 精简解析、narration 解析、ffmpeg 选择）
 assets/
   *.tmpl                         立项/剧本/风格规范/元素表/分镜模板

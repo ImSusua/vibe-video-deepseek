@@ -135,6 +135,10 @@ python3 scripts/bench_scan.py $P/out/final.mp4 --no-sheets          # 只出数�
 # 草渲体检
 python3 scripts/qa_frames.py --video $P/out/chapter-01.mp4 --out $P/out/qa-01.json --fps 1
 
+# 排版体检（成片坐标）：字幕带侵入 / 文字互叠 / 小字号 / 贴边 / 主体块越界；改完场景就重跑
+python3 scripts/layout_audit.py --project $P --json $P/out/layout-audit.json
+python3 scripts/layout_audit.py --project $P --seg seg-014,seg-016     # 只查改过的段
+
 # 开源素材：清单 / 搜图标 / 下图标（自动写 CREDITS.md 记许可）
 python3 scripts/fetch_assets.py list
 python3 scripts/fetch_assets.py search "brain" --set lucide --limit 20
