@@ -138,7 +138,8 @@ def main() -> None:
             delta = abs(dur - args.expect)
             ev = {"type": "duration", "actual_s": round(dur, 2),
                   "expect_s": args.expect, "delta_s": round(delta, 2)}
-            (fails if delta > 1.0 else warnings).append(ev)
+            if delta > 1.0:
+                fails.append(ev)
 
         sheets = []
         if not args.no_sheet:
