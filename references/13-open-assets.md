@@ -42,7 +42,9 @@
 
 ## 2. 同类视频 Agent Skill / 模板项目（学方法，不盲搬）
 
-这一批是 2026 年 GitHub 上最有参考价值的"代码做视频"项目。**看它们的规则与工艺，不要整段复制代码**（各仓库许可不同，见"许可"列）。
+**看它们的规则与工艺，不要整段复制代码**（各仓库许可不同，见"许可"列）。2026-12-31 扩搜后分四节：2.1 早期收录、2.2 讲解/知识片、2.3 动效/宣传/短视频、2.4 平台/索引与实测。
+
+### 2.1 核心对标（2026-12 上旬收录）
 
 | 项目 | ★ | 许可 | 是什么 | 本 skill 采纳了什么 |
 |---|---|---|---|---|
@@ -67,6 +69,57 @@
 | [sindresorhus/awesome](https://github.com/sindresorhus/awesome) | 560.6k | CC0 | 各类 awesome 总入口 | 按需继续挖 |
 
 > **许可提醒**：video-talkcraft 是 **非商用许可**（商用需作者授权），不要复制它的代码/卡片进商用工程；把它的公开方法论当作学习材料，结合 video-shotcraft（Apache-2.0）与 Remotion 官方文档，用你自己的代码实现。本 skill 的 14 号文档就是"用自己的话 + 自己的帧驱动舞台"实现的版本。
+
+### 2.2 2026-12 扩搜：讲解/知识片（最贴近本技能的一类）
+
+索引来自 [zhuyansen/awesome-claude-video-skills](https://github.com/zhuyansen/awesome-claude-video-skills)（收录 794 个仓库、10 类、逐仓安全评级）与 2026-12-30 的二次检索；星标为当时快照。
+
+| 项目 | ★ | 许可 | 是什么 | 本 skill 采纳了什么 |
+|---|---|---|---|---|
+| [HeyChengC/vibe-knowledge-film](https://github.com/HeyChengC/vibe-knowledge-film) | 2.2k | **MIT** | 抖音「Vibe 知识大赏」式无旁白知识短片：Canvas + seek(t) + Playwright + ffmpeg（与本技能同一套引擎）；两套外观「夜曲/寓言」、**讲解设计**（配图 vs 讲解、六种画法、找形象六问、三问）、30 秒样片先行 | **讲解设计整节蒸馏进 [15-explanation-design.md](15-explanation-design.md)**；「先 30 秒再全片」「每镜三问」并入 N4/N5 自查 |
+| [alchaincyf/huashu-art-motion](https://github.com/alchaincyf/huashu-art-motion) | 9.3k | MIT | 36 种艺术风格配方卡 + 9 种解说语法（Kurzgesagt/Vox/白板/3B1B/故事/动态字体/Keynote/财经…）；`breakdown.py` 拆参考片（转场/节拍/运动热图）、`qa.py`、**`film_gate.py` 反 PPT 门禁**（只读 mp4，标定阈值） | `film_gate.py` 的指标与阈值思路 → 本技能 `scripts/film_gate.py`（numpy+ffmpeg 重写，加 explainer 档）；9 种解说语法作版式参考 |
+| [Vincentwei1021/anything2explainer](https://github.com/Vincentwei1021/anything2explainer) | 4.4k | PolyForm Noncommercial | 选题 → 黑底动效讲解片（Remotion，TTS + 字幕 + 章节进度条）；**量化预算表**（时长→字数/镜数/工时）、旁白空行 = 一镜、每镜停 1–1.5s | 预算数字写进 15 §5 作自查；**非商用，只学方法不抄代码** |
+| [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) | 7.9k | 见仓库 | 用 Three.js/Canvas 复刻 100+ 爆款科普频道画风（Vox/Kurzgesagt/Fern/3B1B），纯代码零模型成本 | 画风清单（按频道对画法）可当 N3 试镜的参照 |
+| [doorlessai/stickman-video-director](https://github.com/doorlessai/stickman-video-director) | 15.6k | MIT | 脚本 → 火柴人动画短片（20+ 风格、配音、字幕、音效） | 极简角色也能撑片：角色 = 几笔 + 表情 + 接地影（本片 seg-001 角色同思路） |
+| [vincentsch/explainroo](https://github.com/vincentsch/explainroo) | 1.8k | 见仓库 | 本地 Kokoro 配音 + Whisper 对字 + canvas 渲染；**16 个 skill 横评里最快（2.0 分钟）** | 「句级 TTS + 强制对齐」组合与本地化路线（本技能 04 有等价物） |
+| [adithya-s-k/manim_skill](https://github.com/adithya-s-k/manim_skill) | 1.5k | 见仓库 | Manim 版 3Blue1Brown 风动画 skill | `engine: manim` 时的画法参考（与 10-resources 的 manim-skill 同类） |
+| [chuspeeism/dashi-animationstyle](https://github.com/chuspeeism/dashi-animationstyle) | 561 | 见仓库 | 中文知识口播 → 7 种画风讲解动画（HTML/Canvas 逐帧） | 中文口播片的画风切换清单 |
+| [hi-nikola/hand-drawn-explainer-video-nikola](https://github.com/hi-nikola/hand-drawn-explainer-video-nikola) | 553 | 见仓库 | 中文手绘讲解（逐笔故事、双语义岛、程序动画） | 手绘风「逐笔出现」的节奏参考 |
+| [howoneai/xiaolin-explainer-packaging](https://github.com/howoneai/xiaolin-explainer-packaging) | 93 | 见仓库 | 小Lin说风格包装（Remotion）：**版式只是骨架、每期重做「画法/道具」**；7 套整体画风、20 种道具画风、逐帧质检 | 「每期重做画法」写进 03-style 的 N3 试镜；7 套主题 = 整体画风概念 |
+| [Moh4696/cinematic-skill](https://github.com/Moh4696/cinematic-skill) | 2.5k | 见仓库 | 旁白电影：照片/地图/卡片间连续运镜，与声音同步 | 连续运镜（一镜到底的相机路径）参考 |
+| [SunandBean/paper2video](https://github.com/SunandBean/paper2video) / [znyupup/knowledge-explainer-skill](https://github.com/znyupup/knowledge-explainer-skill) | 66 / 85 | 见仓库 | 论文/文稿 → 带旁白讲解片（Three.js / Remotion） | 与本技能 N1–N2 的「论文精读」题材对齐 |
+| [iart-ai/motion-skills](https://github.com/iart-ai/motion-skills) | 3.9k | MIT | 19 个片型包 / 50+ skill：动态字体、数据可视化、讲解、TikTok/Reels、WebGL、Manim；带本地预览标注工具 `npx iart-motion` | 按片型拆包的写法（skill 组织）；「点选画面再改」的审片方式 |
+
+### 2.3 2026-12 扩搜：动效 / 宣传片 / 短视频
+
+| 项目 | ★ | 许可 | 是什么 | 可借的 |
+|---|---|---|---|---|
+| [alchaincyf/huashu-motion](https://github.com/alchaincyf/huashu-motion) | 4.0k | 见仓库 | 商业级发布片（会作曲、能指着画面改） | 「指着画面改」= 把审片批注落到坐标 |
+| [howseen-ai/claude-motion-design](https://github.com/howseen-ai/claude-motion-design) | 743 | MIT | **HTML + Playwright + ffmpeg**（与本技能同架构）：`seek(t)`、闭式弹簧、对数空间相机、子帧运动模糊、**pop/单帧闪白检测**、**按频段找 drop**（不信任自动节拍器）、SFX 按实测峰值落点 | 单帧闪白检测、按频段找 drop、180° 快门的子帧运动模糊 → 14 §6 可选增强 |
+| [bestagentkits/motion-video-skill](https://github.com/bestagentkits/motion-video-skill) | 187 | MIT | 节拍卡点 1080p 动效片：强制对齐 → 拍点网格 → 按小节拼接配乐 → lint/check/snapshot → remux；配乐比人声低 4–6dB、每段配乐对拍 ±2ms | 拍点对齐的验收口径（07 混音 / 12 基准可加） |
+| [noamdorr/saas-product-demo-video](https://github.com/noamdorr/saas-product-demo-video) | 102 | 见仓库 | 20–60s 产品片：librosa 拍点检测、**jerk report（镜头抖动报告）、attention pass（注意力扫描）**、90 条 gotchas | 「jerk/attention」类审片指标；90 条踩坑的写法 |
+| [op7418/guizang-product-video-skill](https://github.com/op7418/guizang-product-video-skill) | 762 | 见仓库 | 复用真实产品组件与设计语言的更新宣传片 | 真实 UI 截图当素材（`compliance` 记来源） |
+| [AbubakrChan/product-launch-motion](https://github.com/AbubakrChan/product-launch-motion) | 405 | 见仓库 | 单形连续变形、弹簧、光标驱动、节拍同步 SFX、60fps 动态模糊 | 连续变形（morph）转场；光标驱动演示 |
+| [BusyBee3333/animated-explainer-skills](https://github.com/BusyBee3333/animated-explainer-skills) | 55 | MIT | 单文件 HTML + GSAP 的 Kurzgesagt 风；**0.5s 分辨率两两重叠审计**、retention/死区审计 | 0.5s 密集扫 → 本技能 `layout_audit.py --sweep 0.5`（实测抓到 5 段交叉叠字） |
+| [feitangyuan/onetake](https://github.com/feitangyuan/onetake) | 2.0k | **不可商用** | 一镜到底变形 | 只学"一镜"方法 |
+| [geekjourneyx/hyperframes-motion-director](https://github.com/geekjourneyx/hyperframes-motion-director) / [tugrawork-creator/saas-motion-kit](https://github.com/tugrawork-creator/saas-motion-kit) / [Sunwood-ai-labs/hyperframes-motion-reel-skill](https://github.com/Sunwood-ai-labs/hyperframes-motion-reel-skill) | 472 / 251 / 164 | 见仓库 | 中文优先的 HyperFrames 动效 skill（节拍同步、24 转场、100 分镜主题） | `engine: hyperframes` 时的工艺参考 |
+| [echris6/motion-video-kit](https://github.com/echris6/motion-video-kit) / [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) / [JohnHeibel/ClaudeAnimationBase](https://github.com/JohnHeibel/ClaudeAnimationBase) | 1.3k / 34.6k / 3.9k | 见仓库 | 动效原则+音效设计；39 种影片风格；手绘卡通套件 | 风格卡（N3 试镜）与表演情绪表 |
+
+### 2.4 2026-12 扩搜：平台 / 工具 / 索引与实测
+
+| 项目 | ★ | 说明 |
+|---|---|---|
+| [zhuyansen/awesome-claude-video-skills](https://github.com/zhuyansen/awesome-claude-video-skills) | — | **794 仓库索引 + 16 个 skill 端到端实测**（同一条 15s 片、无任何模型 key、Claude Opus 5.5）：16/16 全部通过「能播放/时长尺寸/文案读得到/画面在动」四项；**不装 skill 的裸 Claude Code 4.4 分钟也通过**；explainroo 2.0 分钟最快、hyperframes 23.5 分钟最慢；结论：**skill 的价值在风格、流程、处理已有素材，不在"能不能出片"** |
+| [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | 116.8k | HTML → 视频的渲染器（agent 原生）；本技能 `engine: hyperframes` 的上游 |
+| [OpenMontageInc/OpenMontage](https://github.com/OpenMontageInc/OpenMontage) | 92.0k | 开源 agent 视频制作系统：12 条流水线、100+ 工具、700+ skill 知识文件；参考视频驱动（粘链接 → 分析节奏/转场 → 差异化方案） |
+| [hypit-ai/hypit](https://github.com/hypit-ai/hypit) | 33.9k | 复刻爆款流程（换脸/换文案/换 B-roll，一次 100 变体）——搬运路线，**不做知识片** |
+| [nexu-io/openmotion](https://github.com/nexu-io/openmotion) | 21.8k | 逆向分析任意视频 → HTML 重制/编辑/渲染（Motion.md）；拉片重制参考 |
+| [remotion-dev/skills](https://github.com/remotion-dev/skills) | 10.6k | 官方 Agent Skills 已扩到 16 个：新增 `remotion-maps`（地图动画/3D 飞行）、`remotion-elements`（组件库）、`remotion-captions`、`remotion-multimedia`（Mediabunny）、`remotion-license`、`remotion-docs` 等；`npx remotion skills add` 安装 |
+| [vibe-motion/skills](https://github.com/vibe-motion/skills) / [digitalsamba/agent-video-toolkit](https://github.com/digitalsamba/agent-video-toolkit) | 3.2k / 3.2k | 通用视频 skill 集 / Claude Code 视频工具包（16 个实测里 4.4 分钟出片） |
+| [yihui-dev/awesome-opus5-5-videos](https://github.com/yihui-dev/awesome-opus5-5-videos) | 16.4k | 703 条代码动画视频 prompt（418 条可复现），找灵感与 N3 试镜参考 |
+| [nexu-io/opengame](https://github.com/nexu-io/opengame)（`video` skill） | 7.9k | Apache-2.0；`motion-craft.md` / `motion-phrases.md` / `edit.md` 等 19 个参考文件，含「参考视频重制」「字幕驱动竖屏」流程 |
+
+> **实测给出的三条选型结论**（2026-12）：① 只有出片需求时，裸 agent + 好引擎就够；要**稳定风格/可维护/可审片**才需要 skill。② 渲染耗时差 10 倍（2–23.5 分钟），长片别选最重的流水线。③ 同类 skill 的代码许可混杂（MIT / Apache / PolyForm NC / 不可商用），**只学方法不抄代码**，抄了要能在 `compliance.md` 里写清许可。
 
 ---
 

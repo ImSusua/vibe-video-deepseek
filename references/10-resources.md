@@ -44,6 +44,19 @@
 
 其余引擎/动效库（Motion Canvas、Revideo、Theatre.js、Motion、anime.js、Lottie、Rive、Manim、PixiJS、Three.js、rough-notation、number-flow）与**开源素材库/许可红线**统一在 [13-open-assets.md](13-open-assets.md)；图标用 `scripts/fetch_assets.py` 直接取。
 
+### 1.3 2026-12 扩搜：讲解/知识片与反 PPT 门禁（详见 [13 §2.2–2.4](13-open-assets.md) / [15](15-explanation-design.md)）
+
+| 项目 | 星标 | 许可 | 为什么值得看 | 本技能怎么用 |
+|---|---|---|---|---|
+| [HeyChengC/vibe-knowledge-film](https://github.com/HeyChengC/vibe-knowledge-film) | 2.2k | **MIT** | 与本书同引擎（Canvas+seek+Playwright+ffmpeg）的「Vibe 知识大赏」片；**讲解设计**（配图 vs 讲解、六种画法、找形象六问、三问）、两套外观、30s 样片先行 | 蒸馏成 [15-explanation-design.md](15-explanation-design.md)；N4 静帧审加「三问」 |
+| [alchaincyf/huashu-art-motion](https://github.com/alchaincyf/huashu-art-motion) | 9.3k | MIT | 9 种解说语法 + 36 风格卡；`breakdown.py` 拆片、`film_gate.py` 反 PPT 门禁（13 支标定片） | 门禁思路 → `scripts/film_gate.py`（重写为 numpy+ffmpeg，加 explainer 档） |
+| [Vincentwei1021/anything2explainer](https://github.com/Vincentwei1021/anything2explainer) | 4.4k | PolyForm NC | 量化预算（时长→字数/镜数/工时）、旁白空行=一镜、每镜停 1–1.5s | 预算数字进 15 §5 自查；**不抄代码** |
+| [vincentsch/explainroo](https://github.com/vincentsch/explainroo) | 1.8k | 见仓库 | 16 个 skill 实测最快（2.0 分钟）：本地 Kokoro + Whisper 对字 + canvas | 本地配音 + 强制对齐路线参考 |
+| [OpenMontageInc/OpenMontage](https://github.com/OpenMontageInc/OpenMontage) | 92k | 见仓库 | 12 流水线 / 700+ skill 的全能工作室；参考视频驱动 | 过重，长片不选；看它的参考片拆解流程 |
+| [zhuyansen/awesome-claude-video-skills](https://github.com/zhuyansen/awesome-claude-video-skills) | — | — | 794 仓库索引 + 16 skill 端到端实测（裸 agent 4.4 分钟也过四项检查） | **选型先看这份实测**：skill 的价值在风格/流程/素材，不在出片能力 |
+
+**结论**：讲解设计（15）补的是「讲得懂」，film_gate 补的是「别像 PPT」的量化门禁，两者都只读产物、不改引擎；引擎与画法仍按 §1 选。
+
 ## 2. 参考库 / 选题与风格灵感
 
 | 资源 | 用处 |

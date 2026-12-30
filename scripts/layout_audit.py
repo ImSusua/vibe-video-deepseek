@@ -139,7 +139,7 @@ JS_BLOCK = r"""
 """
 
 
-def sample_times(seg, sents):
+def sample_times(seg, sents, sweep_ms=0):
     ts = []
     for sid in seg.get("sentences", []):
         s = sents.get(sid)
@@ -149,6 +149,12 @@ def sample_times(seg, sents):
         b = s["end_ms"] - seg["start_ms"]
         ts += [max(0, a + 900), max(0, b - 250)]
     ts.append(max(0, seg["dur_ms"] - 120))
+    if sweep_ms > 0:
+        # 密集扫：按固定步长铺满整段，抓入场/让位动画中途的瞬时碰撞（0.5s 是同行常用密度）
+        t = 0
+        while t < seg["dur_ms"] - 60:
+            ts.append(int(t))
+            t += sweep_ms
     return sorted(set(int(t) for t in ts))
 
 
@@ -160,6 +166,8 @@ def main() -> int:
     ap.add_argument("--json", default="", help="把问题清单写到 JSON")
     ap.add_argument("--sub-top", type=int, default=868, help="字幕带上沿 y（两行字幕实测约 870）")
     ap.add_argument("--no-blocks", action="store_true")
+    ap.add_argument("--sweep", type=float, default=0.0, metavar="SEC",
+                    help="密集扫步长（秒，如 0.5）；默认 0 只查每句起止与段尾")
     a = ap.parse_args()
 
     p = Path(a.project).resolve()
@@ -188,7 +196,7 @@ def main() -> int:
             page.wait_for_function("window.__READY === true", timeout=30000)
             page.evaluate("document.fonts.ready.then(()=>true)")
             seen = set()
-            for t in sample_times(seg, sents):
+            for t in sample_times(seg, sents, int(a.sweep * 1000)):
                 page.evaluate("(t)=>window.setTime(t)", t)
                 items = page.evaluate(JS_TEXT)
                 for it in items:

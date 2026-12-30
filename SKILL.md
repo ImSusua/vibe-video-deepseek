@@ -1,10 +1,10 @@
 ---
 name: vibe-video-deepseek
-description: "用代码动画制作「vibe 知识视频」（AI 科普动效视频）的制片技能：以文章《我是如何借助 AI 制作一支长视频的》的六审阅节点为骨架，整合开源 skill 生态（Remotion skills、HyperFrames、Manim skill、anatomy、vibe-video、video-talkcraft/shotcraft 方法、chao-remotion 等），并深度适配 DeepSeek 模型（flash/pro 双模型路由、前缀缓存、思考强度、JSON 输出、视觉审帧、内置 TTS/ASR）。含电影感镜头工艺（反 PPT 相机/转场/版式轮换）与开源素材库/许可清单。Use when 用户想做 AI 知识视频、科普动画、动效解说视频、长视频、vibe 视频，或要做参考片拆解、风格冻结、关键静帧、分镜、配音、抽帧 QA、分段重渲、字幕与发布检查、找开源图标/字体/音效/模板、改善画面像 PPT、配乐平/像 4 小节循环（做章节叙事编曲与混音）、出片前查排版越界（字幕带/碰撞/小字号）——即使没有点名本 skill。不用于：真人拍摄剪辑；纯文生视频/图生视频模型出片；只写文章不出视频；与视频无关的通用网页开发。"
+description: "用代码动画制作「vibe 知识视频」（AI 科普动效视频）的制片技能：以文章《我是如何借助 AI 制作一支长视频的》的六审阅节点为骨架，整合开源 skill 生态（Remotion skills、HyperFrames、Manim skill、anatomy、vibe-video、video-talkcraft/shotcraft 方法、chao-remotion 等），并深度适配 DeepSeek 模型（flash/pro 双模型路由、前缀缓存、思考强度、JSON 输出、视觉审帧、内置 TTS/ASR）。含电影感镜头工艺（反 PPT 相机/转场/版式轮换）与开源素材库/许可清单。Use when 用户想做 AI 知识视频、科普动画、动效解说视频、长视频、vibe 视频，或要做参考片拆解、风格冻结、关键静帧、分镜、配音、抽帧 QA、分段重渲、字幕与发布检查、找开源图标/字体/音效/模板、改善画面像 PPT、配乐平/像 4 小节循环（做章节叙事编曲与混音）、出片前查排版越界（字幕带/碰撞/小字号/交叉叠字）、画面只是「配图」讲不明白（六种画法/找形象/三问）、交付前量反 PPT 门禁（快动帧/空画面/蓝紫底）——即使没有点名本 skill。不用于：真人拍摄剪辑；纯文生视频/图生视频模型出片；只写文章不出视频；与视频无关的通用网页开发。"
 license: MIT
 compatibility: "需要 Python 3.9+ 与 ffmpeg/ffprobe；渲染需要 Node.js 22+ 与 Remotion（或 Manim / HyperFrames 等引擎，按系列选定）。默认以 DeepSeek API 为模型后端：Claude Code / Codex / OpenCode 等宿主可通过 Anthropic 兼容端点接入（见 assets/deepseek/claude-code-env.sh），也可用 scripts/ds.py 直接调用。"
 metadata:
-  version: "0.3.2"
+  version: "0.4.0"
   author: "vibe-video-deepseek"
   model: "DeepSeek-V4.1-Flash / DeepSeek-V4-Pro"
 allowed-tools: Read Write Edit Glob Grep Bash
@@ -38,6 +38,8 @@ allowed-tools: Read Write Edit Glob Grep Bash
 | 踩坑 / 成片复检 | 先查实战踩坑手册（字幕安全区、空窗、残影、freeze、响度、libx264） | [11-pitfalls.md](references/11-pitfalls.md) |
 | 对标头部视频 / 定节奏与响度基准 | `bench_scan.py` 扫参考片与成片 → 按基准表核开场三拍、段长、字幕、响度 | [12-benchmark.md](references/12-benchmark.md) |
 | 成片"像 PPT" / 不够电影感 | 四病根自检 → 加相机层 + 段间转场 + 版式轮换 + 质感层（grain/grid/glass） | [14-camera-craft.md](references/14-camera-craft.md) |
+| 文案"画不出来" / 画面只是配图、讲不明白 | 六种画法选一 → 找形象六问 → 每镜三问（是什么/在干什么/明白了什么）→ 约 1/5 句不画 | [15-explanation-design.md](references/15-explanation-design.md) |
+| 交付前量「像不像 PPT」/ 空画面 / 蓝紫底 | `film_gate.py`（只读 mp4，三条门禁 + 报告）；知识片用 `--profile explainer` | [15 §7](references/15-explanation-design.md)、[11 §2.13](references/11-pitfalls.md) |
 | 找素材：图标/字体/音效/配乐/实拍/3D | 先查开源清单与许可红线 → `fetch_assets.py icon/search` 取图标并写 CREDITS | [13-open-assets.md](references/13-open-assets.md) |
 
 ## 六个审阅节点（硬门，不过不进下一步）
@@ -125,9 +127,11 @@ python3 $T/scripts/build_timeline.py --project $P --timeline --captions
 # 6) N5 动画：按 segments 写场景 → 按章渲染 → 抽帧 QA → 用户按章审
 python3 $T/scripts/qa_frames.py --video out/chapter-01.mp4 --out out/qa-01.json
 python3 $T/scripts/layout_audit.py --project $P --json out/layout-audit.json   # 排版体检（字幕带/碰撞/小字号）
+python3 $T/scripts/layout_audit.py --project $P --sweep 0.5                    # 0.5s 密集扫（抓交叉叠字）
 python3 $T/scripts/check_project.py --project $P --node N5
 
 # 7) N6 成片：全片拼接混音 → 审阅版 → 用户点头 → 终渲 → 发布前检查
+python3 $T/scripts/film_gate.py out/final.mp4 --profile explainer --json out/film-gate.json   # 反 PPT 门禁
 python3 $T/scripts/check_project.py --project $P --final
 ```
 
@@ -165,6 +169,7 @@ python3 $T/scripts/check_project.py --project $P --final
 | [12-benchmark.md](references/12-benchmark.md) | 对标基准：6 条头部知识视频实测（切点/镜头/响度/停顿/开场/字幕）+ 可执行规则 + 自查表 |
 | [13-open-assets.md](references/13-open-assets.md) | 开源素材库与工具全景：引擎/组件库/同类视频 skill、图标/字体/音效/实拍/3D、许可红线、接入流程 |
 | [14-camera-craft.md](references/14-camera-craft.md) | 镜头与动效工艺：反 PPT 四病根、七层模型、相机/让位/转场/排版预算/版式轮换、舞台落地与验收 |
+| [15-explanation-design.md](references/15-explanation-design.md) | 讲解设计：配图 vs 讲解、六种画法、什么时候不画、找形象六问、每镜三问、分镜表画法列、口播片适配、看图改图表 |
 | [PIPELINE.md](references/PIPELINE.md) | 文件契约、命令参考、排障 |
 
 ## 脚本索引
@@ -176,7 +181,8 @@ python3 $T/scripts/check_project.py --project $P --final
 | `scripts/check_project.py` | 节点门校验、approve 记录、`--doctor` 排障、`--final` 发布检查 |
 | `scripts/ref_extract.py` | 参考片抽帧、帧差峰值、联系表（contact sheet）、拆片素材包 |
 | `scripts/qa_frames.py` | 草渲体检：黑帧、冻结帧、时长、抽帧图 |
-| `scripts/layout_audit.py` | 排版体检（成片坐标）：逐段逐句采点测文字墨迹盒，报字幕带侵入 / 文字互叠 / 小字号 / 贴边 / 主体块越界 |
+| `scripts/layout_audit.py` | 排版体检（成片坐标）：逐段逐句采点测文字墨迹盒，报字幕带侵入 / 文字互叠 / 小字号 / 贴边 / 主体块越界；`--sweep 0.5` 密集扫抓交叉叠字 |
+| `scripts/film_gate.py` | 反 PPT 门禁（只读 mp4，numpy+ffmpeg）：快动帧占比 / 中段空画面 / 蓝紫底占比三条门禁 + 静止、慢漂、最差 30s 窗口、切点/事件密度；`--profile explainer` 为知识片档 |
 | `scripts/ds.py` | DeepSeek 客户端：chat/vision/JSON、TTS、ASR、缓存命中与成本统计 |
 | `scripts/tts_edge.py` | edge-tts 句级配音（无 DEEPSEEK_API_KEY 时的备选；带 WordBoundary 字级时间，text_hash 幂等） |
 | `scripts/make_ass.py` | timeline.json → out/captions.ass（烧录用，1080p 安全边距，按分辨率缩放） |

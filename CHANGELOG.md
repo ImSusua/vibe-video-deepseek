@@ -1,5 +1,19 @@
 # Changelog
 
+## v0.4.0 — 2026-12-31
+
+### 新增
+- `references/15-explanation-design.md`：讲解设计（配图 vs 讲解、六种画法、什么时候不画、找形象六问、每镜三问、分镜表 method/screen/note、口播片适配、量化预算、看图改图表）。蒸馏自 vibe-knowledge-film（MIT），对照 20+ 同类 skill。
+- `scripts/film_gate.py`：反 PPT 门禁（只读 mp4，numpy+ffmpeg）。门禁 `fast_ratio` / `blank_run_s` / `blue_purple_share`（阈值来自 huashu-art-motion 13 支标定片）；`--profile explainer` 用本片 + 翻页负控重标（`motion_share` 0.25/0.40、`worst30_motion_share` 0.10/0.20）；`--allow-blue-purple` 豁免、`--json`、`--no-gates`。
+- `scripts/layout_audit.py --sweep SEC`：密集采样（0.5s），抓交叉淡变中途叠字。
+- `references/11-pitfalls.md` §2.13：旧块淡出与新块淡入同时开始 → 0.3s 交叉叠字；先 out 再 in 的修法与 `--sweep 0.5` 验收。
+
+### 修改
+- `references/13-open-assets.md` §2.2–2.4：扩搜 2026-12 生态（794 仓库索引、16 skill 实测；新增讲解/知识片、动效/宣传、平台/索引三表 40+ 条）。
+- `references/10-resources.md` §1.3：扩搜选型结论（vibe-knowledge-film / huashu-art-motion / anything2explainer / explainroo / OpenMontage / awesome 实测）。
+- `references/14-camera-craft.md` §7 验收表加第 10 行（film_gate）；`SKILL.md`（0.4.0：路由两行、N5/N6 命令、脚本与文档索引）、`PIPELINE.md`（film_gate / sweep 命令）、`README.md`。
+- 实测（208s 工程 v1.6）：`--sweep 0.5` 抓到 seg-007/011/015/018/021 交叉叠字并修复；film_gate explainer 档运动门禁通过、蓝紫底 1.0 红灯（记为用户待定风格项）。
+
 ## v0.3.2 — 2026-12-30
 
 ### 新增

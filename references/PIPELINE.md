@@ -138,6 +138,12 @@ python3 scripts/qa_frames.py --video $P/out/chapter-01.mp4 --out $P/out/qa-01.js
 # 排版体检（成片坐标）：字幕带侵入 / 文字互叠 / 小字号 / 贴边 / 主体块越界；改完场景就重跑
 python3 scripts/layout_audit.py --project $P --json $P/out/layout-audit.json
 python3 scripts/layout_audit.py --project $P --seg seg-014,seg-016     # 只查改过的段
+python3 scripts/layout_audit.py --project $P --sweep 0.5               # 0.5s 密集扫：抓交叉淡变中途的叠字（验收口径）
+
+# 反 PPT 门禁（只读成片 mp4）：快动帧占比 / 中段空画面 / 蓝紫底占比；知识片用 explainer 档
+python3 scripts/film_gate.py $P/out/final.mp4 --profile explainer --json $P/out/film-gate.json
+python3 scripts/film_gate.py $P/out/final.mp4 --profile explainer --allow-blue-purple "题材为赛博朋克"  # 豁免记理由
+python3 scripts/film_gate.py $P/out/final.mp4 --no-gates               # 只出报告不拦
 
 # 开源素材：清单 / 搜图标 / 下图标（自动写 CREDITS.md 记许可）
 python3 scripts/fetch_assets.py list
