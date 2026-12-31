@@ -4,7 +4,7 @@ description: "用代码动画制作「vibe 知识视频」（AI 科普动效视�
 license: MIT
 compatibility: "需要 Python 3.9+ 与 ffmpeg/ffprobe；渲染需要 Node.js 22+ 与 Remotion（或 Manim / HyperFrames 等引擎，按系列选定）。默认以 DeepSeek API 为模型后端：Claude Code / Codex / OpenCode 等宿主可通过 Anthropic 兼容端点接入（见 assets/deepseek/claude-code-env.sh），也可用 scripts/ds.py 直接调用。"
 metadata:
-  version: "0.4.0"
+  version: "0.4.1"
   author: "vibe-video-deepseek"
   model: "DeepSeek-V4.1-Flash / DeepSeek-V4-Pro"
 allowed-tools: Read Write Edit Glob Grep Bash

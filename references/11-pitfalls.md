@@ -162,6 +162,25 @@
 - **处理**：**先 out 再 in**——旧块从 `S(1)-0.28` 起 300ms 淡出完，新块从 `S(1)+0.12` 起 420ms 淡入；两段不共享同一个 `p`。位移/缩放也各用各自的进度（`pOut` / `p1`）。
 - **验收**：`python3 $T/scripts/layout_audit.py --project $P --sweep 0.5` 输出 0 条（0.5s 步长铺满整段；0.25s 档会多出几处「入场动画从下方滑过」的瞬时越界，属可接受，见 15 §8）。
 
+### 2.14 章节标头在「章间停顿」里跳到最后一章
+
+- **症状**：成片在每章最后 1.2s（`pause_chapter_ms` 的章间空隙）右上角章节条突然变成 `06 / 06 · 最后一章`，下一章开始才跳回来。抽帧 QA 按 1fps 采点常常正好错过。
+- **原因**：舞台每帧按 `g = segStart + t` 全局时间查章节，写法是 `findIndex(c => g >= c.start_ms && g < c.end_ms)`；而章间空隙（如 31.85s–33.05s）不在任何章节区间内，`findIndex` 返回 −1，落到了 `ci<0 ? 末章 : ci` 的兜底。
+- **修**：不要用「区间命中」，用「上一个已开始的章」：
+  ```js
+  let ci = 0;
+  for (let i = 0; i < TL.chapters.length; i++) if (g >= TL.chapters[i].start_ms) ci = i;
+  const c = TL.chapters[ci] || TL.chapters[0];
+  ```
+- **验收**：对每个**章尾段**（其 `end_ms` 等于下一章 `start_ms` 的段）在最后 0.5s 抽帧，或直接在 `player.html?seg=<章尾段>` 里 `setTime(dur_ms-800)` 读 `#chrome-chapter`；必须仍是本章。
+- **注意**：这一条只影响「章尾段」，全量渲染之后才发现的话要重渲 5 段（每章 1 段），所以最好在 N4 抽静帧阶段就用 Playwright 过一次章节条。
+
+### 2.15 场景元素 id 撞舞台 id、`.pill` 不是块级
+
+- **症状 A**：一个 10×10 的学生点阵只用了一列、铺满整屏、还偏离场景。原因是场景元素写了 `id="grid"`，和 `player.html` 里舞台背景的 `<div id="grid">`（`#grid{position:absolute;inset:0;…}`）同名；`document.getElementById` 只认第一个，样式全打到场景元素上。
+- **症状 B**：4 个 `class="pill"` 横排元素挤在左上角一列。原因是 `.pill` 是 `display:inline-flex`，没写 `.abs`（`position:absolute`）时不接受 `left/top`。
+- **处理**：场景内 id 统一加前缀（`dots` / `clock` / `stampwrap`…），避开 `grid / bg / scene / grain / chrome / vignette / beam / sheen`；绝对定位的 pill/卡片一律带 `abs` 类；每次改完 id 用 Playwright 打印 `getComputedStyle` 与 `getBoundingClientRect` 复核，再重跑 `layout_audit.py --sweep 0.5`。
+
 ---
 
 ## 3. 动效与抽帧 QA

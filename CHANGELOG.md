@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.4.1 — 2026-12-31
+
+### 新增
+- `references/11-pitfalls.md` §2.14：章节标头在章间停顿（`pause_chapter_ms`）里因 `findIndex` 区间未命中而跳到最后一章；改用「上一个已开始的章」的写法与验收办法。
+- `references/11-pitfalls.md` §2.15：场景 id 撞舞台 id（`grid`/`bg`/`scene`…）导致样式错位；`.pill` 等 inline-flex 元素绝对定位必须带 `abs` 类。
+
+### 修改
+- 实测（237s「中国式教育」新分集，26 段 7113 帧）：0.5s 密集排版体检从 124 条清到 0 条；film_gate GREEN（motion_share 0.656 / worst30 0.484 / blank 0.0s / 蓝紫 0.0）；响度 −14.1 LUFS / TP −1.3 dBFS / LRA 2.5；发现并修复章尾段章节条跳章（重渲 5 段）。
+
 ## v0.4.0 — 2026-12-31
 
 ### 新增

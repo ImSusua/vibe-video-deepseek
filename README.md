@@ -59,7 +59,7 @@ python3 -c "import PIL" || pip install pillow
 
 **没有安装 node/Remotion 也能跑完** N1–N4 的全部内容层与校验（初始化、拆片、剧本、分镜校验、时间轴、字幕、TTS、质检）；渲染引擎按 `references/10-resources.md` 选一个装。
 
-## v0.4.0：讲解设计（15）+ 反 PPT 门禁（film_gate）+ 扩大生态搜索
+## v0.4.1：讲解设计（15）+ 反 PPT 门禁（film_gate）+ 扩大生态搜索
 
 扩搜 2026-12 的同类项目（`awesome-claude-video-skills` 收录 794 个仓库 + 16 个 skill 端到端实测），挑出对知识长片最有用的三样落地：
 
