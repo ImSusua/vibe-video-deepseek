@@ -134,8 +134,10 @@ python3 scripts/bench_scan.py $P/out/final.mp4 --no-sheets          # 只出数�
 
 # 草渲体检
 python3 scripts/qa_frames.py --video $P/out/chapter-01.mp4 --out $P/out/qa-01.json --fps 1
+python3 scripts/motion_sync.py --project $P --json $P/out/motion-sync.json           # 画面-旁白同步率：静止句≥1/3 的段退回补动作（退出码 1）
 
 # 场景静态 lint（写完场景 2 秒出结果，渲染前必跑）：id 撞舞台 / 缺 abs / data-in+transform / 小字号 / 交叉淡变 / 章节条兜底
+python3 scripts/storyboard_lint.py --project $P --json $P/out/storyboard-lint.json   # 分镜闸（出静帧前）：一句≤60字/≥8汉字、一镜≤6句、屏幕字≤14字、总字数预算
 python3 scripts/scene_lint.py --project $P --json $P/out/scene-lint.json
 python3 scripts/scene_lint.py --project $P --seg seg-007                # 只查改过的段
 

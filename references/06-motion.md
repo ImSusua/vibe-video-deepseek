@@ -129,6 +129,22 @@ python3 $T/scripts/layout_audit.py --project $P --sweep 0.5 --json $P/out/layout
 6. **大数字/大标题与上方标签留 ≥20px**：用 `margin-top` 撑开，别指望行盒不重叠（24.6%、81% 都踩过）。
 7. **章节条按「上一个已开始的章」查**：`findIndex(g >= start && g < end)` 在章间停顿（`pause_chapter_ms`）会落空掉到最后一章（11 §2.14）。
 
+### 3.5 文字要停够时间才读得完（lovideo 公式，[18](18-lovideo-absorption.md) §2）
+
+- **停留时长** ≥ 1.5 s + 每汉字 0.22 s（其他字符 0.07 s）才能退场或镜头结束：6 字标签 ≈ 2.8 s，12 字 ≈ 4.2 s；**段尾最后 2 秒不再出新的字**。
+- **字号**：解释性文字 ≥ 画面高度 3.5%（1080p 即 38px，手机可读）；28px 只留给脚注/胶囊标签。
+- **分镜先过闸**：`python3 $T/scripts/storyboard_lint.py --project $P` —— 一句口播 ≤60 字符且 ≥8 汉字、一镜 ≤6 句、屏幕文字每条 ≤14 字、口播总字数 ≤ 目标片长 × 3.5 × 1.15、`style-spec.md` 要有 ≥60 字的「画面设定」段。FAIL 先改分镜再出静帧。
+
+### 3.6 画面跟着旁白动（静止句 = 退回，[18](18-lovideo-absorption.md) §3）
+
+渲染后量一次「旁白在说时画面有没有在动」，不花模型调用：
+
+```bash
+python3 $T/scripts/motion_sync.py --project $P --json out/motion-sync.json   # 逐段 out/seg-*.mp4；也可 --video out/final.mp4
+```
+
+口径：5 fps、长边 160 灰度、相邻帧像素差 >8、变化面积 >0.05% 算「在动」；一句旁白期间动步 <25% 判**静止句**（句长 ≥1.5s）；静止句时长 ≥ 本段旁白 1/3 → 整段退回补动作。写场景时：每句配一个清晰动作（起在 `U.S(i)` 上）；动作之间让画面活着；**高亮切换/盖章这类一次性动作之后，要有持续低幅运动**（2–3% scale 呼吸、亮度脉冲、印章摆动）——seg-008 的「囚徒困境」与 seg-015 的四象限就是这样被抓出来的。
+
 Remotion 的 API 细节（`interpolate`、`spring`、`Sequence`、`Series`、音频、字幕）优先看 `remotion-dev/skills` 的 `remotion-markup` / `remotion-best-practices`，或直接读 [remotion.dev/docs](https://www.remotion.dev/docs)。本技能不复制它的 API 文档。
 
 ## 4. 渲染与拼接
@@ -169,6 +185,9 @@ python3 $T/scripts/qa_frames.py --video out/chapter-01.mp4 --out out/qa-01.json 
 - **冻结帧**：连续 > 3s 画面几乎不变（静止的讲解拍可以，但需要知道）。
 - **时长**：实际时长与时间轴预算的偏差（> ±1s 告警）。
 - **抽帧图**：每秒一张拼成联系表，供人目检连续性、安全区、文字截断。
+- **画面-旁白同步率**：`motion_sync.py`（[§3.6](#36-画面跟着旁白动静止句--退回18lovideo-absorptionmd-3)）—— 有段被退回就先补动作再进章审。
+
+**联系表复核口径（lovideo，[18](18-lovideo-absorption.md) §4）**：段长 ≥10s 取 9 帧（3×3）、否则 6 帧，每帧取段内 `(i+0.5)/n` 处，单帧长边缩到 640 再拼（400 太小，小字和遮挡看不出来）。看表时只报「观众一眼能看出的毛病」10 条：文字压字/压线/被挡；字或关键图形被切；巨大色块盖住主体；空帧/坏帧；乱码缺字；屏幕字与已审文案矛盾；描述里必须出现的东西认不出；旁白说到新东西画面没跟上；内容挤在小块大半画面空着；解释性文字手机看不清。审美、节奏、小对齐不算毛病。
 
 人查（定点看）：转场是否顺畅、字幕有没有被挡、元素是否出画、图表数字是否与口播一致。
 
@@ -190,6 +209,7 @@ python3 $T/scripts/check_project.py --project $P --node N5
 
 - `out/chapter-*.mp4` 覆盖所有章；`out/seg-*.mp4` 覆盖所有非空段（或已 `--concat`）。
 - `qa-*.json` 已生成且无 FAIL；每个 FAIL 已处理或在看板有豁免记录。
+- `motion_sync.py --project $P` 无退回段（静止句占比 ≥1/3 的段先补动作再进章审；见 [§3.6](#36-画面跟着旁白动静止句--退回18lovideo-absorptionmd-3)）。
 - **镜头抽检**：每章抽 2 个段边界的前后帧，确认有相机位移与转场承接；相邻段定妆帧不是同一构图（[14 §7](14-camera-craft.md) 验收 8 项）。
 - `board.jsonl` 中 N4/N5 的 meaning/content/motion 类 open 批注为 0。
 - `tsc --noEmit` 零错误记录（`video/.tsc-ok` 或 check 命令里跑）。

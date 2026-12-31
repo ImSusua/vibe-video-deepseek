@@ -296,6 +296,26 @@ def _scene_lint_check(p: dict, r: "Report", tag: str = "") -> None:
     else:
         r.ok(f"scene_lint：{len(files)} 个场景 0 FAIL（渲染前静态检查）")
 
+def _motion_sync_check(p: dict, r: "Report") -> None:
+    """画面-旁白同步率（out/motion-sync.json，motion_sync.py 产出）：
+    静止句时长占本段旁白 ≥1/3 的段必须为 0；没跑过只提醒，不拦历史工程。"""
+    f = p["out"] / "motion-sync.json"
+    if not f.exists():
+        segs = sorted(p["out"].glob("seg-*.mp4")) if p["out"].exists() else []
+        if segs:
+            r.warn("还没跑 motion_sync.py（画面-旁白同步率）：python3 $T/scripts/motion_sync.py --project .")
+        return
+    try:
+        d = json.loads(f.read_text(encoding="utf-8"))
+    except Exception as e:
+        r.fail(f"out/motion-sync.json 读不了：{e}")
+        return
+    rej = d.get("rejected") or []
+    if rej:
+        r.fail(f"motion_sync：{len(rej)} 段旁白在说时画面停着（{', '.join(rej)}）——补持续动作后重渲再跑")
+    else:
+        r.ok(f"motion_sync：{len(d.get('segments') or [])} 段无静止句退回（画面跟着旁白动）")
+
 def gate_n3(p: dict, cfg: dict) -> Report:
     r = Report("N3 风格冻结（style-spec + elements + 试镜）")
     if not p["style_spec"].exists():
@@ -518,6 +538,7 @@ def gate_n5(p: dict, cfg: dict) -> Report:
         r.ok("tsc 检查标记存在")
 
     _scene_lint_check(p, r, "N5")
+    _motion_sync_check(p, r)
 
     sweep = p["out"] / "layout-audit-sweep.json"
     if not sweep.exists():
