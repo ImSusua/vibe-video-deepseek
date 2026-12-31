@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 from pathlib import Path
 
 PUNCT = "，。、；：！？,.;:!?）】》」』"
@@ -31,6 +32,21 @@ def wrap(text: str, max_chars: int = 16) -> list[str]:
     if best:
         return [text[:best].strip(), text[best:].strip()]
     return [text[:max_chars], text[max_chars:]]
+
+
+NUM_RE = re.compile(r"\d+(?:\.\d+)?%?")
+C_GOLD = "&H54B4FF&"   # #FFB454
+C_RED = "&H3F56E2&"    # #E2563F
+C_BASE = "&HF6F1F5&"
+
+
+def highlight(line: str, words: list[str]) -> str:
+    """字幕关键词上色：数字/百分比 → 金色，概念词 → 朱红（参考 Vibe 知识大赏的字幕强调）。"""
+    out = NUM_RE.sub(lambda m: "{\\c" + C_GOLD + "}" + m.group(0) + "{\\c" + C_BASE + "}", line)
+    for w in sorted(words, key=len, reverse=True):
+        if w and w in out:
+            out = out.replace(w, "{\\c" + C_RED + "}" + w + "{\\c" + C_BASE + "}")
+    return out
 
 
 def ts(ms: int) -> str:
@@ -59,6 +75,7 @@ def main() -> None:
     ap.add_argument("--project", required=True)
     ap.add_argument("--font", default="Noto Sans CJK SC")
     ap.add_argument("--size", type=int, default=54, help="1080p 下的字号（其它分辨率自动缩放）")
+    ap.add_argument("--hl-words", default="", help="字幕里标红的概念词，逗号分隔（数字自动标金）")
     ap.add_argument("--wrap", type=int, default=16, help="每行最大字符数")
     ap.add_argument("--margin-v", type=int, default=58, help="距底部安全距离（1080p 像素）")
     a = ap.parse_args()
@@ -99,12 +116,16 @@ Style: Sub,{a.font},{size},&H00F6F1F5,&H00F6F1F5,&H14070B16,&H8C070B16,-1,0,0,0,
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     sents = tl["sentences"]
+    hl = [w.strip() for w in (a.hl_words or "").split(",") if w.strip()]
     lines = [header]
     for i, s in enumerate(sents):
         nxt = sents[i + 1]["start_ms"] if i + 1 < len(sents) else 10 ** 9
         start = max(0, s["start_ms"] - 40)
         end = min(s["end_ms"] + 140, nxt - 20)
-        body = "\\N".join(x.replace("{", "（").replace("}", "）") for x in wrap(s["text"], a.wrap))
+        rows = [x.replace("{", "（").replace("}", "）") for x in wrap(s["text"], a.wrap)]
+        if a.hl_words:
+            rows = [highlight(x, hl) for x in rows]
+        body = "\\N".join(rows)
         lines.append(f"Dialogue: 0,{ts(start)},{ts(end)},Sub,,0,0,0,,{body}\n")
     out = root / "out" / "captions.ass"
     out.parent.mkdir(parents=True, exist_ok=True)

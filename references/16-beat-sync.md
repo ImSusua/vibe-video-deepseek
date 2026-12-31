@@ -49,6 +49,8 @@ beat_bpm = 112.907          # 用 beat_grid.py 实测值，别手抄整数 113
 beat_bar_beats = 4
 beat_sent_div = 2           # 句首吸到 1/8 音符；段首 / 章首吸到小节线
 beat_min_gap_ms = 60
+beat_pre_bars = "c03-s006:2,c05-s002:2"   # 句前整小节静默（现场小测，见 §16.7）
+beat_tail_bars = 2          # 片尾多留 N 小节（片尾二选一投票卡）
 bgm_source = "audio/bgm-source.mp3"
 bgm_start_bar = 1           # 成片小节 0 = 原曲第 1 小节
 bgm_loop_start_bar = 43
