@@ -4,7 +4,7 @@ description: "用代码动画制作「vibe 知识视频」（AI 科普动效视�
 license: MIT
 compatibility: "需要 Python 3.9+ 与 ffmpeg/ffprobe；渲染需要 Node.js 22+ 与 Remotion（或 Manim / HyperFrames 等引擎，按系列选定）。默认以 DeepSeek API 为模型后端：Claude Code / Codex / OpenCode 等宿主可通过 Anthropic 兼容端点接入（见 assets/deepseek/claude-code-env.sh），也可用 scripts/ds.py 直接调用。"
 metadata:
-  version: "0.5.0"
+  version: "0.5.1"
   author: "vibe-video-deepseek"
   model: "DeepSeek-V4.1-Flash / DeepSeek-V4-Pro"
 allowed-tools: Read Write Edit Glob Grep Bash
@@ -131,6 +131,8 @@ python3 $T/scripts/bgm_bed.py --source $P/audio/bgm-source.mp3 --grid $P/audio/b
 python3 $T/scripts/build_timeline.py --project $P --timeline --captions   # 自动量化 → out/beat-sync.json
 
 # 6) N5 动画：按 segments 写场景 → 静态 lint（2s）→ 密集体检 → 才渲染 → 抽帧 QA → 用户按章审
+# 6a) 配图（可选，见 17）：只给「写实场景/情绪锚点」出 4–7 张全屏底图（统一风格后缀、无文字无脸、下四分之一留空），
+#     放进 video/assets/gen/，场景里做「底图 + 压暗层 + 缓推 + 代码叠字」，不拿图替代讲解。
 python3 $T/scripts/scene_lint.py --project $P --json out/scene-lint.json       # 渲染前：id 撞台/缺 abs/小字号/交叉淡变…（秒级，先过这关）
 python3 $T/scripts/layout_audit.py --project $P --sweep 0.5 --json out/layout-audit-sweep.json  # 渲染前几何关：0 条才开渲
 python3 $T/scripts/qa_frames.py --video out/chapter-01.mp4 --out out/qa-01.json
@@ -177,6 +179,8 @@ python3 $T/scripts/check_project.py --project $P --final
 | [13-open-assets.md](references/13-open-assets.md) | 开源素材库与工具全景：引擎/组件库/同类视频 skill、图标/字体/音效/实拍/3D、许可红线、接入流程 |
 | [14-camera-craft.md](references/14-camera-craft.md) | 镜头与动效工艺：反 PPT 四病根、七层模型、相机/让位/转场/排版预算/版式轮换、舞台落地与验收 |
 | [15-explanation-design.md](references/15-explanation-design.md) | 讲解设计：配图 vs 讲解、六种画法、什么时候不画、找形象六问、每镜三问、分镜表画法列、口播片适配、看图改图表 |
+| [16-beat-sync.md](references/16-beat-sync.md) | 卡点链路：测 BPM/小节线、铺 BGM 床、时间轴量化、现场小测与片尾 CTA、字幕关键词上色 |
+| [17-visual-assets.md](references/17-visual-assets.md) | 配图与真实素材：何时用图（只补写实场景）、图源授权分层、生图提示词规范（风格后缀六件事）、全屏底图 + 压暗层 + 推近的落法、配图清单与验收 |
 | [PIPELINE.md](references/PIPELINE.md) | 文件契约、命令参考、排障 |
 
 ## 脚本索引
