@@ -52,6 +52,27 @@ python3 $T/scripts/build_final.py --project $P                  # out/final.mp4�
 - **成片对标自查**：`python3 $T/scripts/bench_scan.py out/final.mp4 --out out/bench` —— 输出响度/停顿/切点/镜头分位与联系表，可和任何本地参考片放一起比（`bench_scan.py a.mp4 b.mp4 --out bench`）。
 - 烧字幕字体目录：`video/assets/fonts/` 或 `assets/fonts/`（放 Noto Sans CJK / 得意黑等 OFL 字体文件）。
 
+### 2.0 选曲先行：这一类片子实际在用什么音乐（先查清，再决定自制还是买授权）
+
+实测抽样（B 站知识区/社会观察、人物解说、教育议题类热门的配乐来源；来源：UP 主公开 BGM 歌单、热门片尾曲单、纪录片原声带）：
+
+| 情绪位置 | 高频出现的曲目/作者（华语知识区） | 音响特征 |
+|---|---|---|
+| 开场/收尾（留白、讲述） | 石进《夜的钢琴曲五》《夜的钢琴曲四》；李闰珉《River Flows in You》《Kiss the Rain》；Pianoboy《The Truth That You Leave》 | 单钢琴为主，60–76 BPM，弱起音、长混响，A 小调/五声音阶，旋律短句反复 |
+| 家国/社会/教育叙事（中段抬升） | 王备《航拍中国》系列（`Intro` / `02-2` / `结尾钢琴`）；中宣部/央视纪录片类弦乐 | 弦乐主奏 + 钢琴/大提琴，开阔五声旋律，不做鼓点或只用军鼓滚奏 |
+| 分析/论证（需要推进感） | Ludovico Einaudi《Experience》《Nuvole Bianche》《Una Mattina》；Ólafur Arnalds（《Near Light》《1440》）；Goldmund / Fabrizio Paterlini | 钢琴固定分解音型（ostinato）+ 弦乐逐层叠加，80–100 BPM，机械但克制 |
+| 沉重/代价/反思段 | 坂本龙一《Merry Christmas Mr. Lawrence》；久石让《Summer》（慢版）；Max Richter《On the Nature of Daylight》 | 大提琴/低音弦 + 钢琴，小调下行，长音撑底，少鼓或无鼓 |
+| 教育题材专用感 | Varqa Buehrer《Examination（高考）》；各类「高考/考研/毕业」题材片中的校园钢琴 | 上行分解和弦 + 少年感旋律，略带胶片颗粒 |
+| 提气/燃（结语或片尾） | Ivan Torrent《Human Legacy》《Before I Leave This World》；Audiomachine 类预告片弦乐 | 弦乐齐奏 + 低频鼓，只适合最后 10–20 秒，整片用会「油」 |
+
+- **这类片子的共同点**（比具体曲名更重要）：① 钢琴 + 弦乐是底色，电子鼓/合成 lead 很少；② BPM 60–100，段落靠「加配器」而不是「加鼓」推；③ 每章换一个动机，但主旋律重复回来，让观众记得住；④ 旁白频段（1–4 kHz）留空，配乐始终低于人声 6–10 dB；⑤ 结尾一定收在钢琴/弦乐大调式的解决，而不是停在悬置和弦。
+- **授权分层（不要直接搬运热门曲）**：上表几乎全是商业版权（唱片公司/影视原声），B 站大量 UP 主属于未授权使用，会被 Content ID / 平台限流或下架风险。合规路径：
+  1. **订阅制曲库**：Epidemic Sound / Artlist / Soundstripe / Musicbed（全库自有版权，订阅期内发布永久授权，个人档约 US$8–15/月）；
+  2. **CC 协议**：Scott Buckley（CC-BY，管弦/纪录片向，最适合本类）、Kevin MacLeod（incompetech，CC-BY）、Pixabay Music / Free Music Archive（逐曲核协议，注意 CC-NC 不可商用）；国内耳聆网（CC0/CC-BY/CC-BY-NC）、爱给网（需逐条看协议）；
+  3. **自制（`scripts/synth_audio.py`）**：零版权风险、可按章节精确对齐，适合量产与自动化；代价是音色质感不及实录钢琴/弦乐。
+- **决策建议**：正片正片若要走「纪录片质感」，优先从 Scott Buckley CC-BY 或订阅曲库里挑 1 支钢琴/弦乐主曲做全片主题（剪三段：前奏/中段变奏/结尾），再叠自制音效；若要求零外部素材与完全可控，再退回自制编曲（`assembly` 主题动机 + 逐章加配器）。
+- **验收仍按 §2.1 的自检数据**：LRA ≥ 4 LU、分章 RMS 阶梯、旁白响度 -14 LUFS / 配乐 -19 LUFS 侧链，与自制还是外购无关。
+
 ### 2.1 自制配乐：章节叙事编曲（`scripts/synth_audio.py` 模板）
 
 反例（v1 实测）：208s 全片同一组 4 小节 Am–F–C–G 循环、正弦 pad、整片同一密度 → 实测 **LRA 1.3 LU**、长听发木。v2 改成「按章节分段编曲 + 六种编曲型 + 刻意主题」，实测 **LRA 4.4 LU**，分章 RMS 阶梯 c1 −23.0 → c5 −19.0 → c6 −22.0 dBFS。

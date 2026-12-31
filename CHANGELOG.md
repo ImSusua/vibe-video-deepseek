@@ -1,5 +1,10 @@
 # Changelog
 
+## v0.4.3 — 2026-12-31
+
+### 新增
+- `references/07-finish.md §2.0`：先选曲再制作——华语知识区/社会观察/教育类热门片的真实配乐来源表（钢琴留白、纪录片弦乐、Einaudi/Ólafur 型推进、坂本龙一/久石让型沉重段、Varqa Buehrer《高考》型教育题材、预告片弦乐），以及授权分层（Epidemic/Artlist 订阅、Scott Buckley/Kevin MacLeod CC-BY、耳聆网/爱给网）与决策建议。
+
 ## v0.4.2 — 2026-12-31
 
 ### 新增
