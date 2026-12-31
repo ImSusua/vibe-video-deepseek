@@ -6,6 +6,7 @@
 - **卡点链路（外部 BGM 驱动剪辑）**：`scripts/beat_grid.py`（测 BPM/拍点/小节线/逐小节能量）→ `scripts/bgm_bed.py`（按小节线铺床，t=0 对齐 `--start-bar`，小节对齐循环 + 1 小节等功率交叠）→ `build_timeline.py --quantize`（段首/章首吸小节线、句首吸 1/8 音符，只往后推；产出 `out/beat-sync.json`）→ `synth_audio.py` 音效 cue 自动吸 1/8 网格（`VV_SFX_ONLY=1` 可跳过自制编曲）。
 - `check_project.py` N5：开了 `beat_bpm/quantize` 即必查 `out/beat-sync.json`（切点全在小节线上）+ `audio/beatgrid.json` + `audio/bgm.wav`。
 - `references/16-beat-sync.md`：参考片实测（127s / 112.91 BPM / 40 次硬切 27 次落 1/8 网格 / 切点集中固定相位 R=0.71）、6 条可抄的优点（问题句小节、2 个现场小测、片尾二选一 CTA、单一世界单色语法、仪表盘小标注、配乐推进剧情）、量化规则表、逐小节能量排情绪、验收、默认曲目与版权。
+- `build_timeline.py --quantize` 支持 `beat_pre_bars`（句前整小节静默 → 现场小测卡）与 `beat_tail_bars`；`references/16-beat-sync.md §16.7` 写清场景写法与坑（静默期底层元素要 opacity:0）。
 - `references/11-pitfalls.md §2.17`：卡点四坑（量化负时长、音效未吸附、BGM 原点不一致/整数 BPM 漂移、循环点跨段落）；`14 §7` 第 9c 行；`07 §2.0` 指向 16。
 
 ### 修改

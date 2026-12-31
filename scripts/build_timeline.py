@@ -209,8 +209,28 @@ def build_timeline(p: dict, cfg: dict) -> tuple[dict, list]:
     return timeline, warnings
 
 
+def _parse_pre_bars(raw) -> dict:
+    """'c03-s006:2,c05-s002:2' 或 {id: 2} → {id: int}（在这些句前插入 N 小节静默，用来放「现场小测」）"""
+    if not raw:
+        return {}
+    if isinstance(raw, dict):
+        return {str(k): int(v) for k, v in raw.items()}
+    out = {}
+    for part in str(raw).split(","):
+        part = part.strip()
+        if not part:
+            continue
+        sid, _, n = part.partition(":")
+        try:
+            out[sid.strip()] = int(n or 1)
+        except ValueError:
+            continue
+    return out
+
+
 def quantize_timeline(tl: dict, bpm: float, bar_beats: int = 4, sent_div: int = 2,
-                       min_gap_ms: int = 60) -> tuple[dict, dict]:
+                       min_gap_ms: int = 60, pre_bars: dict | None = None,
+                       tail_bars: int = 0) -> tuple[dict, dict]:
     """把时间轴吸附到 113 这类 BPM 的拍/小节网格（卡点）。
 
     - 每个**段首句**（= 镜头切点 / 章首）→ 吸到小节线（bar = bar_beats 拍）；
@@ -226,14 +246,24 @@ def quantize_timeline(tl: dict, bpm: float, bar_beats: int = 4, sent_div: int = 
     sents = {s["id"]: s for s in tl["sentences"]}
     seg_first = {sg["sentences"][0] for sg in tl["segments"] if sg.get("sentences")}
 
+    pre = pre_bars or {}
     prev_end = 0.0
     report_rows = []
+    quiz_rows = []
     for i, sid in enumerate(order):
         s = sents[sid]
         dur = s["dur_ms"]
-        target = 0.0 if i == 0 else prev_end + min_gap_ms
+        nb = int(pre.get(sid, 0))
+        if i == 0:
+            target = 0.0
+        elif nb:
+            target = prev_end + nb * bar          # 前置静默：整小节，给「小测／投票」留画面
+        else:
+            target = prev_end + min_gap_ms
         unit = bar if sid in seg_first else unit_s
         snapped = math.ceil((target - 1e-6) / unit) * unit if target > 0 else 0.0
+        if nb:
+            quiz_rows.append({"sentence": sid, "bars": nb, "silence_ms": int(round(snapped - prev_end))})
         s["_nat_start"] = s["start_ms"]
         s["start_ms"] = int(round(snapped))
         s["end_ms"] = int(round(snapped + dur))
@@ -241,12 +271,12 @@ def quantize_timeline(tl: dict, bpm: float, bar_beats: int = 4, sent_div: int = 
                             "start_ms": s["start_ms"], "shift_ms": s["start_ms"] - s["_nat_start"]})
         prev_end = snapped + dur
 
-    total = int(round(math.ceil(prev_end / bar) * bar))
+    total = int(round(math.ceil(prev_end / bar) * bar + max(0, int(tail_bars)) * bar))
 
     for ch in tl["chapters"]:
         ids = [sid for sid in order if sents[sid]["chapter"] == ch["id"]]
         if ids:
-            ch["start_ms"] = sents[ids[0]]["start_ms"]
+            ch["start_ms"] = int(round(sents[ids[0]]["start_ms"] - int(pre.get(ids[0], 0)) * bar))
             ch["end_ms"] = sents[ids[-1]]["end_ms"]
     kf_start = {}
     for sg in tl.get("segments", []):
@@ -258,7 +288,8 @@ def quantize_timeline(tl: dict, bpm: float, bar_beats: int = 4, sent_div: int = 
     segs = tl["segments"]
     for sg in segs:  # 先全部改起点，再算终点，否则会用到还没更新的下一段起点
         if sg.get("sentences"):
-            sg["start_ms"] = sents[sg["sentences"][0]]["start_ms"]
+            lead = int(pre.get(sg["sentences"][0], 0)) * bar  # 段首小测：场景从静默的第 1 小节起
+            sg["start_ms"] = int(round(sents[sg["sentences"][0]]["start_ms"] - lead))
     for i, sg in enumerate(segs):
         sg["end_ms"] = segs[i + 1]["start_ms"] if i + 1 < len(segs) else total
         sg["dur_ms"] = sg["end_ms"] - sg["start_ms"]
@@ -278,7 +309,8 @@ def quantize_timeline(tl: dict, bpm: float, bar_beats: int = 4, sent_div: int = 
     for s in tl["sentences"]:
         s.pop("_nat_start", None)
     report = {"ok": all(abs(r["off_bar_ms"]) < 2 for r in seg_report), "grid": grid,
-              "segments": seg_report, "sentences": report_rows}
+              "segments": seg_report, "sentences": report_rows,
+              "quiz_pauses": quiz_rows, "tail_bars": int(tail_bars)}
     return tl, report
 
 
@@ -288,7 +320,9 @@ def cmd_timeline(p: dict, cfg: dict, args) -> int:
     if (getattr(args, "quantize", False) or cfg.get("quantize", False)) and bpm > 0:
         tl, qrep = quantize_timeline(tl, bpm, int(cfg.get("beat_bar_beats", 4)),
                                      int(cfg.get("beat_sent_div", 2)),
-                                     int(cfg.get("beat_min_gap_ms", 60)))
+                                     int(cfg.get("beat_min_gap_ms", 60)),
+                                     _parse_pre_bars(cfg.get("beat_pre_bars")),
+                                     int(cfg.get("beat_tail_bars", 0) or 0))
         write_json(p["root"] / "out" / "beat-sync.json", qrep)
         bad = [r for r in qrep["segments"] if abs(r["off_bar_ms"]) >= 2]
         print(f"[beat] {bpm} BPM → {qrep['grid']['bars']} 小节 / {tl['total_ms'] / 1000:.1f}s；"
