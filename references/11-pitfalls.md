@@ -181,6 +181,20 @@
 - **症状 B**：4 个 `class="pill"` 横排元素挤在左上角一列。原因是 `.pill` 是 `display:inline-flex`，没写 `.abs`（`position:absolute`）时不接受 `left/top`。
 - **处理**：场景内 id 统一加前缀（`dots` / `clock` / `stampwrap`…），避开 `grid / bg / scene / grain / chrome / vignette / beam / sheen`；绝对定位的 pill/卡片一律带 `abs` 类；每次改完 id 用 Playwright 打印 `getComputedStyle` 与 `getBoundingClientRect` 复核，再重跑 `layout_audit.py --sweep 0.5`。
 
+### 2.16 预防在前：三道闸门，把「体检的发现」变成「写的时候就拦住」
+
+- **原则**：体检（`layout_audit`）是兜底，不是流程。凡能静态判定的错，都应在**写场景的分钟级**被 `scene_lint.py` 拦掉；凡只能几何判定的，在**仍没烧 40 分钟渲染前**用 `--sweep 0.5` 拦掉。
+- **三道闸门（顺序固定，前一道不过不进下一道）**：
+
+  | 闸门 | 命令 | 抓什么 | 何时 |
+  |---|---|---|---|
+  | ① 静态 lint | `scene_lint.py --project $P` | RESERVED_ID（撞 `#grid` 等）、DUP_ID、ABS_MISSING（pill 没 `abs`）、DATA_IN_XFORM、SMALL_FONT、CROSSFADE?、MISSING_TARGET、CHROME_FALLBACK | 写完场景立即，2 秒 |
+  | ② 密集体检 | `layout_audit.py --sweep 0.5 --json out/layout-audit-sweep.json` | SUBBAND / OVERLAP（含过渡中途）/ BLOCK / SMALL / EDGE | 静帧过目之后、全量渲染之前 |
+  | ③ 门禁复验 | `check_project.py --node N3/N4/N5` | N3 要求 style-spec 写明「安全区」；N4/N5 自动跑 scene_lint；N5 要求 `out/layout-audit-sweep.json` 存在且为 0 条 | 各节点点头前 |
+
+- **「体检 124 条」这类事故的复盘口径**：按类型归并 → 能静态判的一律补进 `scene_lint` 规则（不是只修当前场景）→ 补 `11-pitfalls` 一条 + CHANGELOG 一行；只有「几何/时间」类（碰撞、越界）留给 `layout_audit`。
+- **命名与样式纪律**（写场景前贴在手边）：场景 id 全部带业务前缀；`left/top` 必须落在 `position:absolute` 上（有 `abs` 类或自有 CSS 已声明）；`data-in` 只管入场；字号 ≥28px；大数字上方标签留 `margin-top`；淡出完成再淡入。
+
 ---
 
 ## 3. 动效与抽帧 QA

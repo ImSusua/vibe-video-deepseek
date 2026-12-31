@@ -135,6 +135,10 @@ python3 scripts/bench_scan.py $P/out/final.mp4 --no-sheets          # 只出数�
 # 草渲体检
 python3 scripts/qa_frames.py --video $P/out/chapter-01.mp4 --out $P/out/qa-01.json --fps 1
 
+# 场景静态 lint（写完场景 2 秒出结果，渲染前必跑）：id 撞舞台 / 缺 abs / data-in+transform / 小字号 / 交叉淡变 / 章节条兜底
+python3 scripts/scene_lint.py --project $P --json $P/out/scene-lint.json
+python3 scripts/scene_lint.py --project $P --seg seg-007                # 只查改过的段
+
 # 排版体检（成片坐标）：字幕带侵入 / 文字互叠 / 小字号 / 贴边 / 主体块越界；改完场景就重跑
 python3 scripts/layout_audit.py --project $P --json $P/out/layout-audit.json
 python3 scripts/layout_audit.py --project $P --seg seg-014,seg-016     # 只查改过的段

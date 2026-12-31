@@ -22,6 +22,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+from scene_lint import lint_project as lint_scenes  # noqa: E402
 from vvcommon import (  # noqa: E402
     die, ffmpeg_bin, load_toml, load_yaml_file, parse_narration, project_paths, read_board,
     read_json, write_json,
@@ -277,6 +278,24 @@ def gate_n2(p: dict, cfg: dict) -> Report:
     return r
 
 
+
+def _scene_lint_check(p: dict, r: "Report", tag: str = "") -> None:
+    """写场景阶段的静态 lint（秒级）：把 RESERVED_ID / ABS_MISSING / DATA_IN_XFORM / SMALL_FONT 等
+    拦在渲染之前，而不是渲完 40 分钟再靠排版体检返工。"""
+    scenes_dir = p["root"] / "video" / "src" / "scenes"
+    files = sorted(scenes_dir.glob("seg-*.js")) if scenes_dir.exists() else []
+    if not files:
+        return
+    issues = lint_scenes(p["root"])
+    hard = [x for x in issues if x.get("level") != "WARN"]
+    if hard:
+        for x in hard[:8]:
+            r.fail(f"scene_lint({tag}) {x['seg']} {x['type']}: {x['msg']}")
+        if len(hard) > 8:
+            r.fail(f"... scene_lint 另有 {len(hard) - 8} 条（跑 scene_lint.py --project . 看全量）")
+    else:
+        r.ok(f"scene_lint：{len(files)} 个场景 0 FAIL（渲染前静态检查）")
+
 def gate_n3(p: dict, cfg: dict) -> Report:
     r = Report("N3 风格冻结（style-spec + elements + 试镜）")
     if not p["style_spec"].exists():
@@ -286,12 +305,12 @@ def gate_n3(p: dict, cfg: dict) -> Report:
         if _has_placeholder(t) or len(t) < 200:
             r.fail("style-spec.md 仍是模板或内容过短")
         else:
-            need = ["色板", "字体", "动效"]
+            need = ["色板", "字体", "动效", "安全区"]
             missing = [n for n in need if n not in t]
             if missing:
                 r.fail(f"style-spec.md 缺少必要小节：{', '.join(missing)}")
             else:
-                r.ok("style-spec.md 存在且含色板/字体/动效")
+                r.ok("style-spec.md 存在且含色板/字体/动效/字幕安全区")
 
     elems, err = _load_yaml(p["elements"])
     elems = _list_from_elements(elems)
@@ -442,6 +461,8 @@ def gate_n4(p: dict, cfg: dict) -> Report:
         r.fail(f"仍有 {len(blocking)} 条 meaning/content 批注未关闭")
     else:
         r.ok("meaning/content 批注已清零")
+
+    _scene_lint_check(p, r, "N4")
     return r
 
 
@@ -495,6 +516,23 @@ def gate_n5(p: dict, cfg: dict) -> Report:
         r.warn("未见 video/.tsc-ok：请在改完场景后跑 npx tsc --noEmit 并写入该标记文件")
     else:
         r.ok("tsc 检查标记存在")
+
+    _scene_lint_check(p, r, "N5")
+
+    sweep = p["out"] / "layout-audit-sweep.json"
+    if not sweep.exists():
+        r.fail("缺少 out/layout-audit-sweep.json：渲染前必须跑 layout_audit.py --project . --sweep 0.5 --json out/layout-audit-sweep.json")
+    else:
+        try:
+            items = json.loads(sweep.read_text(encoding="utf-8")) or []
+        except Exception:
+            items = None
+        if items is None:
+            r.fail("out/layout-audit-sweep.json 不是合法 JSON")
+        elif items:
+            r.fail(f"0.5s 密集排版体检仍有 {len(items)} 条（修完再渲；见 out/layout-audit-sweep.json）")
+        else:
+            r.ok("0.5s 密集排版体检 0 条")
     return r
 
 

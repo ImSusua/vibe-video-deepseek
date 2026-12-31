@@ -258,7 +258,7 @@ def main() -> int:
         out.parent.mkdir(parents=True, exist_ok=True)
         out.write_text(json.dumps(issues, ensure_ascii=False, indent=2), encoding="utf-8")
         print(f"[layout_audit] -> {out}")
-    return 1 if any(i["type"] in ("SUBBAND", "OVERLAP", "BLOCK") for i in issues) else 0
+    return 1 if issues else 0
 
 
 if __name__ == "__main__":

@@ -59,12 +59,13 @@ python3 -c "import PIL" || pip install pillow
 
 **没有安装 node/Remotion 也能跑完** N1–N4 的全部内容层与校验（初始化、拆片、剧本、分镜校验、时间轴、字幕、TTS、质检）；渲染引擎按 `references/10-resources.md` 选一个装。
 
-## v0.4.1：讲解设计（15）+ 反 PPT 门禁（film_gate）+ 扩大生态搜索
+## v0.4.2：讲解设计（15）+ 反 PPT 门禁（film_gate）+ 扩大生态搜索
 
 扩搜 2026-12 的同类项目（`awesome-claude-video-skills` 收录 794 个仓库 + 16 个 skill 端到端实测），挑出对知识长片最有用的三样落地：
 
 - **[references/15-explanation-design.md](references/15-explanation-design.md)**（新）：**讲解设计**——配图 vs 讲解（一串星点换任何文案都成立 = 配图）、**六种画法**（亲自试 / 照着句子画 / 当场做一遍 / 并排比 / 摆到一张图上 / 只上字 + 回场 / 合体）、**什么时候不画**（约 1/5 句）、**找形象六问** + 每镜**三问**（是什么 / 在干什么 / 明白了什么）、分镜表加 `method/screen/note` 三列、口播片的差异适配（名词找得到、动词真的发生）、量化预算（3–5 分钟 ≈ 1100–1400 字 / 40–50 镜）、看图改图毛病表。蒸馏自 [vibe-knowledge-film](https://github.com/HeyChengC/vibe-knowledge-film)（MIT）并对照 20+ 同类 skill。
 - **`scripts/film_gate.py`（新）**：只读成片 mp4 的**反 PPT 门禁**（numpy + ffmpeg，无 opencv）——三条门禁：快动帧占比（`fast_ratio`）、中段空画面（`blank_run_s`）、蓝紫底占比（`blue_purple_share`）；另有静止/慢漂/最差 30s 窗口/切点/事件密度只报告。`--profile default` 用 huashu-art-motion 的 13 支标定片阈值；`--profile explainer` 为知识片新增「有变化帧占比 + 最差 30s 窗口」，用本片及其翻页负控重标（正控 0.767 / 0.562，负控 0.000–0.034 / 0.000–0.027）。`--allow-blue-purple "理由"` 可豁免题材色并写进交付说明。
+- **`scripts/scene_lint.py`（新，预防 > 治疗）**：写完场景 2 秒出结果——id 撞舞台保留 id（`grid`/`bg`/`scene`…）、场景内重复 id、写了 `left/top` 却没有 `position:absolute`（`pill` 漏 `abs`）、`data-in` 又写 inline `transform`、字号 <28px、同一 progress 驱动交叉淡入淡出、`stage.js` 章节条在章间停顿掉到最后一章。已接入 `check_project.py` 的 N4/N5 门禁，并新增 N5 必查 `out/layout-audit-sweep.json` 为 0 条（渲染前几何关）。
 - **`scripts/layout_audit.py --sweep 0.5`**：0.5s 步长铺满整段的密集排版体检（灵感来自 BusyBee3333 的 0.5s 重叠审计）——208s 成片一跑就抓到 **5 段交叉淡变叠字**（旧块淡出与新块淡入同时开始），修成「先 out 再 in」后 0 条；规则写进 [11 §2.13](references/11-pitfalls.md)。
 - **文档扩写**：[13 §2.2–2.4](references/13-open-assets.md) 新增讲解/知识片、动效/宣传、平台/索引三张表（vibe-knowledge-film、huashu-art-motion、anything2explainer、explainer-video、explainroo、manim_skill、xiaolin 包装、claude-motion-design、motion-video-skill、OpenMontage、hypit、openmotion、remotion 16 skills 等 40+ 条）；[10 §1.3](references/10-resources.md) 给选型结论（16 个 skill 实测：裸 agent 4.4 分钟也过四项检查，skill 的价值在风格/流程/素材）；[14 §7](references/14-camera-craft.md) 验收表加第 10 行、[SKILL.md](SKILL.md) 路由加两行。
 - **实测（208s 工程 v1.6）**：`layout_audit --sweep 0.5` 0 条；`film_gate --profile explainer` 的 2 条运动类门禁全过，**蓝紫底占比 1.0 亮红灯**——本片底/光斑正是深蓝紫渐变，已记为待用户拍板的风格项（改暖色/青色底即可清零）。
@@ -180,6 +181,7 @@ scripts/
   bench_scan.py                  对标扫描：切点/镜头分位/LUFS/停顿 + hook/全片联系表
   fetch_assets.py                开源素材助手：清单 / Iconify 搜索 / 图标下载 + CREDITS.md
   synth_audio.py                 配乐/音效合成模板：按章编曲六型 + 动机表 + 混响/侧链/riser，自归一 -19 LUFS
+  scene_lint.py                  场景静态 lint：写完场景 2 秒拦截 id 撞台/缺 abs/inline transform/小字号/交叉淡变/章节条兜底（N4/N5 门禁）
   layout_audit.py                排版体检：字幕带侵入 / 文字互叠 / 小字号 / 贴边 / 主体块越界（成片坐标；--sweep 0.5 密集扫）
   film_gate.py                   反 PPT 门禁（只读 mp4）：快动帧 / 空画面 / 蓝紫底 + 运动分布报告
   vvcommon.py                    公共函数（TOML/JSON、YAML 精简解析、narration 解析、ffmpeg 选择）

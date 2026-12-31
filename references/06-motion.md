@@ -110,6 +110,25 @@ video/
 - **字幕素排**：跟读字幕整句硬现硬走，不做逐字动画；关键词弹出全片 ≤3 次。
 - 评审抽帧时加看两项：**相邻段定妆帧是否同一构图**、**段首/段尾帧是否可见运动承接**。
 
+### 3.4 写完场景先跑静态 lint（预防 > 事后修）
+
+排版/比例类问题若靠渲染后体检，代价是「渲 40 分钟 → 报 124 条 → 逐条返工」；把能静态判定的规则前移到**代码写完 2 秒内**：
+
+```bash
+python3 $T/scripts/scene_lint.py --project $P --json $P/out/scene-lint.json   # 写完一批 seg-*.js 立刻跑
+python3 $T/scripts/layout_audit.py --project $P --sweep 0.5 --json $P/out/layout-audit-sweep.json  # 渲前几何关
+```
+
+写场景时的硬约定（lint 会拦，N4/N5 门禁也会拦）：
+
+1. **id 带前缀，绝不撞舞台保留 id**：`stage/bg/blob1-3/grid/beam/sheen/vignette/scene/grain/chrome/chrome-*` 是舞台自己的；场景用 `x-` 或业务名（`clock` `dots` `stamppill`…），同场景内不重复。撞了 `#grid{inset:0}` 会把点阵/网格铺满全屏。
+2. **要绝对定位就别只靠 class**：`pill`、`card`、`stamp` 这类组件 class 是 `inline-flex` 且不带 `position`；写 `left/top` 必须同时加 `abs`（或自己 `<style>` 里给类写 `position:absolute`），否则元素全挤在左上角。
+3. **`data-in` 元素不写 inline `transform`**：定位/入场/缩放分三层（11 §2.10）。
+4. **字号下限 28px**：标注/胶囊/脚注一律 ≥28px，别在场景里写 24/26px。
+5. **交叉淡变先 out 再 in**：同一 progress 变量不能既驱动 `旧.opacity = 1-p` 又驱动 `新.opacity = p`（11 §2.13）。
+6. **大数字/大标题与上方标签留 ≥20px**：用 `margin-top` 撑开，别指望行盒不重叠（24.6%、81% 都踩过）。
+7. **章节条按「上一个已开始的章」查**：`findIndex(g >= start && g < end)` 在章间停顿（`pause_chapter_ms`）会落空掉到最后一章（11 §2.14）。
+
 Remotion 的 API 细节（`interpolate`、`spring`、`Sequence`、`Series`、音频、字幕）优先看 `remotion-dev/skills` 的 `remotion-markup` / `remotion-best-practices`，或直接读 [remotion.dev/docs](https://www.remotion.dev/docs)。本技能不复制它的 API 文档。
 
 ## 4. 渲染与拼接

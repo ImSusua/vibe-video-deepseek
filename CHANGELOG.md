@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.4.2 — 2026-12-31
+
+### 新增
+- `scripts/scene_lint.py`：渲染前的**场景静态 lint**（秒级，无需浏览器）——`RESERVED_ID`（撞 `grid`/`bg`/`scene`/`chrome-*` 等舞台保留 id）、`DUP_ID`、`ABS_MISSING`（写了 `left/top` 但无 `position:absolute`，如 `pill` 漏 `abs`；已识别场景/theme 自带 `position` 的类避免误报）、`DATA_IN_XFORM`、`SMALL_FONT`（<28px）、`CROSSFADE?`（同 progress 同时淡出淡入）、`MISSING_TARGET`（querySelector 找不到 id）、`CHROME_FALLBACK`（`stage.js` 章节条区间命中）。
+- `check_project.py`：N4/N5 自动跑 `scene_lint`（有场景即检查，0 FAIL 才过）；N3 的 style-spec 必查新增「安全区」；**N5 必查 `out/layout-audit-sweep.json` 存在且为 0 条**（渲染前几何关）。`layout_audit.py` 退出码改为「任何类型有问题即 1」（原来 SMALL/EDGE 不影响退出码）。
+- 文档：`references/06-motion.md §3.4`（写场景 7 条硬约定 + 命令）、`references/11-pitfalls.md §2.16`（三道闸门：静态 lint → sweep 0.5 → 门禁复验；事故复盘口径）、`references/14 §7` 第 9b 行、`PIPELINE.md` 命令、`SKILL.md` 路由/流程/脚本表。
+
+### 修改
+- 理念：**体检是兜底，不是流程**——能静态判定的一律前移到 `scene_lint`；只有几何/时间类（碰撞、越界）留给 `layout_audit`。本集教训（124 条体检、`id="grid"`、`.pill` 漏 `abs`、章节条跳章）全部已变成「写场景时就拦」的规则。
+
+
 ## v0.4.1 — 2026-12-31
 
 ### 新增
