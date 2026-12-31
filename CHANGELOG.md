@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.6.2 — 节奏带 / 锚词 / 垂直选题（2027-01-01）
+- 新增 `references/20-anchor-rhythm-bands.md`：三条节奏带（冥想 1–5 字/秒 · 信息 6–12 · 蒙太奇 18–40）与选题材对应；四幕+回扣与三条硬规则（每 6–10s 换信息、结尾回扣）；**锚词法**（2–4 字、三个标准、开头困境→结尾重定义）＋四个量化动作（第 2 秒视觉焦点 / 14s 半句→17s 砸锚词 / 结尾抛可回答的问题 / 同元素转场）；六叙事原型；标题 10 式与金句模板；**垂直选题三判据**（身份/处境/黑话）；模型味四来源；静默知识电影口径；观众视角 12 项自评
+- `SKILL.md`：version 0.6.2、速查表加「选题太大众 / 想改静默叙事」一行、参考索引加 20
+- 工程 `chinese-education/research/`：`vibe-landscape-2027.md`（7 条爆款拆解+7 个账号）、`self-review-as-viewer.md`（观众视角自评 2.9/5，14 格卡片+3 个最痛差距）、`vertical-topics.md`（8 个垂直选题）
+- 新增 `_vertical-samples/`：两条 60s 静默样片《差一点》（抽卡玩家）《值班》（规培医生）——无旁白、无字幕带、锚词+视觉母题、原创合成 BGM（115/100 BPM，drop 精确 17s/16s），帧驱动单 HTML + Playwright 逐帧渲染
+
 ## v0.6.1 — GitHub / npm 检索 + npm `vibe-knowledge-video` 吸收（2027-01-01）
 - 新增 `references/19-npm-skill-absorption.md`：四路检索证据（GitHub API / npm Registry / 18500 条 `dsh-plugin-catalog` / `dsh-plugin-updates`），确认 `vibe-video-generator V7.5` 公开渠道查无同名；记录 npm `vibe-knowledge-video@1.0.0` 的 7 条纪律吸收与 3 条不采纳边界
 - `beat_grid.py` 输出加 `source_sha256`；`check_project.py` N5 加 `_audio_fingerprint_check`，源音频换了直接 FAIL「必须重跑 beat_grid → bgm_bed → build_timeline」，杜绝新曲配旧卡点
