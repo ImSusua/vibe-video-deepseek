@@ -13,6 +13,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import math
 import subprocess
@@ -129,8 +130,13 @@ def analyze(path: Path, bpm_ref: float | None = None, bar_beats: int = 4) -> dic
             "rms_db": round(float(20 * np.log10(np.sqrt((seg ** 2).mean()) + 1e-9)), 1),
             "low_db": round(float(20 * np.log10(np.sqrt((lo ** 2).mean()) + 1e-9)), 1),
         })
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(262144), b""):
+            h.update(chunk)
     return {
         "source": str(path),
+        "source_sha256": h.hexdigest(),
         "duration_ms": dur_ms,
         "bpm": round(bpm, 3),
         "beat_ms": round(beat_ms, 2),

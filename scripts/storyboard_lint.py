@@ -14,6 +14,7 @@ lovideo 的做法：分镜在出图之前就把「写不写得下、读不读得
     - 一条屏幕文字 > 14 字（观众读不完）
     - 一段 > 4 条屏幕文字（宁少勿多）
     - 一段 < 8 秒（信息密度偏高）
+    - 首句钩子 > 10 汉字（npm vibe-knowledge-video：cps=5 → 2 秒内建立冲突）
     - style-spec.md 里没有「画面设定」段（≥60 字）：多段分开做时各段会画成几部片
 
 用法：
@@ -36,6 +37,7 @@ CHARS_PER_SEC = 3.5      # 中文口播估算：片长秒 × 3.5 字
 OVER_EST = 1.15          # 估算超目标 15% 退回
 MIN_SEG_S = 8.0          # 段时长提醒线
 DIRECTION_MIN = 60       # 整片画面设定至少 60 字
+HOOK_HAN_MAX = 10        # 首句钩子 ≤2 秒阅读预算（cps=5 × 2s）
 
 HAN = re.compile(r"[\u4e00-\u9fff]")
 
@@ -114,6 +116,20 @@ def main():
             ts = next((x for x in tl.get("segments", []) if x.get("id") == sid), None)
             if ts and ts["dur_ms"] / 1000.0 < MIN_SEG_S:
                 warns.append(f"{sid} 只有 {ts['dur_ms'] / 1000.0:.1f}s（< {MIN_SEG_S:.0f}s）：段太短，信息密度偏高")
+
+    # 首句钩子：2 秒内建立冲突（cps=5 → ≤10 汉字）
+    # 兼容两种工程布局：segments[].sentences 或 shots[0]，再回退 timeline.json 第一句
+    first_sid = (segs[0].get("sentences") or [None])[0] if segs else None
+    t0 = (sents.get(first_sid, {}).get("text") or "").strip() if first_sid else ""
+    if not t0 and shots:
+        sid0 = str(shots[0].get("sentence") or "").strip()
+        t0 = (sents.get(sid0, {}).get("text") or shots[0].get("text") or "").strip()
+    if not t0 and tl and tl.get("sentences"):
+        t0 = (tl["sentences"][0].get("text") or "").strip()
+    if t0:
+        nh = len(HAN.findall(t0))
+        if nh > HOOK_HAN_MAX:
+            warns.append(f"首句钩子 {nh} 汉字（>{HOOK_HAN_MAX}，2 秒阅读预算）：前两秒先把冲突抛出来（「{t0[:18]}…」）")
 
     # 总字数 vs 目标片长
     if target and total_chars:

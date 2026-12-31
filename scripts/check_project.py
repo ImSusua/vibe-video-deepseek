@@ -316,6 +316,40 @@ def _motion_sync_check(p: dict, r: "Report") -> None:
     else:
         r.ok(f"motion_sync：{len(d.get('segments') or [])} 段无静止句退回（画面跟着旁白动）")
 
+def _audio_fingerprint_check(p: dict, r: "Report") -> None:
+    """音频指纹连锁失效（npm vibe-knowledge-video 的 sound→board 纪律）：
+    换曲/换旁白后，旧 beatgrid.json 与 beat-sync.json 必须作废重算，
+    否则会出现「新曲配旧卡点」。只在 beatgrid.json 带 source_sha256 时启用。
+    """
+    import hashlib
+    grid = p["out"] / "beatgrid.json"
+    if not grid.exists():
+        return
+    try:
+        g = json.loads(grid.read_text(encoding="utf-8"))
+    except Exception:
+        return
+    want = g.get("source_sha256")
+    if not want:
+        return
+    src = (g.get("source") or "").strip()
+    if not src:
+        return
+    f = (p["root"] / src) if not os.path.isabs(src) else Path(src)
+    if not f.exists():
+        f = p["root"] / "audio" / os.path.basename(src)
+    if not f.exists():
+        r.warn(f"beatgrid.json 记的源音频找不到：{src}")
+        return
+    h = hashlib.sha256()
+    with f.open("rb") as fp:
+        for chunk in iter(lambda: fp.read(262144), b""):
+            h.update(chunk)
+    if h.hexdigest() != want:
+        r.fail("音频指纹变了：换曲后必须重跑 beat_grid → bgm_bed → build_timeline --timeline，不能沿用旧 beat-sync.json")
+    else:
+        r.ok("音频指纹一致：beatgrid 与当前 BGM 同源")
+
 def gate_n3(p: dict, cfg: dict) -> Report:
     r = Report("N3 风格冻结（style-spec + elements + 试镜）")
     if not p["style_spec"].exists():
@@ -539,6 +573,7 @@ def gate_n5(p: dict, cfg: dict) -> Report:
 
     _scene_lint_check(p, r, "N5")
     _motion_sync_check(p, r)
+    _audio_fingerprint_check(p, r)
 
     sweep = p["out"] / "layout-audit-sweep.json"
     if not sweep.exists():

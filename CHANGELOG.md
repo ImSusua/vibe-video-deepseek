@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.6.1 — GitHub / npm 检索 + npm `vibe-knowledge-video` 吸收（2027-01-01）
+- 新增 `references/19-npm-skill-absorption.md`：四路检索证据（GitHub API / npm Registry / 18500 条 `dsh-plugin-catalog` / `dsh-plugin-updates`），确认 `vibe-video-generator V7.5` 公开渠道查无同名；记录 npm `vibe-knowledge-video@1.0.0` 的 7 条纪律吸收与 3 条不采纳边界
+- `beat_grid.py` 输出加 `source_sha256`；`check_project.py` N5 加 `_audio_fingerprint_check`，源音频换了直接 FAIL「必须重跑 beat_grid → bgm_bed → build_timeline」，杜绝新曲配旧卡点
+- `storyboard_lint.py` 加首句钩子 >10 汉字 WARN（cps=5 → 2 秒阅读预算）
+- `16-beat-sync.md §16.5` 补 120 BPM 脉冲 12 秒 = 24 拍（误差 ≤1 帧）自测基准、无配音分镜的全局最优吸附对照；`06-motion.md §3.5–3.6` 补首句 2 秒建冲突、主动作单调 vs 环境呼吸
+
+
 ## v0.6.0 — 吸收 dsh-lovideo 的制作纪律（2026-12-31）
 - 新增 `scripts/storyboard_lint.py`：分镜硬校验（出静帧前）——一句口播 ≤60 字符且 ≥8 汉字、一镜 ≤6 句、屏幕文字 ≤14 字且每段 ≤4 条、口播总字数 ≤ 目标片长×3.5×1.15、`style-spec.md` 要有 ≥60 字「画面设定」段、shots 覆盖；FAIL 先改分镜
 - 新增 `scripts/motion_sync.py`：**画面-旁白同步率**（lovideo `quality.js` 口径）——5fps / 长边 160 灰度 / 像素差 >8 / 面积 >0.05% 算动；句内动步 <25% 判静止句；静止句时长 ≥ 本段旁白 1/3 退回；逐段或整片跑

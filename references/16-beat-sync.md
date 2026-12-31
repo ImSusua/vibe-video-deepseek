@@ -83,9 +83,11 @@ bgm_loop_end_bar = 66
 ## 16.5 验收
 
 1. `out/beat-sync.json.ok == true`（门禁 N5 自动查；开了 `beat_bpm` 没量化直接 FAIL）。
-2. `audio/beatgrid.json` 与 `audio/bgm.wav` 同时存在（门禁 N5 查）。
+2. `audio/beatgrid.json` 与 `audio/bgm.wav` 同时存在（门禁 N5 查）；`beatgrid.json` 里的 `source_sha256` 与当前 `bgm_source` 一致（换曲后必须重跑 `beat_grid → bgm_bed → build_timeline --timeline`，N5 自动拦「新曲配旧卡点」）。
 3. 抽 3 个切点，在成片里量「画面变化帧 − 最近小节线」≤ 1 帧（30ms）。
 4. 听感：切点前是「音乐留白」而不是「话没说完被切掉」；循环接缝处无爆音、无半拍跳变。
+5. **测网格自校基准**（npm `vibe-knowledge-video` 的 `spec.md`）：对 120 BPM 脉冲音 12 秒跑 `beat_grid.py`，应检出 24 拍、误差 ≤1 帧；算法改动或换测音源后用这条回归。
+6. **无配音分镜的卡点优先全局最优**：npm `vibe-knowledge-video` 的 `board.py snap()` 用「排序前缀最优 DP」在所有可行拍点里最小化总切点偏差并守住每句阅读时间下限；本 skill 的 `quantize_timeline` 面向「配音已合成、顺次往后推」，不可改成 DP（会移动配音），但**按 cps 估时长、还没合成配音**的分镜应先做全局最优吸附再合成。
 
 ## 16.6 默认曲目与版权
 

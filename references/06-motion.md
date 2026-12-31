@@ -133,7 +133,8 @@ python3 $T/scripts/layout_audit.py --project $P --sweep 0.5 --json $P/out/layout
 
 - **停留时长** ≥ 1.5 s + 每汉字 0.22 s（其他字符 0.07 s）才能退场或镜头结束：6 字标签 ≈ 2.8 s，12 字 ≈ 4.2 s；**段尾最后 2 秒不再出新的字**。
 - **字号**：解释性文字 ≥ 画面高度 3.5%（1080p 即 38px，手机可读）；28px 只留给脚注/胶囊标签。
-- **分镜先过闸**：`python3 $T/scripts/storyboard_lint.py --project $P` —— 一句口播 ≤60 字符且 ≥8 汉字、一镜 ≤6 句、屏幕文字每条 ≤14 字、口播总字数 ≤ 目标片长 × 3.5 × 1.15、`style-spec.md` 要有 ≥60 字的「画面设定」段。FAIL 先改分镜再出静帧。
+- **分镜先过闸**：`python3 $T/scripts/storyboard_lint.py --project $P` —— 一句口播 ≤60 字符且 ≥8 汉字、一镜 ≤6 句、屏幕文字每条 ≤14 字、口播总字数 ≤ 目标片长 × 3.5 × 1.15、首句钩子 ≤10 汉字（cps=5 → 2 秒阅读预算）、`style-spec.md` 要有 ≥60 字的「画面设定」段。FAIL 先改分镜再出静帧。
+- **首句 2 秒建冲突、前 5 秒兑现一个信息**（npm `vibe-knowledge-video` `story.md`）：每句只推进一件事，关键事实在 `sources` 列来源，模拟/示意要明确标出；结尾回扣开头。
 
 ### 3.6 画面跟着旁白动（静止句 = 退回，[18](18-lovideo-absorption.md) §3）
 
@@ -144,6 +145,7 @@ python3 $T/scripts/motion_sync.py --project $P --json out/motion-sync.json   # �
 ```
 
 口径：5 fps、长边 160 灰度、相邻帧像素差 >8、变化面积 >0.05% 算「在动」；一句旁白期间动步 <25% 判**静止句**（句长 ≥1.5s）；静止句时长 ≥ 本段旁白 1/3 → 整段退回补动作。写场景时：每句配一个清晰动作（起在 `U.S(i)` 上）；动作之间让画面活着；**高亮切换/盖章这类一次性动作之后，要有持续低幅运动**（2–3% scale 呼吸、亮度脉冲、印章摆动）——seg-008 的「囚徒困境」与 seg-015 的四象限就是这样被抓出来的。
+- **主动作单调、环境呼吸另算**（npm `vibe-knowledge-video` `camera.py check_track`）：一个语义动作（站起、盖章、数字揭晓、卡片入场）从 0 单调走到 1 后停在结果供阅读，**禁止取模重播或中途回头**；补静止句时只能加「持续低幅环境运动」（2–3% 呼吸、亮度脉冲、轻微摆动），不能拿 `sin` 循环重播主叙事动作。
 
 Remotion 的 API 细节（`interpolate`、`spring`、`Sequence`、`Series`、音频、字幕）优先看 `remotion-dev/skills` 的 `remotion-markup` / `remotion-best-practices`，或直接读 [remotion.dev/docs](https://www.remotion.dev/docs)。本技能不复制它的 API 文档。
 
