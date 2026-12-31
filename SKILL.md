@@ -4,7 +4,7 @@ description: "用代码动画制作「vibe 知识视频」（AI 科普动效视�
 license: MIT
 compatibility: "需要 Python 3.9+ 与 ffmpeg/ffprobe；渲染需要 Node.js 22+ 与 Remotion（或 Manim / HyperFrames 等引擎，按系列选定）。默认以 DeepSeek API 为模型后端：Claude Code / Codex / OpenCode 等宿主可通过 Anthropic 兼容端点接入（见 assets/deepseek/claude-code-env.sh），也可用 scripts/ds.py 直接调用。"
 metadata:
-  version: "0.4.3"
+  version: "0.5.0"
   author: "vibe-video-deepseek"
   model: "DeepSeek-V4.1-Flash / DeepSeek-V4-Pro"
 allowed-tools: Read Write Edit Glob Grep Bash
@@ -39,6 +39,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 | 对标头部视频 / 定节奏与响度基准 | `bench_scan.py` 扫参考片与成片 → 按基准表核开场三拍、段长、字幕、响度 | [12-benchmark.md](references/12-benchmark.md) |
 | 成片"像 PPT" / 不够电影感 | 四病根自检 → 加相机层 + 段间转场 + 版式轮换 + 质感层（grain/grid/glass） | [14-camera-craft.md](references/14-camera-craft.md) |
 | 文案"画不出来" / 画面只是配图、讲不明白 | 六种画法选一 → 找形象六问 → 每镜三问（是什么/在干什么/明白了什么）→ 约 1/5 句不画 | [15-explanation-design.md](references/15-explanation-design.md) |
+| 配乐要卡点 / 用外部 BGM（Vibe 类） | `beat_grid.py` 测 BPM 与小节 → `bgm_bed.py` 按小节线铺床 → `build_timeline --timeline` 量化（切点吸小节、字幕吸 1/8）；N5 查 `out/beat-sync.json` | [16](references/16-beat-sync.md)、[07 §2.0](references/07-finish.md) |
 | 写场景时的预防 | 写完 `seg-*.js` 先 `scene_lint.py`（2 秒）→ `layout_audit --sweep 0.5` → 再渲染；规则入 N4/N5 门禁 | [06 §3.4](references/06-motion.md)、[11 §2.16](references/11-pitfalls.md) |
 | 交付前量「像不像 PPT」/ 空画面 / 蓝紫底 | `film_gate.py`（只读 mp4，三条门禁 + 报告）；知识片用 `--profile explainer` | [15 §7](references/15-explanation-design.md)、[11 §2.13](references/11-pitfalls.md) |
 | 找素材：图标/字体/音效/配乐/实拍/3D | 先查开源清单与许可红线 → `fetch_assets.py icon/search` 取图标并写 CREDITS | [13-open-assets.md](references/13-open-assets.md) |
@@ -51,7 +52,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 | **N2 剧本冻结** | `narration.md` 逐句可回溯、事实校验零 FAIL、锁定段已标 `[locked]` | `approve N2` |
 | **N3 风格冻结** | 试镜片段（开头 1 分钟）通过；`style-spec.md` + `elements.yaml` + 配乐方向已定；合规预检无 RED | `approve N3` |
 | **N4 关键静帧** | 每句一帧、分镜覆盖 100%、意思先对再看好看；静帧批注全部 closed | `approve N4` |
-| **N5 动画初版** | `scene_lint` 0 FAIL + `layout-audit-sweep.json` 0 条；按章渲染完成；`qa_frames.py` 零 FAIL；每章批注 closed（每章 ≤3 轮） | `approve N5` |
+| **N5 动画初版** | `scene_lint` 0 FAIL + `layout-audit-sweep.json` 0 条；开了 `beat_bpm` 则 `beat-sync.json.ok` + `beatgrid.json` + `bgm.wav` 三件套齐；按章渲染完成；`qa_frames.py` 零 FAIL；每章批注 closed（每章 ≤3 轮） | `approve N5` |
 | **N6 成片放行** | 全片审阅版（旁白+音效+配乐）通看一遍；`check_project.py --project $P --final` 全 PASS | `approve N6` |
 
 「点头」必须由**用户**做出；agent 不得自行 approve，也不得在用户没点头时推进到配音/终渲（草稿试跑除外，记 `--draft`）。
@@ -123,7 +124,11 @@ python3 $T/scripts/check_project.py --project $P --node N4
 
 # 5) 配音：句级合成 → manifest → 对齐（字级可选）→ 时间轴/分段/字幕
 python3 $T/scripts/ds.py tts --text-file audio/clips/c01-s001.txt --out audio/clips/c01-s001.wav
-python3 $T/scripts/build_timeline.py --project $P --timeline --captions
+# 5b) 外部配乐 + 卡点：测网格 → 铺床 → 量化时间轴（project.toml 开 quantize / beat_bpm；见 16）
+python3 $T/scripts/beat_grid.py --audio $P/audio/bgm-source.mp3 --out $P/audio/beatgrid.json --print
+python3 $T/scripts/bgm_bed.py --source $P/audio/bgm-source.mp3 --grid $P/audio/beatgrid.json --out $P/audio/bgm.wav \
+        --total-ms <total_ms> --start-bar 1 --loop-start-bar 43 --loop-end-bar 66
+python3 $T/scripts/build_timeline.py --project $P --timeline --captions   # 自动量化 → out/beat-sync.json
 
 # 6) N5 动画：按 segments 写场景 → 静态 lint（2s）→ 密集体检 → 才渲染 → 抽帧 QA → 用户按章审
 python3 $T/scripts/scene_lint.py --project $P --json out/scene-lint.json       # 渲染前：id 撞台/缺 abs/小字号/交叉淡变…（秒级，先过这关）
@@ -179,7 +184,9 @@ python3 $T/scripts/check_project.py --project $P --final
 | 脚本 | 作用 |
 |---|---|
 | `scripts/init_project.py` | 建工作区与分集骨架、写 project.toml |
-| `scripts/build_timeline.py` | narration.md → narration.json；按音频 manifest 生成 timeline.json、分段、srt/vtt |
+| `scripts/build_timeline.py` | narration.md → narration.json；按音频 manifest 生成 timeline.json、分段、srt/vtt；`--quantize`（读 project.toml 的 `beat_bpm`）把切点吸到小节线、句首吸到 1/8 音符，产出 `out/beat-sync.json` |
+| `scripts/beat_grid.py` | **卡点前置**：测 BGM 的 BPM / 拍点 / 小节线 / 逐小节能量（`--print` 看 drop），写 `audio/beatgrid.json` |
+| `scripts/bgm_bed.py` | 把外部曲目按小节线铺成成片长度的 BGM 床（`--start-bar` 对齐 t=0，`--loop-start/end-bar` 小节对齐循环 + 1 小节等功率交叠） |
 | `scripts/check_project.py` | 节点门校验、approve 记录、`--doctor` 排障、`--final` 发布检查 |
 | `scripts/ref_extract.py` | 参考片抽帧、帧差峰值、联系表（contact sheet）、拆片素材包 |
 | `scripts/qa_frames.py` | 草渲体检：黑帧、冻结帧、时长、抽帧图 |

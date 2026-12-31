@@ -73,6 +73,8 @@ python3 $T/scripts/build_final.py --project $P                  # out/final.mp4�
 - **决策建议**：正片正片若要走「纪录片质感」，优先从 Scott Buckley CC-BY 或订阅曲库里挑 1 支钢琴/弦乐主曲做全片主题（剪三段：前奏/中段变奏/结尾），再叠自制音效；若要求零外部素材与完全可控，再退回自制编曲（`assembly` 主题动机 + 逐章加配器）。
 - **验收仍按 §2.1 的自检数据**：LRA ≥ 4 LU、分章 RMS 阶梯、旁白响度 -14 LUFS / 配乐 -19 LUFS 侧链，与自制还是外购无关。
 
+> **Vibe 知识大赏类片子的默认配乐**：《We Never (Remix)》（113 BPM，小调，成片从曲目 4.22s 的小节线起播）。用外部曲目时务必按 [16 卡点](16-beat-sync.md) 走：`beat_grid.py` 测网格 → `bgm_bed.py` 按小节线铺床 → `build_timeline.py --timeline` 量化时间轴；版权风险与替身方案见 16 §16.6。
+
 ### 2.1 自制配乐：章节叙事编曲（`scripts/synth_audio.py` 模板）
 
 反例（v1 实测）：208s 全片同一组 4 小节 Am–F–C–G 循环、正弦 pad、整片同一密度 → 实测 **LRA 1.3 LU**、长听发木。v2 改成「按章节分段编曲 + 六种编曲型 + 刻意主题」，实测 **LRA 4.4 LU**，分章 RMS 阶梯 c1 −23.0 → c5 −19.0 → c6 −22.0 dBFS。

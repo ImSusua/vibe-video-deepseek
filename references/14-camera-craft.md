@@ -168,6 +168,7 @@ sceneEl.style.filter = camBlur > 0.08 ? 'blur(' + camBlur + 'px)' : 'none';
 | 8 | 质感 | 噪点/暗角/网格存在且不抢字；卡片统一材质；无灰块/残影/空窗（[11](11-pitfalls.md)） |
 | 9 | 排版体检 | `python3 $T/scripts/layout_audit.py --project $P` 退出码 0（无 SUBBAND / OVERLAP / BLOCK / SMALL / EDGE）；过渡密集处加 `--sweep 0.5` 再跑一遍 |
 | 9b | 场景静态 lint | `python3 $T/scripts/scene_lint.py --project $P` 退出码 0（写场景后立刻跑；RESERVED_ID / ABS_MISSING / DATA_IN_XFORM / SMALL_FONT / CHROME_FALLBACK） |
+| 9c | 卡点 | `out/beat-sync.json` 的 `ok` 为 true（切点全在小节线）、`audio/beatgrid.json` 与 `audio/bgm.wav` 存在；抽 3 个切点误差 ≤ 1 帧（见 [16](16-beat-sync.md)） |
 | 10 | 反 PPT 门禁 | `python3 $T/scripts/film_gate.py out/final.mp4 --profile explainer` 无红灯（或已记录豁免理由，见 11 §2.13 / 15 §7） |
 
 缺陷分级：P0（坏帧/越界/穿帮/版权）必修；P1（排版九项、版式连用、静止、无转场）必修；P2（节奏偏好）记录。

@@ -209,8 +209,90 @@ def build_timeline(p: dict, cfg: dict) -> tuple[dict, list]:
     return timeline, warnings
 
 
+def quantize_timeline(tl: dict, bpm: float, bar_beats: int = 4, sent_div: int = 2,
+                       min_gap_ms: int = 60) -> tuple[dict, dict]:
+    """把时间轴吸附到 113 这类 BPM 的拍/小节网格（卡点）。
+
+    - 每个**段首句**（= 镜头切点 / 章首）→ 吸到小节线（bar = bar_beats 拍）；
+    - 其余句子 → 吸到 sent_div 分音符（默认 1/8 音符），让每句字幕都踩拍出现；
+    - 只往后推不往前拉（不会切掉配音），因此总时长会略增；结束时补齐到整小节。
+
+    返回 (新时间轴, 报告)。报告里 seg_offset_ms 全为 0 才算「切点全部落在小节线上」。
+    """
+    beat = 60000.0 / bpm
+    bar = beat * bar_beats
+    unit_s = beat / max(1, sent_div)
+    order = [s["id"] for s in tl["sentences"]]
+    sents = {s["id"]: s for s in tl["sentences"]}
+    seg_first = {sg["sentences"][0] for sg in tl["segments"] if sg.get("sentences")}
+
+    prev_end = 0.0
+    report_rows = []
+    for i, sid in enumerate(order):
+        s = sents[sid]
+        dur = s["dur_ms"]
+        target = 0.0 if i == 0 else prev_end + min_gap_ms
+        unit = bar if sid in seg_first else unit_s
+        snapped = math.ceil((target - 1e-6) / unit) * unit if target > 0 else 0.0
+        s["_nat_start"] = s["start_ms"]
+        s["start_ms"] = int(round(snapped))
+        s["end_ms"] = int(round(snapped + dur))
+        report_rows.append({"id": sid, "unit": "bar" if sid in seg_first else f"1/{sent_div}",
+                            "start_ms": s["start_ms"], "shift_ms": s["start_ms"] - s["_nat_start"]})
+        prev_end = snapped + dur
+
+    total = int(round(math.ceil(prev_end / bar) * bar))
+
+    for ch in tl["chapters"]:
+        ids = [sid for sid in order if sents[sid]["chapter"] == ch["id"]]
+        if ids:
+            ch["start_ms"] = sents[ids[0]]["start_ms"]
+            ch["end_ms"] = sents[ids[-1]]["end_ms"]
+    kf_start = {}
+    for sg in tl.get("segments", []):
+        if sg.get("from_kf") and sg.get("sentences"):
+            kf_start[sg["from_kf"]] = sents[sg["sentences"][0]]["start_ms"]
+    for kf in tl.get("keyframes", []):
+        if kf["id"] in kf_start:
+            kf["start_ms"] = kf_start[kf["id"]]
+    segs = tl["segments"]
+    for sg in segs:  # 先全部改起点，再算终点，否则会用到还没更新的下一段起点
+        if sg.get("sentences"):
+            sg["start_ms"] = sents[sg["sentences"][0]]["start_ms"]
+    for i, sg in enumerate(segs):
+        sg["end_ms"] = segs[i + 1]["start_ms"] if i + 1 < len(segs) else total
+        sg["dur_ms"] = sg["end_ms"] - sg["start_ms"]
+        if sg["dur_ms"] <= 0:
+            print(f"[WARN] 量化后段 {sg['id']} 时长 <= 0，请检查段顺序/首句映射")
+
+    tl["total_ms"] = total
+    tl["total_frames"] = math.ceil(total * int(tl.get("fps", 30)) / 1000)
+    grid = {"bpm": bpm, "beat_ms": round(beat, 2), "bar_beats": bar_beats, "bar_ms": round(bar, 2),
+            "sent_div": sent_div, "min_gap_ms": min_gap_ms, "total_ms": total,
+            "bars": round(total / bar, 3)}
+    seg_report = []
+    for sg in segs:
+        off = sg["start_ms"] - round(sg["start_ms"] / bar) * bar
+        seg_report.append({"id": sg["id"], "start_ms": sg["start_ms"],
+                           "bar": round(sg["start_ms"] / bar, 3), "off_bar_ms": int(round(off))})
+    for s in tl["sentences"]:
+        s.pop("_nat_start", None)
+    report = {"ok": all(abs(r["off_bar_ms"]) < 2 for r in seg_report), "grid": grid,
+              "segments": seg_report, "sentences": report_rows}
+    return tl, report
+
+
 def cmd_timeline(p: dict, cfg: dict, args) -> int:
     tl, warnings = build_timeline(p, cfg)
+    bpm = float(getattr(args, "quantize_bpm", 0) or cfg.get("beat_bpm", 0) or 0)
+    if (getattr(args, "quantize", False) or cfg.get("quantize", False)) and bpm > 0:
+        tl, qrep = quantize_timeline(tl, bpm, int(cfg.get("beat_bar_beats", 4)),
+                                     int(cfg.get("beat_sent_div", 2)),
+                                     int(cfg.get("beat_min_gap_ms", 60)))
+        write_json(p["root"] / "out" / "beat-sync.json", qrep)
+        bad = [r for r in qrep["segments"] if abs(r["off_bar_ms"]) >= 2]
+        print(f"[beat] {bpm} BPM → {qrep['grid']['bars']} 小节 / {tl['total_ms'] / 1000:.1f}s；"
+              f"切点离线 {len(bad)} 个" + ("" if not bad else "（异常）"))
     write_json(p["timeline"], tl)
     for w in warnings:
         print(f"[WARN] {w}")
@@ -522,6 +604,8 @@ def main() -> None:
     ap.add_argument("--out")
     ap.add_argument("--affected", metavar="ID")
     ap.add_argument("--force", action="store_true")
+    ap.add_argument("--quantize", action="store_true", help="时间轴吸附到拍/小节网格（卡点）")
+    ap.add_argument("--quantize-bpm", type=float, default=0.0)
     args = ap.parse_args()
 
     p = project_paths(Path(args.project))

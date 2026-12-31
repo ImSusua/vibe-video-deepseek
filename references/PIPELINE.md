@@ -139,6 +139,12 @@ python3 scripts/qa_frames.py --video $P/out/chapter-01.mp4 --out $P/out/qa-01.js
 python3 scripts/scene_lint.py --project $P --json $P/out/scene-lint.json
 python3 scripts/scene_lint.py --project $P --seg seg-007                # 只查改过的段
 
+# 卡点（外部配乐时）：测网格 → 铺床 → 时间轴量化（project.toml 开 quantize / beat_bpm；细节见 16）
+python3 $T/scripts/beat_grid.py --audio $P/audio/bgm-source.mp3 --out $P/audio/beatgrid.json --print
+python3 $T/scripts/bgm_bed.py --source $P/audio/bgm-source.mp3 --grid $P/audio/beatgrid.json --out $P/audio/bgm.wav \
+        --total-ms <total_ms> --start-bar 1 --loop-start-bar 43 --loop-end-bar 66
+python3 $T/scripts/build_timeline.py --project $P --timeline   # 自动量化，产出 out/beat-sync.json
+
 # 排版体检（成片坐标）：字幕带侵入 / 文字互叠 / 小字号 / 贴边 / 主体块越界；改完场景就重跑
 python3 scripts/layout_audit.py --project $P --json $P/out/layout-audit.json
 python3 scripts/layout_audit.py --project $P --seg seg-014,seg-016     # 只查改过的段

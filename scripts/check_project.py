@@ -533,6 +533,34 @@ def gate_n5(p: dict, cfg: dict) -> Report:
             r.fail(f"0.5s 密集排版体检仍有 {len(items)} 条（修完再渲；见 out/layout-audit-sweep.json）")
         else:
             r.ok("0.5s 密集排版体检 0 条")
+
+    # 卡点（v0.5.0）：开了节拍量化就必须有 out/beat-sync.json 且切点全在小节线上
+    if cfg.get("quantize") or cfg.get("beat_bpm"):
+        bs = p["out"] / "beat-sync.json"
+        if not bs.exists():
+            r.fail("开了 beat_bpm/quantize 但缺少 out/beat-sync.json：请用 build_timeline.py --timeline（会读 project.toml 的 beat_bpm 自动量化）")
+        else:
+            try:
+                rep = json.loads(bs.read_text(encoding="utf-8"))
+            except Exception:
+                rep = None
+            if not rep:
+                r.fail("out/beat-sync.json 不是合法 JSON")
+            else:
+                off = [x for x in rep.get("segments", []) if abs(x.get("off_bar_ms", 0)) >= 2]
+                if off:
+                    r.fail(f"{len(off)} 个切点没落在小节线上（先修量化，再渲）: " + ", ".join(x["id"] for x in off[:6]))
+                else:
+                    r.ok(f"卡点：{len(rep.get('segments', []))} 个切点全部落在小节线上（{rep.get('grid', {}).get('bpm')} BPM，"
+                         f"{rep.get('grid', {}).get('bars')} 小节）")
+                bg = p["root"] / "audio" / "beatgrid.json"
+                if cfg.get("bgm_source") and not bg.exists():
+                    r.fail("bgm_source 已配置但缺 audio/beatgrid.json：先跑 beat_grid.py --audio <曲目> --out audio/beatgrid.json")
+                elif cfg.get("bgm_source") and bg.exists():
+                    if not (p["root"] / "audio" / "bgm.wav").exists():
+                        r.fail("缺 audio/bgm.wav：先跑 bgm_bed.py 按小节线铺床")
+                    else:
+                        r.ok("外部 BGM 床存在（audio/bgm.wav + beatgrid.json）")
     return r
 
 
