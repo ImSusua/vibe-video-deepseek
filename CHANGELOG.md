@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.6.9 — 渲前预览 + 渲后必抽帧验收（2027-01-01 晚）
+- 新增 `scripts/preview_film.py`（**编译期预览**）：直接从 HTML 抽任意时刻静帧（`--shots` 按 `window.__SHOTS` 每镜 72%、`--lead 0.5,0.85` 一镜多张、`--times`、`--every`），拼 3 列 × 640px 联系表；秒级，不渲染整片
+- 新增 `scripts/qc_film.py`（**渲后强制抽帧验收**）：mp4 → 按 `--bar+--count`（一镜一小节）/ `--times` / `--fps` / `--shots` 抽帧 → `frames/` 原图 + `sheet_*.jpg`（3 列 × 640px，带 #/时间）+ `report.md`（每帧 p1/p50/p99/对比/均值，GRAY?/DARK? 提示 + 人工签核表）
+- `SKILL.md`：version 0.6.9；**铁律第 8 条「渲前预览、渲后必抽帧」**（没抽帧验收 = 未完成；缩略表小于 4×480 不算看过）；速查表加「改完版式先 preview」「渲染完必跑 qc」两行；静默片快车道与脚本索引补两个脚本
+- `references/22-visual-quality.md`：
+  - §5.0 增「实拍怎么进画面（v6 夜化配方）」：Brightness 0.28–0.34 / Contrast 1.26–1.30 / Color 0.4–0.55 / **multiply 冷色保黑位**（禁用 blend）；CSS filter 归 1
+  - §5.2 v6 记账：v5 漏检的三类问题（实拍发灰、落版印章不可见、大字矩形光晕）+ 修法
+  - §6 排错表补 6 行（灰雾 / 印章消失 / 矩形光晕 / 主体抢读 / 浅色道具过亮 / 缩略表漏检）
+  - §7 自检补 3 条；**新增 §8「渲前预览 + 渲后必抽帧验收」完整流程、判据、闭环、效率账**
+- `references/17-visual-assets.md` §2.5 进场处理改为「保黑位」配方（弃 blend）
+- 工程：v6 两条成片（实拍夜化 + 修 4 处版式），v5 的 3 类问题复盘写进 README/qa
+
 ## v0.6.8 — 实拍优先：能用实拍就用实拍（2027-01-01）
 - 新增 `scripts/photo_search.py`（stdlib）：找实拍照片的工具
   - `commons`（默认，免 key）：Wikimedia Commons **REST 搜索**（`w/rest.php/v1/search/page`，绕开 CirrusSearch 的 "too busy"）+ `action=query` 批量取 `imageinfo`；`--category` 走分类；失败自动回退全文搜索

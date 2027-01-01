@@ -11,6 +11,7 @@
 | `examples/silent-film/` | 两条真实成片源（23 镜 / 14 镜），照它抄 |
 | `examples/silent-film/v4/` | **v4 视觉样例**（core.css 八层叠层 + core.js 引擎 + 《差一点》23 镜 / 《值班》16 镜 + 10 张底图）：纸感/胶片/编辑排版，直接按小节网格写 `T(n)=n×BAR`，不用 `TIME_SCALE`；配套 [22](../../references/22-visual-quality.md) |
 | `examples/silent-film/v5/` | **v5 实拍样例**：同 v4 时间轴，6 张底图换成 Commons 实拍（床/手机/走廊/手术室/白大褂/病床），17/39 镜实拍；附 `CREDITS-photos.md` 与「为什么这 4 张只能生成」；配套 [17 §2.5](../../references/17-visual-assets.md) |
+| `examples/silent-film/v6/` | **v6 夜化 + 抽帧验收样例**：实拍底图全部按「夜化四步」重做（保黑位）、新增空病床/窗外夜景、修 4 处版式（光晕矩形/落版印章/S20 压卡面/小票印章压数字）；`core.css` 带 `.stamp-lit`，`core.js` 暴露 `__SHOTS` 给 `preview_film.py --shots`；配套 [22 §8](../../references/22-visual-quality.md) |
 
 ## 起步命令
 

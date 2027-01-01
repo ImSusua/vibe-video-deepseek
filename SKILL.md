@@ -4,7 +4,7 @@ description: "用代码动画制作「vibe 知识视频」（AI 科普动效视�
 license: MIT
 compatibility: "需要 Python 3.9+ 与 ffmpeg/ffprobe；渲染需要 Node.js 22+ 与 Remotion（或 Manim / HyperFrames 等引擎，按系列选定）。默认以 DeepSeek API 为模型后端：Claude Code / Codex / OpenCode 等宿主可通过 Anthropic 兼容端点接入（见 assets/deepseek/claude-code-env.sh），也可用 scripts/ds.py 直接调用。"
 metadata:
-  version: "0.6.8"
+  version: "0.6.9"
   author: "vibe-video-deepseek"
   model: "DeepSeek-V4.1-Flash / DeepSeek-V4-Pro"
 allowed-tools: Read Write Edit Glob Grep Bash
@@ -23,7 +23,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 
 | 任务 | 走法 | 先读 |
 |---|---|---|
-| 无旁白静默短片 / 要配乐 | 快车道：复制 `assets/silent-film/template.html` → 按 10 条规矩写 SCENES → **配乐默认用参考曲《We Never (Remix)》**（`bgm_cut.py` 按小节映射剪辑 + 画面 `TIME_SCALE` 对齐 112.907 BPM 网格；只有明确要规避版权才用 `music_synth.py` 自己编）→ `html_film.py` 逐帧渲 + −14 LUFS 归一 | [assets/silent-film/README.md](assets/silent-film/README.md)、[16](references/16-beat-sync.md) §16.8、[21](references/21-motion-refs.md) |
+| 无旁白静默短片 / 要配乐 | 快车道：复制 `assets/silent-film/template.html` → 按 10 条规矩写 SCENES → **配乐默认用参考曲《We Never (Remix)》**（`bgm_cut.py` 按小节映射剪辑 + 画面 `TIME_SCALE` 对齐 112.907 BPM 网格；只有明确要规避版权才用 `music_synth.py` 自己编）→ 渲前 `preview_film.py --shots` → `html_film.py` 逐帧渲 + −14 LUFS 归一 → 渲完必跑 `qc_film.py` 抽帧目检 | [assets/silent-film/README.md](assets/silent-film/README.md)、[16](references/16-beat-sync.md) §16.8、[21](references/21-motion-refs.md)、[22 §8](references/22-visual-quality.md) |
 | 60 秒内短片 / 一句话试水 | **快车道**：不建工程，直接按「参考 → 提示词 → 出片 → 自审」做（模板见 [examples/short-video-prompt.md](examples/short-video-prompt.md)） | [references/00-overview.md](references/00-overview.md) §快车道 |
 | 3 分钟以上长片 / 要可维护 | 完整流水线，六节点逐个过门（见下） | [00](references/00-overview.md) |
 | 拿到参考片要拆解 | `ref_extract.py` 抽帧 + 帧差找峰值 → 按 [03](references/03-style.md) 写拆片报告 | [03](references/03-style.md) |
@@ -50,6 +50,8 @@ allowed-tools: Read Write Edit Glob Grep Bash
 | 要底图 / 不要全靠生成 | **实拍优先：能用实拍就用实拍**——`python3 $T/scripts/photo_search.py "<英文词>" -n 12 [--download 3 --out assets/real]`（Commons 免 key，只留 CC0/PD/CC BY）→ 裁切调色直接用；只有实拍不可得（虚构卡面/虚构 UI）才生成并写明理由；登记 `CREDITS-photos.md` | [17 §2.5](references/17-visual-assets.md)、[22 §5.0](references/22-visual-quality.md) |
 | 画面素材差 / 只有黑底大字 / 没有纹理与好字 | 先取 `assets/pack/`（17.6MB：得意黑+思源宋黑+文楷子集、纸/纸板/混凝土/灰尘划痕、Lucide 100 图标、32 个 CC0 音效）→ 照片做底 + 纸/颗粒叠层 + 四种字体分工 + 编辑排版九版式；渲前过 10 条自检 | [22](references/22-visual-quality.md)、[13 §9](references/13-open-assets.md)、`assets/pack/README.md` |
 | 要重做静默短片视觉（v4 纸感/胶片/编辑排版） | 抄 `examples/silent-film/v4/`（core.css + core.js + 两条 23/16 镜 HTML，直接按 112.907 BPM 小节网格写 `T(n)=n×BAR`） | [22](references/22-visual-quality.md) §5 |
+| 改完版式/底图要开渲前先看 | `python3 $T/scripts/preview_film.py film.html --shots`（每镜 72% 一帧；`--lead 0.5,0.85` 一镜两张；`--times 0.6,18.6` 指定时刻）→ 看 sheet 再决定渲不渲 | [22 §8](references/22-visual-quality.md) |
+| 渲染完 / 要交片前 | **必跑** `python3 $T/scripts/qc_film.py --video out/x.mp4 --bar 2.12564 --count 23`（或 `--times/--fps/--shots`）→ 打开 `sheet_*.jpg` 逐格看、看 `report.md` 的 GRAY?/DARK? → 签核；没跑 = 未完成 | [22 §8](references/22-visual-quality.md) |
 | 找素材：图标/字体/音效/配乐/实拍/3D | 先查开源清单与许可红线 → `fetch_assets.py icon/search` 取图标并写 CREDITS | [13-open-assets.md](references/13-open-assets.md) |
 
 ## 六个审阅节点（硬门，不过不进下一步）
@@ -74,6 +76,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 5. **风格先于量产**：`style-spec.md` 冻结前不写任何成片场景；冻结后不得私自引入新色板/新字体/新构图。
 6. **合规红线**：字体只用可商用开源字体；地图一律用审图号标准地图；他人声音须书面授权；曲库逐首核许可；生成式画面（生图/文生视频）必须标注且不得冒充实拍。
 7. **人做决策，agent 做执行**：选题、风格取舍、静帧「意思对不对」、成片放行四类判断归用户；不替用户拍板。
+8. **渲前预览、渲后必抽帧**：改完版式/底图/调色先用 `preview_film.py --shots` 抽静帧看（秒级，不渲染整片）；**每次成品渲染完必须 `qc_film.py` 按镜头抽帧、出 3 列 × 640px 联系表并逐镜目检**（连同自动统计的 GRAY?/DARK? 帧放大看），在 `report.md` 签核后才可交付——没抽帧验收 = 未完成。缩略表小于 4×480 不算看过。
 
 ## 目录结构（单集）
 
@@ -195,7 +198,7 @@ python3 $T/scripts/check_project.py --project $P --final
 | [19-npm-skill-absorption.md](references/19-npm-skill-absorption.md) | GitHub/npm 检索结论（vibe-video-generator V7.5 查无同名）+ npm `vibe-knowledge-video` 吸收：音频指纹连锁失效、全局最优拍点吸附、首句 2 秒钩子、主动作单调、120 BPM 自测基准 |
 | [20-anchor-rhythm-bands.md](references/20-anchor-rhythm-bands.md) | 节奏带（冥想/信息/蒙太奇，字秒与刀分）、四幕+回扣、锚词法（2–4 字 + 四个量化动作）、六叙事原型、垂直选题三判据、模型味四来源、静默知识电影口径、观众视角 12 项自评 |
 | [21-motion-refs.md](references/21-motion-refs.md) | 静默短片「PPT 体检」9 条、opus-motion-library / snapcn / Remotion 可借动效清单、静默镜头模板、差一点 v2 / 值班 v2 执行记账（v3 换回参考曲 + TIME_SCALE） |
-| [22-visual-quality.md](references/22-visual-quality.md) | 画面品质：remotion-cinema-kit / video-shotcraft 硬规范、八层叠层配方（scrim/纸纹/颗粒/灰尘/暗角/漏光/闪白）、字体分工与层级、九种编辑版式、v4（差一点 23 镜 / 值班 16 镜）执行记账、抽帧排错 7 坑、渲前 10 条自检 |
+| [22-visual-quality.md](references/22-visual-quality.md) | 画面品质：remotion-cinema-kit / video-shotcraft 硬规范、八层叠层配方、字体分工与层级、九种编辑版式、实拍底图夜化（保黑位）、v4→v6 执行记账、抽帧排错 11 坑、渲前 10 条自检、**§8 渲前预览 + 渲后必抽帧验收流程** |
 | [PIPELINE.md](references/PIPELINE.md) | 文件契约、命令参考、排障 |
 
 ## 脚本索引
@@ -224,4 +227,6 @@ python3 $T/scripts/check_project.py --project $P --final
 | `scripts/synth_audio.py` | 自制配乐/音效合成模板（零外部素材，numpy/scipy）：按章编曲六型（night/lab/groove/build/drive/resolve）+ 旋律动机表 + 混响/延迟/侧链泵感/riser+impact，自归一 -19 LUFS |
 | `scripts/bench_scan.py` | 对标基准扫描：切点/镜头分位、响度（LUFS/TP/LRA）、停顿占比、前 12s hook 与全片联系表 |
 | `scripts/fetch_assets.py` | 开源素材助手：`list` 清单 / `search` 搜 Iconify 图标 / `icon` 下 SVG 并写 CREDITS.md（含许可） |
+| `scripts/preview_film.py` | **编译期预览**：直接从 HTML 抽任意时刻静帧（`--shots` 按 `window.__SHOTS` 每镜 72%、`--lead` 多值、`--times`、`--every`），拼 3 列 640px 联系表；秒级，不渲染整片 |
+| `scripts/qc_film.py` | **成品后强制抽帧验收**：从 mp4 按 `--bar+--count`（一镜一小节）/`--times`/`--fps`/`--shots` 抽帧 → `frames/` 原图 + `sheet_*.jpg` 大格联系表 + `report.md`（每帧 p1/p50/p99/对比/亮度，GRAY?/DARK? 自动提示 + 人工签核表）；**渲完必跑，未跑=未完成** |
 | `scripts/photo_search.py` | **找实拍（实拍优先）**：Wikimedia Commons（免 key，REST 搜索 + 分类）或 Pexels/Pixabay/Unsplash（env key）搜真实照片；默认只列 CC0/PD/CC BY，`--download` 自动写 `CREDITS-photos.md` + `photo-manifest.json` |

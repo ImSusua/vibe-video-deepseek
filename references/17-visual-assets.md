@@ -85,7 +85,8 @@ python3 scripts/photo_search.py "hospital room" -n 8 --download 3 --out assets/r
 **进场处理（真照片 → 画面底图）**
 
 1. 统一裁成 16:9 → 2400×1371（PIL `crop + resize LANCZOS`），焦点按镜头定（文字放左 → 主体放右 55%）。
-2. **在图片里先调到位**（`Brightness/Contrast/Color` + 叠一层冷/暖色）：夜景压到 0.5–0.7、叠 10–24% 冷蓝；日景保留但降饱和。图里调完，CSS `filter` 只留 1.0–1.05，避免和 `brightness(1.7)` 叠加过曝。
+2. **在图片里先调到位（要保黑位）**：`Brightness 0.28–0.34` → `Contrast 1.26–1.30` → `Color 0.40–0.55` → `ImageChops.multiply(图, 冷色 (140,170,215))`。**不要用 `Image.blend(图, 冷色, 0.24)` 混色**——它把黑位抬到 ~(10,18,30)，加上 scrim/纸纹/灰尘后整屏发灰（v5 的教训，v6 全返工）。日景可保留但降饱和；图里调完，CSS `filter` 回到 1，scrim 只负责压出文字位。
+   另：夜景底图上的「亮色道具」（排班表、白大褂）要再压（`#p1{filter:brightness(.62) saturate(.8)}`）或换图；有患者脸/正脸人像整张弃用。
 3. 每张仍走 v4 的八层叠层（scrim → 纸纹 → 颗粒 → 灰尘 → 漏光 → 暗角）——真照片同样需要 scrim 压出字位。
 
 **落地记录（v5《差一点》《值班》，2027-01-01）**

@@ -9,6 +9,10 @@
 
 流程：Playwright 逐帧截图（JPEG q90）→ ffmpeg 合成 → 可选加音轨 + loudnorm 到 -14 LUFS 并转立体声。
 
+配套（v0.6.9 起硬流程，见 references/22-visual-quality.md §8）：
+  渲前  preview_film.py film.html --shots        # 秒级静帧预览，改版式/底图先看
+  渲后  qc_film.py --video out/x.mp4 --bar 2.12564 --count 23   # 必跑：按镜抽帧 + 大格联系表 + report.md
+
 用法：
   python3 html_film.py --html film.html --out out/film.mp4 --dur 48.0
   python3 html_film.py --html film.html --audio out/track.wav --out out/film.mp4 --dur 48.0 --loudnorm -14
@@ -99,6 +103,10 @@ def main() -> int:
     if not a.keep_frames:
         shutil.rmtree(frames, ignore_errors=True)
     print("wrote", a.out, f"{time.time()-t0:.0f}s")
+    qc = Path(__file__).with_name("qc_film.py")
+    print(f"[next] 渲完必跑抽帧验收（未跑=未完成）：")
+    print(f"       python3 {qc} --video {a.out} --bar <小节秒> --count <镜数>")
+    print(f"       （或 --times 17.2,36.3 / --fps 1.2 / --shots shots.json）→ 打开 sheet_*.jpg 逐格目检")
     return 0
 
 
