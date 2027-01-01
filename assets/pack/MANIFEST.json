@@ -1,0 +1,1200 @@
+{
+ "name": "vibe-video-deepseek asset pack",
+ "version": "1.0",
+ "created": "2027-01-01",
+ "license_note": "每文件许可见 license 字段；字体/图标/音效/贴图均可商用，详见 CREDITS.md",
+ "files": [
+  {
+   "path": "fonts/BebasNeue-Regular.ttf",
+   "bytes": 61400,
+   "sha256": "08e4623805102d819f58601e46e345648846075e363b2ceb23313c2d1c83ec73",
+   "license": "OFL-1.1",
+   "source": "https://github.com/google/fonts/tree/main/ofl/bebasneue",
+   "desc": "大数字/时间码 condensed"
+  },
+  {
+   "path": "fonts/DMSerifDisplay-Regular.ttf",
+   "bytes": 76580,
+   "sha256": "8cc3643535edf039aa5d95440a8542735e9197e4f4b8d9303e980fefbf5ab616",
+   "license": "OFL-1.1",
+   "source": "https://github.com/google/fonts/tree/main/ofl/dmserifdisplay",
+   "desc": "英文衬线标题"
+  },
+  {
+   "path": "fonts/Inter.ttf",
+   "bytes": 876576,
+   "sha256": "29160a80ff49ddcab2c97711247e08b1fab27a484a329ce8b813d820dc559031",
+   "license": "OFL-1.1",
+   "source": "https://github.com/google/fonts/tree/main/ofl/inter",
+   "desc": "界面正文（可变）"
+  },
+  {
+   "path": "fonts/JetBrainsMono.ttf",
+   "bytes": 187208,
+   "sha256": "48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda",
+   "license": "OFL-1.1",
+   "source": "https://github.com/google/fonts/tree/main/ofl/jetbrainsmono",
+   "desc": "等宽/代码/编号（可变）"
+  },
+  {
+   "path": "fonts/LXGWWenKai-Regular-subset.ttf",
+   "bytes": 3432784,
+   "sha256": "8ace878a78ec68c682b774cb5aaf1de39d6fb860b64f5ee983935346137dee10",
+   "license": "OFL-1.1",
+   "source": "https://github.com/lxgw/LxgwWenKai",
+   "desc": "霞鹜文楷子集：手写批注/引文"
+  },
+  {
+   "path": "fonts/NotoSansSC-Bold-subset.otf",
+   "bytes": 3453020,
+   "sha256": "1161dec3f3a6418c0ac6c0193c2c7e9a3f80a284cdab74dc18f66e222b94279b",
+   "license": "OFL-1.1",
+   "source": "https://github.com/notofonts/noto-cjk",
+   "desc": "思源黑体 Bold 子集：正文/说明"
+  },
+  {
+   "path": "fonts/NotoSerifSC-Bold-subset.otf",
+   "bytes": 4684336,
+   "sha256": "2698309711275428a1ede8f2f98b532de1376f2b0bc09de2c1de9309380c4b5c",
+   "license": "OFL-1.1",
+   "source": "https://github.com/notofonts/noto-cjk",
+   "desc": "思源宋体 Bold 子集（6942 字）：编辑感衬线标题"
+  },
+  {
+   "path": "fonts/PlayfairDisplay.ttf",
+   "bytes": 300724,
+   "sha256": "c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6",
+   "license": "OFL-1.1",
+   "source": "https://github.com/google/fonts/tree/main/ofl/playfairdisplay",
+   "desc": "英文杂志衬线（可变字重）"
+  },
+  {
+   "path": "fonts/SmileySans-Oblique.otf",
+   "bytes": 2003884,
+   "sha256": "139b5dcbe70d6d52de85a62d148784c6af4bd161e38fdb62ba0c1e7e5065fca6",
+   "license": "OFL-1.1",
+   "source": "https://github.com/atelier-anchor/smiley-sans",
+   "desc": "得意黑：标题展示体（斜切动感）"
+  },
+  {
+   "path": "fonts/SpaceGrotesk.ttf",
+   "bytes": 136676,
+   "sha256": "acad6de1fc93436f5c0f1f4137751ef04f1aea3063e7036535970ffcfbd79f72",
+   "license": "OFL-1.1",
+   "source": "https://github.com/google/fonts/tree/main/ofl/spacegrotesk",
+   "desc": "现代几何无衬线（可变）"
+  },
+  {
+   "path": "icons/activity.svg",
+   "bytes": 425,
+   "sha256": "74314e0dc25299cbc6257b415ef494a179cb18bfe5e0bca35db32dde1bc2cd7c",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/alarm-clock.svg",
+   "bytes": 466,
+   "sha256": "da8b8bb40c61dcae400c396e7977c0a35da5b493f2000676a41c7f4d6bf10716",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/aperture.svg",
+   "bytes": 519,
+   "sha256": "4025579ef79cbd9e02c67b39336669ec66e124caf08ceba1519ec22352499ab9",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/arrow-down.svg",
+   "bytes": 343,
+   "sha256": "9a4374251337986144a475940ce56b0daadee4ec9146d4b7d8a82149fc631720",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/arrow-right.svg",
+   "bytes": 343,
+   "sha256": "cf9fdf72e3c1e2f0921a3fad182374507f74183785174b65d30a5a22e20f7f60",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/arrow-up.svg",
+   "bytes": 340,
+   "sha256": "25d5a1d4dd47c9788606b2c35d6822eec263e1816b52b45240b7eee97d188316",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/battery-low.svg",
+   "bytes": 392,
+   "sha256": "231efc3028ddeaee2d577c51dd4ee3087b122ae57c5243250d6f55c18d58180b",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/battery.svg",
+   "bytes": 364,
+   "sha256": "df5c81e7b128d722e59108ab30331f035411dc86158da0b41097dd50480a0cb4",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/bed.svg",
+   "bytes": 391,
+   "sha256": "b7178cb8b3defa50eabcf92ce8f00f9cbda9669284a003b71d7d5e2d81147be8",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/bell.svg",
+   "bytes": 468,
+   "sha256": "88394153b6a5d1c2116a783d6058ac813032f514e164421a3b511c8d3ddfbef0",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/book-open.svg",
+   "bytes": 480,
+   "sha256": "ef95c7d02792ac1f07d1af96f8d00459eb5729ff621b34b42523fd8129532dc0",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/brain.svg",
+   "bytes": 685,
+   "sha256": "859c2bc5898805dc5111d7b157cbaf2ed305783fbe0d1cb45c3569709af3184a",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/briefcase.svg",
+   "bytes": 399,
+   "sha256": "311384a2ec5ad540cd47aa81ce2bd929d67692c0ef58fac3c0091d9c7c109445",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/building-2.svg",
+   "bytes": 522,
+   "sha256": "90a498eb0478cd5d50184c05079fb5b6e895b62a53be38316b9b141b40427e05",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/bus.svg",
+   "bytes": 562,
+   "sha256": "7471818923a14aa2110343aa5f154bed624f1a0da65aa86bbda5469cad3c142d",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/calendar.svg",
+   "bytes": 408,
+   "sha256": "0645c0447c09273013e6f957286cfbde181e6adcf6a4465f31437c606dfcbf9c",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/camera.svg",
+   "bytes": 514,
+   "sha256": "038692dc29953ef61f1d4f9c2f1385308b039b14399cae8f15101958ec3895e9",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/check.svg",
+   "bytes": 315,
+   "sha256": "ae6a57dfbc8eee47f2a5d5bcebd2ac5473a88377113f90f22faba57900ad8ecf",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/chevron-right.svg",
+   "bytes": 321,
+   "sha256": "83bfb5bb521d0c35b55a1b7f3b7c986ec8d2d65fa0edcd60e9f21c760639f5f0",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/circle-dot.svg",
+   "bytes": 360,
+   "sha256": "baa189173c4e617c3fe2f3044a97b83cd12410b840511b5ed0c94e922269dce1",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/circle.svg",
+   "bytes": 321,
+   "sha256": "6550920e9975a0b536c5e1a6b49d1bb25939b82e96a2c5917fcbc8884236ea2d",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/clipboard-list.svg",
+   "bytes": 537,
+   "sha256": "78ff2d81181f4ad4ed6d12d6ceee6d08e5138848a2d5da59f14a0e6c658298cc",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/clock.svg",
+   "bytes": 347,
+   "sha256": "c53e0141430625e5b56ada76a91573084da36c8391e5da1c4793ffbddf819286",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/cloud.svg",
+   "bytes": 350,
+   "sha256": "d87cbd37b6bee496878b12e1a33a63594560867c2fdf16433b176a119848a1b9",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/club.svg",
+   "bytes": 407,
+   "sha256": "0fad92c29840782f5c19a602895bd544dc88639b9ab4c0e8991a19d0e9840d01",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/coffee.svg",
+   "bytes": 456,
+   "sha256": "972c1106c2eddaaaf50856212c87f8b12f64ec97a46fd1ea57b5305caee39be6",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/coins.svg",
+   "bytes": 437,
+   "sha256": "250c65e5aaa8c10859d6c84c9451825c55f524ef0dbb288a6132a99977fe69e8",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/credit-card.svg",
+   "bytes": 408,
+   "sha256": "70a037b3977bec6a483d09f0e39d5a4024703ec29e9e28fda07f7ce301ffcef7",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/diamond.svg",
+   "bytes": 434,
+   "sha256": "31f1acbb646121d2e6c0c2e77b082b1bd313abfe33bc5c6d279f41d7e5abcb9f",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/dice-5.svg",
+   "bytes": 471,
+   "sha256": "6a7109952419881bb44ef99a59176368e5caaa818e2b2ba7963f5c2b184be1f5",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/dice-6.svg",
+   "bytes": 496,
+   "sha256": "bb8f66d00fe646ef751dc6defb57da77c4bc90bf22291678b41594370ad0811a",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/dices.svg",
+   "bytes": 532,
+   "sha256": "8edb7df1fe968bb3ca338f165eb04a35d3c33abfa5c9cbc135674420f01c0917",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/droplet.svg",
+   "bytes": 395,
+   "sha256": "1e015a3c75b50c8943fffad88f75afaeac2a667dcaef07c052f86b8f88b1bef6",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/equal.svg",
+   "bytes": 366,
+   "sha256": "5bc30ee7a0fa48fc8f540d0c8ed9cb821c6035f0b3b0655e4f85a99dc0439f3c",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/eye.svg",
+   "bytes": 434,
+   "sha256": "fa9d03e76b3da360dba0735330495b10f69dfc4fd652fbf608bdbfd104250dfb",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/file-text.svg",
+   "bytes": 524,
+   "sha256": "f24dd823cb2b9efeba1cfce82439d626e050a08c3dba7a0d8e2f144bd154cc4e",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/film.svg",
+   "bytes": 507,
+   "sha256": "87c60cf82846472cec5d3e68dd57e935e4e02a74c104830ac687b7fecae6ae37",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/flame.svg",
+   "bytes": 390,
+   "sha256": "407be25f92d3538c8cd386b09be490c5e44f6c4503b172371b7bdc072c81c40c",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/focus.svg",
+   "bytes": 477,
+   "sha256": "905a229c794c881f5c039edc578df5ec3b4c06d85b70b14b7ba0cd6282836a13",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/footprints.svg",
+   "bytes": 599,
+   "sha256": "611d3d52a7f014ec0c538ccd357d3b73e9bf1c738de5a26af37ee683450f9b66",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/gauge.svg",
+   "bytes": 354,
+   "sha256": "9b41ec5efbf7e68a23420eafc8011188ff5bb41a90fbc40a39e61983492ac5cd",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/grid-3x3.svg",
+   "bytes": 434,
+   "sha256": "54ef5652ef6650e6adfcb5de9370733c690ea8d055d6fa2998750912675d7717",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/hash.svg",
+   "bytes": 448,
+   "sha256": "4e9a056bb43efe5250c528d50f19e14b7d226a2cceab4e41a19683f403a80e04",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/heart-pulse.svg",
+   "bytes": 511,
+   "sha256": "effa285335785facd9bcb4cf651f62709fb4c3a80927fabdc67bd487c930332e",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/heart.svg",
+   "bytes": 449,
+   "sha256": "4ab916981f9347cef02b61ddbd009cb7ee8bf21ba476ab77c56dd1ac2dcad2d2",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/hospital.svg",
+   "bytes": 521,
+   "sha256": "be003590ef2e61372f8718b1c295d81652750576ecb513a195604908ae055048",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/hourglass.svg",
+   "bytes": 512,
+   "sha256": "09027d9b932ee136dbca143aac35ff46c52ae978c5d1c3c8202af488e70bfced",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/info.svg",
+   "bytes": 369,
+   "sha256": "b99aa4119e72dc66dca55f0c8b97f615b0c17927543edacbeb064e1f48334989",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/key.svg",
+   "bytes": 430,
+   "sha256": "fdcf70b3735eca51b8f5bde543947e6cb2bc87116e437a9d9211cdeb5e41f441",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/keyboard.svg",
+   "bytes": 540,
+   "sha256": "4d07dbd04d681a10acd0585b198fb1bfae525575f18fd75c38b97386fec1d74b",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/layers.svg",
+   "bytes": 587,
+   "sha256": "7bb7107698677c6c9cc1e3d394e80d2d06ae796050ad29b4476f5b4ae3d45139",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/lightbulb.svg",
+   "bytes": 451,
+   "sha256": "045580f7e44f1df1a6199aef4de8feac1c62386f2bbb94abf8ce9bf85bc2a365",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/lock.svg",
+   "bytes": 384,
+   "sha256": "da136f872b7d826fd97d6c8bebad383404c4875baea6a8483a689914df4907dc",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/message-circle.svg",
+   "bytes": 432,
+   "sha256": "b6db8ca78f751715720114be705a675c788e88435b1b2c2ec672a5c5434e6095",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/minus.svg",
+   "bytes": 308,
+   "sha256": "13e68c3d30603bb66943f001c7c997bb1c37f350f2809801271f19cf31998a25",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/moon.svg",
+   "bytes": 409,
+   "sha256": "7a216ddc8ce77799adbb5ac40d79ef89c4e9e3b9a47e318ad8233c20f26d7915",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/mouse-pointer-2.svg",
+   "bytes": 416,
+   "sha256": "7cc79c0bd6add11d764953cf611eee96e22012bcc2940a182ff10d7dd960b5e4",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/music.svg",
+   "bytes": 426,
+   "sha256": "8e27b06483f5f0c09e9645c6fb3564d0f67234c7f3288994d64689f775f163b9",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/notebook-pen.svg",
+   "bytes": 602,
+   "sha256": "1be6a213b24da049d8354bde36a4c3df74610ad4237185b50fac4346d408a850",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/percent.svg",
+   "bytes": 407,
+   "sha256": "fe9a00f8405bb249be929c1102b0335c7d8baf9f0e40a5cabb765ff374c8d3c3",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/phone.svg",
+   "bytes": 513,
+   "sha256": "92123eed55b7ace1bae177a01e011789fac93c3c090cc533d53e202d6ef6cc91",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/pill-bottle.svg",
+   "bytes": 454,
+   "sha256": "c29255239b0e35796e64b26e553f04762906140cdc99a68dde05ec8aed0fc009",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/pill.svg",
+   "bytes": 390,
+   "sha256": "cbe8fcf073b9dbf01ba637f49dede2bfaf3557464004fda3c992a2c911983d52",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/play.svg",
+   "bytes": 381,
+   "sha256": "34c9d4f00fd8705a006a463dd15ae12cae605f53fe5d936c60b19ab6b597706c",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/plus.svg",
+   "bytes": 331,
+   "sha256": "bc8fd28a54460338cc14b617885d19dc2bb05f61efe0b146745a675ea5f94d45",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/quote.svg",
+   "bytes": 567,
+   "sha256": "16708661458a39c39766f78313944ddbb1f1e0f4dfe077e22b4dcb0a5b907935",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/refresh-cw.svg",
+   "bytes": 473,
+   "sha256": "dd1c2858cf11978a2712c0c932e65a29a02808e46beb49c619c24d801b6ee19f",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/repeat.svg",
+   "bytes": 424,
+   "sha256": "9be3996ec1c9882c467eeff0317e3a39655349fc3b21122a785078844b368b1d",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/scan-line.svg",
+   "bytes": 470,
+   "sha256": "f9942ffd7b2706298b897a2a5212fcb701b3878abb2bcdc32ef7b4c01c278264",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/scroll-text.svg",
+   "bytes": 501,
+   "sha256": "d00f566e0de90e4b9eef42d2b5c5a6c79af5897084ba0d2220c5cc460b66926e",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/search.svg",
+   "bytes": 352,
+   "sha256": "bb692c16a2b0b6dd100080eb59b5eecc829142d9e28a563d65e4abdd4d566810",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/send.svg",
+   "bytes": 442,
+   "sha256": "4638f79741618973a155305361bf896f7bee9da381aef443d053ebd21d16f0e7",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/share-2.svg",
+   "bytes": 496,
+   "sha256": "99695177d28ae45489c629cb0791d02a6aeac28954ab744d69fe58eb0f4293cd",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/shield-check.svg",
+   "bytes": 498,
+   "sha256": "b1e87a4fb2f2ca04151bde48dd8510e27c4d86ac455c2d694f1e81ed00e141f2",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/shield.svg",
+   "bytes": 463,
+   "sha256": "c810828cbc296bdd2a8f6a5fac0dbd232bd740773704b5d95e987351c77d3149",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/shuffle.svg",
+   "bytes": 522,
+   "sha256": "703d5ed42858736b8c837345289e49d2d0051051da84dfbd2229edea392135ae",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/skip-forward.svg",
+   "bytes": 416,
+   "sha256": "319ba8d50e25db009b4e09e675ab56562a4dcf3fa55daa24809db91d028153b5",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/smartphone.svg",
+   "bytes": 375,
+   "sha256": "9ce4293c1469bb3cc485a02c85698ce2fece28be838e28a0f13ea963098cfef2",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/spade.svg",
+   "bytes": 477,
+   "sha256": "6df7098fe383edee92d861fd1afeecfe76fe5b3ddab90183e3d4783e68864445",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/sparkles.svg",
+   "bytes": 646,
+   "sha256": "ba3ce393ef1fa212f156282fb131db17072db744f212b3911776586e04661390",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/stamp.svg",
+   "bytes": 486,
+   "sha256": "66790b6de67b71d66e3fa85603e61197d3649322c794612ee72433878cfd0bb4",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/star.svg",
+   "bytes": 653,
+   "sha256": "8ea284deab78a213760a75e1784234c73918d125fdbdd1a7adc34300b723dd4f",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/stethoscope.svg",
+   "bytes": 481,
+   "sha256": "afb0a450ed6d29545854c12c7a5e3c69529b809d7c0b729af4dad89debd2a1ab",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/sunrise.svg",
+   "bytes": 517,
+   "sha256": "7825f4ad59e67f0b00183e4c29f22e560b642e0db301ed29df01986d3a6b6d09",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/syringe.svg",
+   "bytes": 487,
+   "sha256": "64143434253854501bbf3e5c129404089fe03668b315266b77874655622713c6",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/thermometer.svg",
+   "bytes": 347,
+   "sha256": "408279b616a3294fe4c4213847a561617efac758193b3a77be6c483fb1178659",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/ticket.svg",
+   "bytes": 473,
+   "sha256": "ace4614a1645775f37b7d5d26b219802a7b448d715982634a4bc417b69c96616",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/timer.svg",
+   "bytes": 403,
+   "sha256": "933c133c89d42f71c75ca9d43f58844f3165e9e4f028b73a66eebe4e25026d16",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/toggle-left.svg",
+   "bytes": 377,
+   "sha256": "2a3076aca313827cbe987295abe3f9959489927cb06462b7d1f04dc01e6363d3",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/trending-down.svg",
+   "bytes": 357,
+   "sha256": "c09b16cf96b15ff0a7ee752914619b6a6213df7ea5320b1c072527804481e878",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/trending-up.svg",
+   "bytes": 353,
+   "sha256": "76dffef6a6047f503a610869f2d7a27ec93d887b9780c3ba0025550b0dd90de6",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/triangle-alert.svg",
+   "bytes": 430,
+   "sha256": "9c9496ac40012d3cfbcf29ae64520202e1ec180ea8d7ea22a7f922c17cb735a8",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/unlock.svg",
+   "bytes": 385,
+   "sha256": "38d9069a29e820b2afb970cb23b394f0af5d9516a112ff9852665a8e261063fc",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/user.svg",
+   "bytes": 374,
+   "sha256": "dcbeefd506099cfbe398f43c7873a582ef4daba18e804b5064034b85b54b00be",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/users.svg",
+   "bytes": 451,
+   "sha256": "ef7ed0599dffc6ade1fd6cc427d5cbce70e31975d65db2bf711b50796be25c75",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/volume-2.svg",
+   "bytes": 555,
+   "sha256": "5727a9dc0060e7a706f93cdeb70e3d79ff0fe42991ce436a0f0a3b5638cebdf6",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/wallet.svg",
+   "bytes": 464,
+   "sha256": "832ec838839d201a4872dfa81f01d8fa35290bac9a3e2f91d3d4d1855fe0d8fa",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/wind.svg",
+   "bytes": 411,
+   "sha256": "2b9ae13cb15128a163fa0997f0f78cce7474741d2fd3530b19f30c8a66fbaa98",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/x.svg",
+   "bytes": 332,
+   "sha256": "914c971692b68aa89e9970fc1d493572f71fe5f6a0f621898f0b7759916c6b7a",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "icons/zap.svg",
+   "bytes": 474,
+   "sha256": "64342b8d0196614228de9cf1268e4836efaeaa00dfcc7b352440c6415d640ad9",
+   "license": "ISC",
+   "source": "https://github.com/lucide-icons/lucide",
+   "desc": "Lucide 线性图标"
+  },
+  {
+   "path": "sfx/card-sounds/cuckoo.wav",
+   "bytes": 65536,
+   "sha256": "8452c47c321d9834690172c7c57c38864ebeade15f797841fe5324cf52695d02",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/card-game-sounds",
+   "desc": "Card game sounds"
+  },
+  {
+   "path": "sfx/card-sounds/draw.wav",
+   "bytes": 65536,
+   "sha256": "55e3d04cdaacde727ccc9bf177ff2ab3ab68eca1408c4d74479db75f72bc306c",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/card-game-sounds",
+   "desc": "Card game sounds"
+  },
+  {
+   "path": "sfx/card-sounds/error.wav",
+   "bytes": 65536,
+   "sha256": "cf73bb3b77b85fde10ca82346612a5e08338f02941c84cc7502734191bfe94c3",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/card-game-sounds",
+   "desc": "Card game sounds"
+  },
+  {
+   "path": "sfx/card-sounds/passturn.wav",
+   "bytes": 65536,
+   "sha256": "31510e1af4652b0549ae609f3264378faf3e5ba07c931879d9aabc45e9afc1db",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/card-game-sounds",
+   "desc": "Card game sounds"
+  },
+  {
+   "path": "sfx/card-sounds/playcard.wav",
+   "bytes": 65536,
+   "sha256": "b480c607962e17d11d707fcb5c17f0d2f555c57ed32bff6b4aa262d47bac14ec",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/card-game-sounds",
+   "desc": "Card game sounds"
+  },
+  {
+   "path": "sfx/card-sounds/rolldie.wav",
+   "bytes": 65536,
+   "sha256": "25be3694b607c92b54d17a79a92a92f2631d07ee7a3cbc510b30e2859f2935c4",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/card-game-sounds",
+   "desc": "Card game sounds"
+  },
+  {
+   "path": "sfx/card-sounds/shuffle.wav",
+   "bytes": 65536,
+   "sha256": "640e525d93fe21d5a0f3b30ff07414e1b0d669ad9962ad62b20ac0a9810522f3",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/card-game-sounds",
+   "desc": "Card game sounds"
+  },
+  {
+   "path": "sfx/card-sounds/stagechangeoldnotification.wav",
+   "bytes": 65536,
+   "sha256": "306ccaa33a6c9409715799a17416b2d7bd16b4207e60956479e4b4ea3681851e",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/card-game-sounds",
+   "desc": "Card game sounds"
+  },
+  {
+   "path": "sfx/card-sounds/tap.wav",
+   "bytes": 65536,
+   "sha256": "188823a029d04c9737b62699bd3fd041947363a38ea23f916b413bffc57fa2ac",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/card-game-sounds",
+   "desc": "Card game sounds"
+  },
+  {
+   "path": "sfx/card-sounds/untap.wav",
+   "bytes": 65536,
+   "sha256": "08f9ef636b62b82483f636518350d112cb884c2db75d71bcde908ab7b705038e",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/card-game-sounds",
+   "desc": "Card game sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/back_001.ogg",
+   "bytes": 6997,
+   "sha256": "07db973f79f6ae0f2edc34561e7592e24d0577455919fb602cb8ecc0da991dcf",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/bong_001.ogg",
+   "bytes": 4848,
+   "sha256": "d21d0f0b782445db579d11e2506b24cd1ac9d664ee33aeaf807761aa7b6fd710",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/click_001.ogg",
+   "bytes": 4876,
+   "sha256": "ccfb7fa0cccdd9faec0eb16033c732b1e308d139d80f799161495d58f7adcdb9",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/click_002.ogg",
+   "bytes": 4275,
+   "sha256": "adcd1f4adc35f1b41bc1b5bbefeff7aa44f2f3f0d96d3199b544140c7c1e761c",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/close_001.ogg",
+   "bytes": 9915,
+   "sha256": "44af8249b933e0fd35ec957a638bb1a0b01f85b53fbe9674bf77bd3ca3168ef4",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/confirmation_001.ogg",
+   "bytes": 8968,
+   "sha256": "063564703b6094d70718a3e787a55cc9141611e4ecd6b6637f8828f79b4a8c3a",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/confirmation_002.ogg",
+   "bytes": 14169,
+   "sha256": "33b17a9a9a2397c62b285c52c33a907fdffb476909c99e42dde603f6a7a8b12c",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/drop_001.ogg",
+   "bytes": 5859,
+   "sha256": "692ee3a6f1821402ca649ff735bee9591dc4846c8098fc7d6a90fd15fa57c1af",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/drop_002.ogg",
+   "bytes": 6411,
+   "sha256": "4ac4d1cef7e936965cbf795852ca2020300b9e2ba7daa59f2bf4f1f7bf416218",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/error_001.ogg",
+   "bytes": 7373,
+   "sha256": "46e67425d16339772e8d328fb36a49426c9467418686e11beeb71ff84b0f6433",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/glass_001.ogg",
+   "bytes": 6103,
+   "sha256": "183eebee20eb0a532b0b85104d139cbf2673eb66d95c3cc733ac9ea98362e7e8",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/glitch_001.ogg",
+   "bytes": 5121,
+   "sha256": "da78c642bbd95da2c364ed0e991ebbfc5a4c0d281165d932b5819e0dd31a39d2",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/maximize_001.ogg",
+   "bytes": 12111,
+   "sha256": "fd3e75e1de2f2fda90aceeacaeb0427ac8bddd3b07a6ce2a8f9ba923df3771f9",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/minimize_001.ogg",
+   "bytes": 11924,
+   "sha256": "8481912bc7fa5828924a00ef15b6cd613b994956e0817bd3122065c9b2896d2d",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/open_001.ogg",
+   "bytes": 9834,
+   "sha256": "a27c6bb0df7da1e6af5dd5937593c98bc58b6e513f42fe6a3254cd6a6949c648",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/pluck_001.ogg",
+   "bytes": 6317,
+   "sha256": "be97ec4893a02d6eccfb678daa76c83e34cb2583b834ec2593d2641def739fa4",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/scroll_001.ogg",
+   "bytes": 21633,
+   "sha256": "320c6aafb2c7a503eae508dc443b72d7f7c0a317bfd16813157ed400cd04cf16",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/select_001.ogg",
+   "bytes": 5468,
+   "sha256": "aec0c31ea934a35936ae0d2ab8fac8123c93aa5647f935853a58dbaf90278b7a",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/switch_001.ogg",
+   "bytes": 6753,
+   "sha256": "3b74efad87f1e69dbd1d05c5ad952ab90859b5a3d11da6ec5bd79b4f03b42afa",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/switch_002.ogg",
+   "bytes": 7097,
+   "sha256": "6fc395be2ad1f99ce318a5d28f98fb76dbeb676d83a0b28239d8c1fb90736180",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/tick_001.ogg",
+   "bytes": 4497,
+   "sha256": "9d057b918024c787bbe6c00beed13a7ef72a3fa0c259add3cef36582792f4230",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "sfx/kenney-interface/tick_002.ogg",
+   "bytes": 4514,
+   "sha256": "869442f54214be902ec7437f79e400dc91c1bfd90d18a6dd2d5b7e41ffbf457b",
+   "license": "CC0-1.0",
+   "source": "https://opengameart.org/content/interface-sounds",
+   "desc": "Kenney Interface Sounds"
+  },
+  {
+   "path": "textures/cardboard-001.jpg",
+   "bytes": 181914,
+   "sha256": "9ed66dd6c1e6bc007591f536fca60cff1917ac3044035f58f30de75e5133f9a6",
+   "license": "CC0-1.0",
+   "source": "https://ambientcg.com/view?id=Cardboard001",
+   "desc": "纸板（收据/卡片底）"
+  },
+  {
+   "path": "textures/concrete-034.jpg",
+   "bytes": 67269,
+   "sha256": "bf07be991d601f7a08d5d75d8a844b15147414b751813fe24408966f7da370c5",
+   "license": "CC0-1.0",
+   "source": "https://ambientcg.com/view?id=Concrete034",
+   "desc": "暗调混凝土（环境底）"
+  },
+  {
+   "path": "textures/overlay-dust-015.jpg",
+   "bytes": 487700,
+   "sha256": "ca1c3d6cda82eaed2bc70aa09bed0a3787caddd6118ceefbbf552041d4259583",
+   "license": "CC0-1.0",
+   "source": "https://ambientcg.com/view?id=SurfaceImperfections015",
+   "desc": "灰尘叠加层（screen 低透明度）"
+  },
+  {
+   "path": "textures/overlay-scratch-014.jpg",
+   "bytes": 493398,
+   "sha256": "72aa9ddf9d9dad5e02351dd3028a1806895716e98ec57728741eee3b74dc3f21",
+   "license": "CC0-1.0",
+   "source": "https://ambientcg.com/view?id=SurfaceImperfections014",
+   "desc": "划痕叠加层（screen/lighten）"
+  },
+  {
+   "path": "textures/paper-001.jpg",
+   "bytes": 62566,
+   "sha256": "877af025dc725f5c6356bf498bb53db684c909bad91392f82e352f326b019c9c",
+   "license": "CC0-1.0",
+   "source": "https://ambientcg.com/view?id=Paper001",
+   "desc": "纸张纹理（全屏正片叠底/叠加）"
+  },
+  {
+   "path": "textures/paper-003.jpg",
+   "bytes": 23757,
+   "sha256": "b3b95f2a8a0e6460d02e809e57c1bd8f7e8259780243aa20b1e2ce2adbe3eba4",
+   "license": "CC0-1.0",
+   "source": "https://ambientcg.com/view?id=Paper003",
+   "desc": "纸张纹理 2"
+  },
+  {
+   "path": "textures/paper-006.jpg",
+   "bytes": 152229,
+   "sha256": "4707cc16547f1b7caa3298a374863612e6c31a57a3908131ce36f1395b867794",
+   "license": "CC0-1.0",
+   "source": "https://ambientcg.com/view?id=Paper006",
+   "desc": "粗纹纸"
+  }
+ ]
+}

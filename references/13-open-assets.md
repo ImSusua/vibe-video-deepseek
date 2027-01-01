@@ -227,3 +227,26 @@
 1. **能自绘就不外链**：知识片 80% 画面应是 SVG/HTML/CSS 自绘（可调 token、可动、无版权），外链素材只做"证据/底床/音效"。
 2. **一进工程就登记**：没有登记的外链素材 = 不能进片。
 3. **不搬别人的画面与声音**：标杆片只拆结构/节奏/配色，不截帧、不扒音（见 12-benchmark 声明）。
+
+---
+
+## 9. 本地素材包（`assets/pack/`，随 skill 分发，v0.6.6 起）
+
+> 复盘点：静默片被批「素材很差、像 PPT」——不是不会画，是**手边没有底子**：只有一张生成底图 + Noto Bold + 纯色背景。
+> 把最常用的开放素材直接打包进仓库（17.6MB / 149 文件 / 全 CC0·OFL·ISC），打开工程即可引用，不再临时上网碰运气。
+
+| 目录 | 有什么 | 怎么用 |
+|---|---|---|
+| `assets/pack/fonts/` | 得意黑；思源宋体 Bold / 黑体 Bold 子集（6942 字）；霞鹜文楷子集；Bebas Neue；DM Serif Display；Playfair Display；Space Grotesk；Inter；JetBrains Mono | `@font-face` 直接引；**标题宋/得意黑 + 正文黑体 + 数字 Bebas + 手写文楷** 的四分工 |
+| `assets/pack/textures/` | 纸 3 张、纸板、暗混凝土；灰尘/划痕叠加层 2 张 | 纸底 `multiply .25–.4`；灰尘/划痕 `screen .10–.22`；全屏叠在照片/纯色上做质感 |
+| `assets/pack/icons/` | Lucide 100 个（时钟/卡牌/医院/概率/箭头…） | 24×24 线性，`currentColor` 改色；内联 SVG 可直接做描边动画 |
+| `assets/pack/sfx/` | Kenney Interface 22 个 ogg + CardSounds 10 个 wav | 起/落/滴答/故障/发牌/洗牌；**先选语义再选音色**，一镜一个声音事件 |
+| `assets/pack/MANIFEST.json` | 149 文件的 sha256 / bytes / license / source | 需要核对或回源下载时读它 |
+| `assets/pack/CREDITS.md` | 逐项署名与处理说明 | 交付时随片附录 |
+
+**四条使用规矩**
+
+1. **贴图是"叠层"不是"背景"**：任何一张纸/混凝土都不该单独当底图——先有生成图或纯色渐变，再叠纸/颗粒/光斑，最后压 vignette。全屏贴图透明度 ≤0.45，否则画面会脏。
+2. **中文字体四分工**：标题（得意黑/思源宋）≠ 正文（黑体）≠ 数字（Bebas）≠ 批注（文楷）。同一屏最多两种中文字体，靠字号/字重/颜色做层级。
+3. **子集字掉字要检查**：招牌字、生僻字、日文假名可能不在 6942 字子集内，渲染前先 `document.fonts.check` 或肉眼抽帧核对；需要时用 `fonttools pyftsubset` 重做子集。
+4. **合规**：包内全为 CC0/OFL/ISC；不要往包里塞商业唱片、Pexels/Unsplash 照片、非 CC0 音效（它们的许可不允许「再分发素材库」）。

@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.6.6 — 本地开放素材包（2027-01-01）
+- 新增 `assets/pack/`（17.6MB / 149 文件，全 CC0·OFL·ISC，可商用可再分发）：
+  - `fonts/` 10 款：得意黑、思源宋体/黑体 Bold 子集（6942 字）、霞鹜文楷子集、Bebas Neue、DM Serif Display、Playfair Display、Space Grotesk、Inter、JetBrains Mono（含 OFL 全文）
+  - `textures/` 7 张：ambientCG 纸张 ×3、纸板、暗混凝土、灰尘/划痕叠加层 ×2（1600px JPG）
+  - `icons/` 100 个 Lucide SVG（ISC）
+  - `sfx/` 32 个 CC0 音效：Kenney Interface 22 个 ogg + CardSounds 10 个 wav
+  - `MANIFEST.json`（sha256/bytes/license/source）、`CREDITS.md`、`README.md`（含 @font-face 与叠层用法）
+- `references/13-open-assets.md` 新增 §9 本地素材包：四条使用规矩（贴图是叠层不是背景 / 中文字体四分工 / 子集掉字检查 / 不塞非再分发许可素材）
+- `SKILL.md`：version 0.6.6；速查表加「画面素材差」一行
+
 ## v0.6.5 — 静默片配乐回到参考曲（2027-01-01）
 - 纠正：v0.6.4 的静默短片快车道默认走 `music_synth.py` 自编曲 → 被用户提醒「我说的那个背景音乐要求呢？」（「以后就用这个配乐」是长期指令，静默片不是例外）
 - 新增 `scripts/bgm_cut.py`：把外部 BGM 按小节**重排成配合画面的结构**（`--map "成片小节:原曲小节"`，跳剪处 4ms 零长度淡接、不漂移；`--sfx/--sfx-scale/--sfx-gain` 叠音效；印出成片逐小节能量作验收）

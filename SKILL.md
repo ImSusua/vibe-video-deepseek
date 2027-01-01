@@ -4,7 +4,7 @@ description: "用代码动画制作「vibe 知识视频」（AI 科普动效视�
 license: MIT
 compatibility: "需要 Python 3.9+ 与 ffmpeg/ffprobe；渲染需要 Node.js 22+ 与 Remotion（或 Manim / HyperFrames 等引擎，按系列选定）。默认以 DeepSeek API 为模型后端：Claude Code / Codex / OpenCode 等宿主可通过 Anthropic 兼容端点接入（见 assets/deepseek/claude-code-env.sh），也可用 scripts/ds.py 直接调用。"
 metadata:
-  version: "0.6.5"
+  version: "0.6.6"
   author: "vibe-video-deepseek"
   model: "DeepSeek-V4.1-Flash / DeepSeek-V4-Pro"
 allowed-tools: Read Write Edit Glob Grep Bash
@@ -47,6 +47,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 | 静默片配乐不对味 / 自己编的曲不像「那种片」 | **默认就是《We Never (Remix)》**：`bgm_cut.py --map "成片小节:原曲小节"` 按小节重排 + 叠 SFX，画面 `const TS=bar_ms/设计小节长; __setT(ms)=>apply(ms/1000/TS)`；±2% 内可 atempo，超 5% 别拉伸改缩放画面 | [16](references/16-beat-sync.md) §16.8 |
 | 别像 PPT：静默短片每屏只换字、没有物件/镜头/转场 | 先过 9 条体检（≤2.4s/镜 · 构图轮换 · 每 3 屏 1 件道具 · 3 种入场 · 镜头缩放 · ≥3 种转场 · 字体分工 · 数字滚动 · 背景呼吸）→ 再套静默镜头模板 | [21](references/21-motion-refs.md) |
 | 选题太大众 / 没有记忆点 / 想改静默叙事 | 用「身份·处境·黑话」三判据选垂直人群 → 定 2–4 字锚词 → 一条视觉母题 ≥3 次 → 四幕+回扣 → 结尾抛可回答的问题 | [20](references/20-anchor-rhythm-bands.md) |
+| 画面素材差 / 只有黑底大字 / 没有纹理与好字 | 先取 `assets/pack/`（17.6MB：得意黑+思源宋黑+文楷子集、纸/纸板/混凝土/灰尘划痕、Lucide 100 图标、32 个 CC0 音效）→ 照片做底 + 纸/颗粒叠层 + 四种字体分工 | [13 §9](references/13-open-assets.md)、`assets/pack/README.md` |
 | 找素材：图标/字体/音效/配乐/实拍/3D | 先查开源清单与许可红线 → `fetch_assets.py icon/search` 取图标并写 CREDITS | [13-open-assets.md](references/13-open-assets.md) |
 
 ## 六个审阅节点（硬门，不过不进下一步）
