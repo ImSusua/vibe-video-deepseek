@@ -213,6 +213,7 @@ examples/
   silent-film/v5/                v5 实拍版：6 张 Commons 实拍替换底图 + CREDITS-photos.md
   silent-film/v6/                v6 夜化版：实拍底图夜化四步 + 空病床/窗外夜景 + 4 处版式修复（抽帧验收后）
   silent-film/v7/                v7 音频返工：连续映射 + bgm_polish 均衡，只换音轨（视频流 copy 自 v6）
+  silent-film/v8/                v8 音频定稿：整段原曲（0s 起）+ 尾淡出，不剪接不均衡（r=0.99978）
 assets/
   pack/                          本地开放素材包（17.6MB / 149 文件，全 CC0·OFL·ISC）：字体 10 / 贴图 7 / 图标 100 / 音效 32
   silent-film/                   静默短片最小骨架 template.html + 写场景 10 条硬规矩
@@ -228,8 +229,8 @@ assets/
 - **静默片工具链**：`scripts/html_film.py`（单 HTML 逐帧渲染）、`scripts/bgm_cut.py`（把《We Never (Remix)》按小节重排对齐画面结构，`--map "成片小节:原曲小节"` + `--sfx`，印逐小节能量验收）、`scripts/music_synth.py`（规避版权时的四段编曲备选）；`assets/silent-film/`（最小骨架 + 10 条硬规矩）；`examples/silent-film/v4/`（《差一点》23 镜 / 《值班》16 镜成片源）。
 - **反 PPT 体检**：[references/21-motion-refs.md](references/21-motion-refs.md) 9 条量化体检（≤2.4s/镜、构图轮换、每 3 屏 1 件道具、3 种入场、镜头缩放、≥3 种转场、字体分工、数字滚动、背景呼吸）；[20](references/20-anchor-rhythm-bands.md) 锚词法与垂直选题；[16 §16.8](references/16-beat-sync.md) 静默片配乐走法。
 - **渲前预览 + 渲后必抽帧**（v0.6.9）：改完版式先 `preview_film.py --shots`（秒级静帧）；每次渲染完必须 `qc_film.py` 按镜抽帧出 3 列 640px 大格联系表并逐镜目检签核——见 [references/22-visual-quality.md](references/22-visual-quality.md) §8。
-- **BGM 段落均衡**（v0.6.11）：`scripts/bgm_polish.py` 用 0.35s 慢包络把「跨段硬拼 + 原曲 drop」造成的 5~6 dB 段落台阶压平（只压慢包络、保留鼓点），`--arc` 在每个情绪高点留 +1.2 dB 小弧；验收 `--warn 2.5` 要求相邻小节 ≤1.5 dB、std ≤0.5 dB。见 [16 §16.8](references/16-beat-sync.md)，样例 `examples/silent-film/v7/`。
-- 完整变更见 [CHANGELOG.md](CHANGELOG.md)（v0.6.0 → v0.6.11）。
+- **BGM 回到整段原曲**（v0.6.12）：`bgm_cut.py --map` 拼小节（哪怕只拼两处）也会被听出「切剪过」——v8 起默认 `ffmpeg -t 片长 + 尾 0.95s 淡出`，原曲从 0s 整段使用（drop 天然落 17.01s 锚词）；验收 `r ≥ 0.999`。`bgm_polish.py` 降为按需。见 [16 §16.8](references/16-beat-sync.md)，样例 `examples/silent-film/v8/`。
+- 完整变更见 [CHANGELOG.md](CHANGELOG.md)（v0.6.0 → v0.6.12）。
 
 ## 关于开源项目的分工
 
