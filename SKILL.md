@@ -4,7 +4,7 @@ description: "用代码动画制作「vibe 知识视频」（AI 科普动效视�
 license: MIT
 compatibility: "需要 Python 3.9+ 与 ffmpeg/ffprobe；渲染需要 Node.js 22+ 与 Remotion（或 Manim / HyperFrames 等引擎，按系列选定）。默认以 DeepSeek API 为模型后端：Claude Code / Codex / OpenCode 等宿主可通过 Anthropic 兼容端点接入（见 assets/deepseek/claude-code-env.sh），也可用 scripts/ds.py 直接调用。"
 metadata:
-  version: "0.6.4"
+  version: "0.6.5"
   author: "vibe-video-deepseek"
   model: "DeepSeek-V4.1-Flash / DeepSeek-V4-Pro"
 allowed-tools: Read Write Edit Glob Grep Bash
@@ -23,7 +23,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 
 | 任务 | 走法 | 先读 |
 |---|---|---|
-| 无旁白静默短片 / 要原创配乐 | 快车道：复制 `assets/silent-film/template.html` → 按 10 条规矩写 SCENES → `music_synth.py` 出四段曲 → `html_film.py` 逐帧渲 + −14 LUFS 归一 | [assets/silent-film/README.md](assets/silent-film/README.md)、[21](references/21-motion-refs.md) |
+| 无旁白静默短片 / 要配乐 | 快车道：复制 `assets/silent-film/template.html` → 按 10 条规矩写 SCENES → **配乐默认用参考曲《We Never (Remix)》**（`bgm_cut.py` 按小节映射剪辑 + 画面 `TIME_SCALE` 对齐 112.907 BPM 网格；只有明确要规避版权才用 `music_synth.py` 自己编）→ `html_film.py` 逐帧渲 + −14 LUFS 归一 | [assets/silent-film/README.md](assets/silent-film/README.md)、[16](references/16-beat-sync.md) §16.8、[21](references/21-motion-refs.md) |
 | 60 秒内短片 / 一句话试水 | **快车道**：不建工程，直接按「参考 → 提示词 → 出片 → 自审」做（模板见 [examples/short-video-prompt.md](examples/short-video-prompt.md)） | [references/00-overview.md](references/00-overview.md) §快车道 |
 | 3 分钟以上长片 / 要可维护 | 完整流水线，六节点逐个过门（见下） | [00](references/00-overview.md) |
 | 拿到参考片要拆解 | `ref_extract.py` 抽帧 + 帧差找峰值 → 按 [03](references/03-style.md) 写拆片报告 | [03](references/03-style.md) |
@@ -44,6 +44,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 | 写场景时的预防 | 写完 `seg-*.js` 先 `scene_lint.py`（2 秒）→ `layout_audit --sweep 0.5` → 再渲染；规则入 N4/N5 门禁 | [06 §3.4](references/06-motion.md)、[11 §2.16](references/11-pitfalls.md) |
 | 分镜写不下 / 字来不及读 / 旁白在说画面停着 | `storyboard_lint.py`（60 字/8 字/14 字/总字数预算/首句 2 秒钩子）→ 写完场景按「文字停留公式 + 每句一个动作」→ `motion_sync.py` 量静止句（≥1/3 退回） | [18](references/18-lovideo-absorption.md)、[19](references/19-npm-skill-absorption.md)、[06 §3.5–3.6](references/06-motion.md)、[11 §2.18–2.19](references/11-pitfalls.md) |
 | 交付前量「像不像 PPT」/ 空画面 / 蓝紫底 | `film_gate.py`（只读 mp4，三条门禁 + 报告）；知识片用 `--profile explainer` | [15 §7](references/15-explanation-design.md)、[11 §2.13](references/11-pitfalls.md) |
+| 静默片配乐不对味 / 自己编的曲不像「那种片」 | **默认就是《We Never (Remix)》**：`bgm_cut.py --map "成片小节:原曲小节"` 按小节重排 + 叠 SFX，画面 `const TS=bar_ms/设计小节长; __setT(ms)=>apply(ms/1000/TS)`；±2% 内可 atempo，超 5% 别拉伸改缩放画面 | [16](references/16-beat-sync.md) §16.8 |
 | 别像 PPT：静默短片每屏只换字、没有物件/镜头/转场 | 先过 9 条体检（≤2.4s/镜 · 构图轮换 · 每 3 屏 1 件道具 · 3 种入场 · 镜头缩放 · ≥3 种转场 · 字体分工 · 数字滚动 · 背景呼吸）→ 再套静默镜头模板 | [21](references/21-motion-refs.md) |
 | 选题太大众 / 没有记忆点 / 想改静默叙事 | 用「身份·处境·黑话」三判据选垂直人群 → 定 2–4 字锚词 → 一条视觉母题 ≥3 次 → 四幕+回扣 → 结尾抛可回答的问题 | [20](references/20-anchor-rhythm-bands.md) |
 | 找素材：图标/字体/音效/配乐/实拍/3D | 先查开源清单与许可红线 → `fetch_assets.py icon/search` 取图标并写 CREDITS | [13-open-assets.md](references/13-open-assets.md) |
@@ -190,7 +191,7 @@ python3 $T/scripts/check_project.py --project $P --final
 | [18-lovideo-absorption.md](references/18-lovideo-absorption.md) | 插件吸收（dsh-lovideo）：分镜硬校验、文字停留公式、画面跟着旁白动、联系表 10 条缺陷、铺满围栏、多画幅、风格包协议、参考片蒸馏、改片指令表 |
 | [19-npm-skill-absorption.md](references/19-npm-skill-absorption.md) | GitHub/npm 检索结论（vibe-video-generator V7.5 查无同名）+ npm `vibe-knowledge-video` 吸收：音频指纹连锁失效、全局最优拍点吸附、首句 2 秒钩子、主动作单调、120 BPM 自测基准 |
 | [20-anchor-rhythm-bands.md](references/20-anchor-rhythm-bands.md) | 节奏带（冥想/信息/蒙太奇，字秒与刀分）、四幕+回扣、锚词法（2–4 字 + 四个量化动作）、六叙事原型、垂直选题三判据、模型味四来源、静默知识电影口径、观众视角 12 项自评 |
-| [21-motion-refs.md](references/21-motion-refs.md) | 静默短片「PPT 体检」9 条、opus-motion-library / snapcn / Remotion 可借动效清单、静默镜头模板、差一点 v2 / 值班 v2 执行记账 |
+| [21-motion-refs.md](references/21-motion-refs.md) | 静默短片「PPT 体检」9 条、opus-motion-library / snapcn / Remotion 可借动效清单、静默镜头模板、差一点 v2 / 值班 v2 执行记账（v3 换回参考曲 + TIME_SCALE） |
 | [PIPELINE.md](references/PIPELINE.md) | 文件契约、命令参考、排障 |
 
 ## 脚本索引
@@ -212,6 +213,7 @@ python3 $T/scripts/check_project.py --project $P --final
 | `scripts/ds.py` | DeepSeek 客户端：chat/vision/JSON、TTS、ASR、缓存命中与成本统计 |
 | `scripts/tts_edge.py` | edge-tts 句级配音（无 DEEPSEEK_API_KEY 时的备选；带 WordBoundary 字级时间，text_hash 幂等） |
 | `scripts/make_ass.py` | timeline.json → out/captions.ass（烧录用，1080p 安全边距，按分辨率缩放） |
+| `scripts/bgm_cut.py` | **外部 BGM 段落重排（卡点剪）**：`--map "0-6:0-6,7:6,8-21:7-20,22:73"` 把原曲按小节剪成配合画面的结构（跳剪处 4ms 零长度淡接，不漂移）；`--sfx/--sfx-scale/--sfx-gain` 叠音效；印出成片逐小节能量核对 drop |
 | `scripts/html_film.py` | **静默片渲染器**：单 HTML（`window.__setT(ms)`/`__ready`）→ Playwright 逐帧 JPEG → ffmpeg 合成；`--audio` 自动 loudnorm −14 LUFS + 立体声；`--crf/--fps/--keep-frames` |
 | `scripts/music_synth.py` | **原创四段编曲**（build/drop/break/drop2/outro，假 sidechain、riser、impact、多抽头混响）；`--section a,b,kind` 按小节、`--sfx` 打点（whoosh/tick/card/thud/ding/impact） |
 | `scripts/build_final.py` | 分段直拼 + 旁白/配乐/音效混音（-14 LUFS / 限幅）+ 烧字幕 + 成片编码 |

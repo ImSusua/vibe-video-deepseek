@@ -1,5 +1,13 @@
 # Changelog
 
+## v0.6.5 — 静默片配乐回到参考曲（2027-01-01）
+- 纠正：v0.6.4 的静默短片快车道默认走 `music_synth.py` 自编曲 → 被用户提醒「我说的那个背景音乐要求呢？」（「以后就用这个配乐」是长期指令，静默片不是例外）
+- 新增 `scripts/bgm_cut.py`：把外部 BGM 按小节**重排成配合画面的结构**（`--map "成片小节:原曲小节"`，跳剪处 4ms 零长度淡接、不漂移；`--sfx/--sfx-scale/--sfx-gain` 叠音效；印出成片逐小节能量作验收）
+- 新增 `references/16-beat-sync.md` §16.8：静默片用同一支曲的两条路——**画面 `TIME_SCALE` 缩放对齐 112.907 BPM 网格**（推荐，音乐零拉伸）/ atempo 只限 ±2%；原曲能量结构表 + 两条片的 `--map` 实录 + 验收（drop 小节比前一小节高 ≥4 dB）+「自编曲只补得了结构补不了质感」的教训
+- `assets/silent-film/README.md`：起步命令改为「TIME_SCALE + bgm_cut 剪参考曲」为默认，`music_synth.py` 降为「明确规避版权时才用」
+- `SKILL.md`：version 0.6.5；快车道行改写；速查表加「静默片配乐不对味」一行；脚本索引加 `bgm_cut.py`
+- 工程 `_vertical-samples/`：`ban2.html` / `zhi2.html` 加 `TS`（1.018534 / 0.885683），`bgm_cut.py` + `out/ban_bgm.wav` / `out/zhi_bgm.wav`，v3 成片用参考曲（SFX 设计时间 × TS 叠加、gain 0.5）
+
 ## v0.6.4 — 静默短片工具包入库（2027-01-01）
 - 新增 `scripts/html_film.py`：单 HTML 帧驱动渲染器（Playwright 逐帧 → ffmpeg，`--audio` 自动 loudnorm −14 LUFS + 立体声、`--crf/--fps/--keep-frames`）
 - 新增 `scripts/music_synth.py`：四段原创编曲合成器（build/drop/break/drop2/outro + 假 sidechain + riser + impact + 多抽头混响；`--section` 按小节、`--sfx` 打点）

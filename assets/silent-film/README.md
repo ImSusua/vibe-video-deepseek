@@ -6,19 +6,26 @@
 |---|---|
 | `template.html` | 最小可跑骨架：3 镜（时钟钩子 → 锚词 slam → 格阵点亮），含镜头/闪光/颗粒/光斑 |
 | `scripts/html_film.py` | Playwright 逐帧渲染 + 合音轨 + loudnorm(−14 LUFS) + 立体声 |
-| `scripts/music_synth.py` | 四段原创编曲（build/drop/break/drop2/outro）+ riser + 落点 + 音效 |
+| `scripts/bgm_cut.py` | **默认配乐路线**：按小节映射把参考曲剪成配合画面的结构 + 叠 SFX + 印逐小节能量 |
+| `scripts/music_synth.py` | 备选：四段原创编曲（build/drop/break/drop2/outro）+ riser + 落点 + 音效（仅在要规避版权时用） |
 | `examples/silent-film/` | 两条真实成片源（23 镜 / 14 镜），照它抄 |
 
 ## 起步命令
 
+**配乐默认就是参考曲《We Never (Remix)》**（112.907 BPM，`audio/bgm-source.mp3` + `audio/beatgrid.json`）——「以后就用这个配乐」是长期指令，静默片不是例外。做法：画面仍按顺手的 BPM 设计，用 `TIME_SCALE` 把整条时间轴缩放到曲子网格，再用 `bgm_cut.py` 按小节把曲子剪成配合画面的结构（详见 `references/16-beat-sync.md` §16.8）。
+
 ```bash
-# 1) 配乐（bar 计；drop 处自动 riser + impact + 前 0.5s 抽空）
-python3 scripts/music_synth.py --out out/track.wav --dur 48 --bpm 115 --drop 16.70 \
-  --section "0,8,build" --section "8,14,drop" --section "14,18,break" \
-  --section "18,21,drop2" --section "21,23,outro" --sfx "4.2:whoosh,5.2:thud,5.6:ding"
-# 2) 渲染（逐帧 → mp4；带 --audio 时自动响度归一）
-python3 scripts/html_film.py --html film.html --audio out/track.wav --out out/film.mp4 --dur 48
+# 0) 画面末尾加时间缩放（TS = 2125.64 / 你的设计小节长ms），渲染时长 = 设计时长 × TS
+#    const TS = 2125.64/2086.96;  window.__setT = ms => apply(ms/1000/TS);   // 例：48.0s → 48.89s
+# 1) 配乐：按小节映射剪参考曲（跳剪处 4ms 零长度淡接），并叠 SFX
+python3 scripts/bgm_cut.py --source audio/bgm-source.mp3 --grid audio/beatgrid.json \
+  --map "0-6:0-6,7:6,8-21:7-20,22:73" --out out/bgm.wav \
+  --sfx "0.12:ding,2.05:whoosh,5.22:thud" --sfx-scale 1.018534 --sfx-gain 0.5
+# 2) 逐帧渲染（--audio 自动 loudnorm −14 LUFS + 立体声）
+python3 scripts/html_film.py --html film.html --audio out/bgm.wav --out out/film.mp4 --dur 48.89
 ```
+
+> 只有在**明确要规避版权 / 要一支独一无二的曲**时，才用 `music_synth.py` 自己编（四段式 build/drop/break/drop2/outro，`--section a,b,kind` 按小节、`--sfx` 打点）。默认别走这条。
 
 ## 写场景的 10 条硬规矩
 

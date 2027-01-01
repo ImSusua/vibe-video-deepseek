@@ -399,7 +399,8 @@ function apply(t){
   });
   flash.style.opacity=f;
 }
-window.__setT=ms=>apply(ms/1000);
+const TS=0.885683; // 画面设计时间(115/100 BPM) → 成片真实时间(112.907 BPM 网格)
+window.__setT=ms=>apply(ms/1000/TS);
 window.__ready=true;
 apply(0);
 </script>
