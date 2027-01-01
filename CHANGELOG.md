@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.6.4 — 静默短片工具包入库（2027-01-01）
+- 新增 `scripts/html_film.py`：单 HTML 帧驱动渲染器（Playwright 逐帧 → ffmpeg，`--audio` 自动 loudnorm −14 LUFS + 立体声、`--crf/--fps/--keep-frames`）
+- 新增 `scripts/music_synth.py`：四段原创编曲合成器（build/drop/break/drop2/outro + 假 sidechain + riser + impact + 多抽头混响；`--section` 按小节、`--sfx` 打点）
+- 新增 `assets/silent-film/`：`template.html`（时钟钩子 → 锚词 slam → 格阵点亮的 3 镜骨架）+ `README.md`（写静默片的 10 条硬规矩）
+- 新增 `examples/silent-film/`：`chayidian-v2.html`（23 镜 / 48s）、`zhiban-v2.html`（14 镜 / 33.6s）两条真实成片源
+- `SKILL.md`：version 0.6.4；新增「无旁白静默短片 / 要原创配乐」快车道一行；脚本索引补两行；`21-motion-refs.md` 补 §4.1 可复用件表
+
 ## v0.6.3 — 静默短片反 PPT 体检 + 动效项目参考（2027-01-01）
 - 新增 `references/21-motion-refs.md`：**「PPT 体检」9 条**（切镜 ≤2.4s、构图轮换、每 3 屏 1 件道具、3 种入场、镜头缩放、≥3 种转场、字体分工、数字里程表、背景呼吸）；opus-motion-library（616 动效/97 转场，点名 20 个 id）、snapcn（73 组件「看起来像软件」）、Remotion 资源表；静默短片镜头模板；两条 v2 的执行记账
 - `SKILL.md`：version 0.6.3；速查表加「别像 PPT」一行；索引加 21

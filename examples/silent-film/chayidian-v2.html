@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<style>
+@font-face{font-family:'Noto';src:url('../chinese-education/video/assets/fonts/NotoSansCJK-Bold.ttc')}
+@font-face{font-family:'Disp';src:url('../chinese-education/video/assets/fonts/SmileySans-Oblique.otf')}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#04060A}
+body{font-family:'Noto',sans-serif;color:#F2EBDD;-webkit-font-smoothing:antialiased}
+#stage{position:relative;width:1920px;height:1080px;overflow:hidden;background:#04060A}
+#bg{position:absolute;left:0;top:0;width:1920px;height:1080px;
+  background:url('assets/bg-pull-blur.jpg') center/cover no-repeat;will-change:transform,filter}
+#leak{position:absolute;inset:-20%;pointer-events:none;mix-blend-mode:screen;opacity:.5;
+  background:radial-gradient(520px 400px at 72% 58%,rgba(80,120,220,.30),rgba(0,0,0,0) 70%),
+             radial-gradient(560px 420px at 24% 30%,rgba(245,196,81,.20),rgba(0,0,0,0) 72%)}
+#vig{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 46%,transparent 34%,rgba(0,0,0,.72) 100%)}
+#grain{position:absolute;inset:0;opacity:.055;mix-blend-mode:overlay;pointer-events:none;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/></filter><rect width='240' height='240' filter='url(%23n)'/></svg>")}
+#flash{position:absolute;inset:0;background:#F6F0E2;opacity:0;pointer-events:none}
+
+.sc{position:absolute;inset:0;opacity:0;will-change:opacity,transform}
+.hd{font-family:'Disp'}
+.nt{font-family:'Noto'}
+.lbl{font-size:28px;letter-spacing:10px;color:#8B94A8;font-family:'Noto'}
+.tiny{font-size:26px;letter-spacing:2px;color:#5E687C;font-family:'Noto'}
+.ch{display:inline-block;will-change:transform,opacity,filter}
+
+/* card faces */
+.card{position:relative;width:150px;height:212px;perspective:1200px}
+.card .inner{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+.card .face{position:absolute;inset:0;border-radius:13px;backface-visibility:hidden;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 18px 34px rgba(0,0,0,.55);overflow:hidden}
+.card .back{background:
+   repeating-linear-gradient(135deg,rgba(255,255,255,.05) 0 8px,rgba(255,255,255,0) 8px 16px),
+   linear-gradient(160deg,#222C42,#0B111C)}
+.card .front{transform:rotateY(180deg)}
+.card .front.blue{background:
+   radial-gradient(120% 80% at 50% 0%,rgba(120,170,255,.55),rgba(0,0,0,0) 60%),
+   linear-gradient(180deg,#3B63C9,#16264F)}
+.card .front.purple{background:
+   radial-gradient(120% 90% at 50% 10%,rgba(210,190,255,.75),rgba(0,0,0,0) 62%),
+   linear-gradient(180deg,#9A84FF,#3E2B85);box-shadow:inset 0 0 0 1px rgba(220,205,255,.55),0 0 60px rgba(150,120,255,.75)}
+.card .star{position:absolute;left:0;right:0;bottom:20px;text-align:center;font-size:22px;letter-spacing:4px;color:rgba(255,255,255,.82)}
+.card .em{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);font-size:44px;opacity:.9}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="bg"></div>
+  <div id="leak"></div>
+
+  <!-- S1 02:14 -->
+  <div class="sc" id="s1">
+    <div style="position:absolute;left:0;right:0;top:150px;text-align:center">
+      <div class="lbl" id="s1lbl" style="letter-spacing:14px">02 : 14 &nbsp;·&nbsp; 第 89 抽</div>
+      <div class="hd" id="s1t" style="font-size:430px;line-height:1;margin-top:24px;color:#F4EDDF;letter-spacing:4px">02:14</div>
+      <div class="nt" id="s1s" style="font-size:60px;color:#D9C28C;letter-spacing:14px;margin-top:-24px"></div>
+    </div>
+  </div>
+
+  <!-- S2 进度条 -->
+  <div class="sc" id="s2">
+    <div style="position:absolute;left:140px;right:140px;top:250px">
+      <div class="lbl" style="color:#8B94A8">保底进度</div>
+      <div class="hd" id="s2num" style="position:absolute;right:0;top:-78px;font-size:106px;color:#F5C451">0<tspan style="font-size:56px;color:#8B94A8"> / 90</tspan></div>
+      <div style="position:relative;height:74px;margin-top:26px;border-radius:37px;background:#10141C;
+        box-shadow:inset 0 0 0 2px rgba(255,255,255,.08);overflow:hidden">
+        <div id="s2fill" style="position:absolute;left:0;top:0;bottom:0;width:0;
+          background:linear-gradient(90deg,#8A6A2A,#F5C451 72%,#FFE3A8)"></div>
+        <div style="position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,transparent 0 18px,rgba(0,0,0,.55) 18px 20px)"></div>
+        <div id="s2last" style="position:absolute;right:0;top:0;bottom:0;width:20px;background:#E2563F;opacity:0;box-shadow:0 0 34px #E2563F"></div>
+      </div>
+    </div>
+    <div class="hd" id="s2t" style="position:absolute;left:140px;top:560px;font-size:206px;letter-spacing:2px">还差 1 抽。</div>
+    <div class="nt" id="s2s" style="position:absolute;left:146px;top:800px;font-size:40px;color:#8B94A8;letter-spacing:5px">第 89 抽　·　进度 98.9%</div>
+    <div class="nt" id="s2p" style="position:absolute;left:146px;top:860px;font-size:30px;color:#5E687C;letter-spacing:3px">保底机制：90 抽内必出</div>
+  </div>
+
+  <!-- S3 十连按钮 -->
+  <div class="sc" id="s3">
+    <div style="position:absolute;left:120px;top:200px">
+      <div class="lbl">跃迁</div>
+      <div class="hd" style="font-size:250px;line-height:1;margin-top:10px">十连</div>
+      <div class="nt" style="font-size:38px;color:#8B94A8;letter-spacing:6px;margin-top:8px">× 1　消耗 10 券</div>
+    </div>
+    <div id="s3fan" style="position:absolute;left:63%;top:560px;width:0;height:0"></div>
+    <div id="s3btn" style="position:absolute;left:50%;top:840px;transform:translateX(-50%);width:560px;height:120px;border-radius:64px;
+      background:linear-gradient(180deg,#FFD87A,#D9A236);color:#1B1204;font-size:60px;display:flex;align-items:center;justify-content:center;letter-spacing:8px;
+      box-shadow:0 20px 60px rgba(245,196,81,.35),inset 0 2px 0 rgba(255,255,255,.6)">十连 ×1</div>
+    <div id="s3rip" style="position:absolute;left:50%;top:900px;width:560px;height:120px;margin:-60px 0 0 -280px;border-radius:64px;border:3px solid #FFD87A;opacity:0"></div>
+  </div>
+
+  <!-- S4 翻牌 -->
+  <div class="sc" id="s4">
+    <div id="s4row" style="position:absolute;left:0;right:0;top:250px;display:flex;justify-content:center;gap:16px"></div>
+    <div class="hd" id="s4t" style="position:absolute;left:0;right:0;top:620px;text-align:center;font-size:120px;letter-spacing:8px">九蓝，一紫。</div>
+    <div class="nt" id="s4s" style="position:absolute;left:0;right:0;top:790px;text-align:center;font-size:42px;color:#8B94A8;letter-spacing:8px">然后系统提示：再来一次，必出。</div>
+  </div>
+
+  <!-- S5 还差1抽 大 -->
+  <div class="sc" id="s5">
+    <div style="position:absolute;left:0;right:0;top:300px;text-align:center">
+      <div class="hd" id="s5t" style="font-size:250px;letter-spacing:4px">还差 1 抽。</div>
+      <div class="nt" id="s5s" style="font-size:44px;color:#8B94A8;letter-spacing:12px;margin-top:32px">第 89 抽　·　98.9%</div>
+    </div>
+    <div id="s5bar" style="position:absolute;left:300px;right:300px;top:700px;height:10px;border-radius:5px;background:#151922;overflow:hidden">
+      <div id="s5fill" style="height:100%;width:0;background:linear-gradient(90deg,#8A6A2A,#F5C451)"></div>
+    </div>
+    <div id="s5tick" style="position:absolute;right:296px;top:688px;width:8px;height:34px;border-radius:4px;background:#E2563F;box-shadow:0 0 22px #E2563F"></div>
+  </div>
+
+  <!-- S6 0.6% -->
+  <div class="sc" id="s6">
+    <div style="position:absolute;left:130px;top:270px">
+      <svg width="540" height="540" viewBox="0 0 540 540">
+        <circle cx="270" cy="270" r="230" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="22"/>
+        <circle id="s6arc" cx="270" cy="270" r="230" fill="none" stroke="#C9D2DE" stroke-width="22" stroke-linecap="round" transform="rotate(-90 270 270)" stroke-dasharray="0 1500"/>
+        <circle id="s6dot" cx="270" cy="40" r="9" fill="#fff" opacity="0"/>
+        <text x="270" y="290" text-anchor="middle" font-family="Disp" font-size="96" fill="#5E687C">1 抽</text>
+      </svg>
+    </div>
+    <div style="position:absolute;left:760px;top:270px">
+      <div class="lbl">公示概率</div>
+      <div class="hd" id="s6n" style="font-size:300px;line-height:1;margin-top:6px">0.0%</div>
+      <div class="nt" style="font-size:40px;color:#8B94A8;letter-spacing:4px;margin-top:10px">单抽　　约 1 / 167</div>
+    </div>
+    <div class="tiny" style="position:absolute;left:130px;top:880px">概率公示 · 2016 年起要求 · 具体以游戏内公示为准</div>
+  </div>
+
+  <!-- S7 1.6% 你以为是运气 -->
+  <div class="sc" id="s7">
+    <div style="position:absolute;right:120px;top:220px">
+      <svg width="500" height="500" viewBox="0 0 540 540">
+        <circle cx="270" cy="270" r="230" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="22"/>
+        <circle id="s7arc" cx="270" cy="270" r="230" fill="none" stroke="#F5C451" stroke-width="22" stroke-linecap="round" transform="rotate(-90 270 270)" stroke-dasharray="0 1500"/>
+      </svg>
+    </div>
+    <div style="position:absolute;left:130px;top:230px">
+      <div class="lbl">含保底综合</div>
+      <div class="hd gold" id="s7n" style="font-size:280px;line-height:1;color:#F5C451;margin-top:4px">1.6%</div>
+      <div class="nt" style="font-size:38px;color:#8B94A8;letter-spacing:4px;margin-top:8px">综合概率　约 1 / 63</div>
+    </div>
+    <div class="hd" id="s7t" style="position:absolute;left:130px;top:800px;font-size:104px;letter-spacing:4px">你以为是运气。</div>
+  </div>
+
+  <!-- S8 熄灯 -->
+  <div class="sc" id="s8">
+    <div id="s8g" style="position:absolute;left:50%;top:370px;transform:translate(-50%,0);display:grid;grid-template-columns:repeat(18,50px);gap:16px"></div>
+    <div class="hd" id="s8t" style="position:absolute;left:0;right:0;top:710px;text-align:center;font-size:76px;color:#8B94A8;letter-spacing:14px">90 格，剩最后 1 格</div>
+  </div>
+
+  <!-- S9 差一点 DROP -->
+  <div class="sc" id="s9">
+    <div id="s9ring" style="position:absolute;left:50%;top:50%;width:1200px;height:1200px;margin:-600px 0 0 -600px;border-radius:50%;border:2px solid rgba(245,196,81,.55);opacity:0"></div>
+    <div id="s9ring2" style="position:absolute;left:50%;top:50%;width:1200px;height:1200px;margin:-600px 0 0 -600px;border-radius:50%;border:1px solid rgba(245,196,81,.35);opacity:0"></div>
+    <div style="position:absolute;left:0;right:0;top:330px;text-align:center">
+      <div class="hd" id="s9echo2" style="position:absolute;left:0;right:0;font-size:400px;color:rgba(245,196,81,.14);letter-spacing:6px;transform:scale(1.16)">差一点</div>
+      <div class="hd" id="s9echo1" style="position:absolute;left:0;right:0;font-size:400px;color:rgba(245,196,81,.28);letter-spacing:6px;transform:scale(1.08)">差一点</div>
+      <div class="hd" id="s9t" style="position:relative;font-size:400px;color:#F5C451;letter-spacing:6px;text-shadow:0 0 90px rgba(245,196,81,.45)">差一点</div>
+    </div>
+    <div class="nt" id="s9s" style="position:absolute;left:0;right:0;top:790px;text-align:center;font-size:56px;color:#C9A75A;letter-spacing:14px">89 / 90</div>
+  </div>
+
+  <!-- S10 三次 -->
+  <div class="sc" id="s10">
+    <div style="position:absolute;left:120px;top:210px">
+      <div class="lbl">这一个月</div>
+      <div class="hd" style="font-size:110px;margin-top:10px">第 43 抽，差 1。</div>
+      <div class="hd" style="font-size:110px;margin-top:6px">第 66 抽，差 1。</div>
+      <div class="hd" id="s10r3" style="font-size:110px;margin-top:6px;color:#E2563F">第 89 抽，差 1。</div>
+    </div>
+    <div id="s10mq" style="position:absolute;left:0;bottom:120px;width:100%;overflow:hidden;white-space:nowrap">
+      <div id="s10mqi" class="hd" style="display:inline-block;font-size:120px;color:rgba(245,196,81,.13);letter-spacing:10px">差一点　差一点　差一点　差一点　差一点　差一点　差一点　差一点</div>
+    </div>
+  </div>
+
+  <!-- S11 78 / 32 -->
+  <div class="sc" id="s11">
+    <div style="position:absolute;left:130px;top:170px">
+      <div class="lbl">近失效应</div>
+      <div class="hd" style="font-size:96px;margin-top:8px">差一点，比没中更疼</div>
+    </div>
+    <div style="position:absolute;left:130px;right:130px;top:420px">
+      <div class="nt" style="font-size:44px;color:#C9D2DE;letter-spacing:4px">差一格</div>
+      <div style="position:relative;height:124px;border-radius:16px;background:#11151D;margin-top:12px;overflow:hidden">
+        <div id="s11b1" style="height:100%;width:0;background:linear-gradient(90deg,#8E2A1D,#E2563F);display:flex;align-items:center;justify-content:flex-end;padding-right:24px;
+          font-family:'Disp';font-size:72px;color:#FFE2DA">78%</div>
+      </div>
+      <div class="nt" style="font-size:44px;color:#8B94A8;letter-spacing:4px;margin-top:34px">没中</div>
+      <div style="position:relative;height:124px;border-radius:16px;background:#11151D;margin-top:12px;overflow:hidden">
+        <div id="s11b2" style="height:100%;width:0;background:linear-gradient(90deg,#2B3546,#4A5A72);display:flex;align-items:center;justify-content:flex-end;padding-right:24px;
+          font-family:'Disp';font-size:72px;color:#C9D2DE">32%</div>
+      </div>
+      <div id="s11t" class="nt" style="font-size:54px;color:#A9B2C2;margin-top:44px;letter-spacing:2px">「差一点」的时候，大脑已经在发奖。</div>
+    </div>
+    <div class="tiny" style="position:absolute;left:130px;bottom:70px">行为学示意 · 数值为典型近失效应区间 · 非游戏数据</div>
+  </div>
+
+  <!-- S12 大脑 -->
+  <div class="sc" id="s12">
+    <svg id="s12net" width="1920" height="1080" style="position:absolute;inset:0;opacity:.5"></svg>
+    <div style="position:absolute;left:0;right:0;top:290px;text-align:center">
+      <div class="nt" style="font-size:34px;color:#8B94A8;letter-spacing:10px">近失效应</div>
+      <div class="hd" id="s12a" style="font-size:118px;margin-top:28px;letter-spacing:3px">大脑把「差一点」</div>
+      <div class="hd" id="s12b" style="font-size:118px;margin-top:14px;letter-spacing:3px"><span style="color:#F5C451">当成「快赢了」。</span></div>
+    </div>
+    <div class="tiny" style="position:absolute;left:0;right:0;bottom:80px;text-align:center;letter-spacing:3px">Clark et al. 2009, Neuron · 近失效应</div>
+  </div>
+
+  <!-- S13 70 次 -->
+  <div class="sc" id="s13">
+    <div style="position:absolute;left:130px;right:130px;top:220px">
+      <div class="lbl">已抽</div>
+      <div class="hd" id="s13num" style="font-size:300px;line-height:1;margin-top:4px">0<span style="font-size:110px;color:#8B94A8"> / 90</span></div>
+      <div style="position:relative;height:64px;border-radius:32px;background:#10141C;margin-top:34px;overflow:hidden;
+        box-shadow:inset 0 0 0 2px rgba(255,255,255,.08)">
+        <div id="s13fill" style="height:100%;width:0;background:linear-gradient(90deg,#7A5A1E,#D9A93E)"></div>
+        <div style="position:absolute;inset:0;background-image:repeating-linear-gradient(90deg,transparent 0 18px,rgba(0,0,0,.55) 18px 20px)"></div>
+      </div>
+    </div>
+    <div class="hd" id="s13t" style="position:absolute;left:130px;top:800px;font-size:116px">已经抽了 70 次。</div>
+  </div>
+
+  <!-- S14 白抽了 -->
+  <div class="sc" id="s14">
+    <div id="s14dots" style="position:absolute;inset:0"></div>
+    <div style="position:absolute;left:130px;top:270px">
+      <div class="hd" id="s14a" style="font-size:130px">退回去，</div>
+      <div class="hd" id="s14b" style="font-size:130px;margin-top:14px">前面 70 抽就<span style="color:#E2563F">白抽</span>了。</div>
+    </div>
+  </div>
+
+  <!-- S15 90 格波 -->
+  <div class="sc" id="s15">
+    <div id="s15g" style="position:absolute;left:50%;top:250px;margin-left:-276px;display:grid;grid-template-columns:repeat(10,48px);gap:8px"></div>
+    <div class="hd" id="s15t" style="position:absolute;left:0;right:0;top:790px;text-align:center;font-size:96px;letter-spacing:8px">第 90 抽，一定出。</div>
+  </div>
+
+  <!-- S16 不是良心 -->
+  <div class="sc" id="s16">
+    <div id="s16g" style="position:absolute;left:50%;top:190px;margin-left:-276px;display:grid;grid-template-columns:repeat(10,48px);gap:8px;opacity:.35"></div>
+    <div class="hd" id="s16t" style="position:absolute;left:0;right:0;top:720px;text-align:center;font-size:150px;letter-spacing:6px">不是良心。</div>
+  </div>
+
+  <!-- S17 是让你敢开始 -->
+  <div class="sc" id="s17">
+    <div id="s17g" style="position:absolute;left:50%;top:170px;margin-left:-276px;display:grid;grid-template-columns:repeat(10,48px);gap:8px;opacity:.55"></div>
+    <div class="hd" id="s17t" style="position:absolute;left:0;right:0;top:700px;text-align:center;font-size:132px;color:#F5C451;letter-spacing:6px">是让你敢开始。</div>
+  </div>
+
+  <!-- S18 第 90 格 -->
+  <div class="sc" id="s18">
+    <div class="lbl" id="s18l" style="position:absolute;left:0;right:0;top:190px;text-align:center;letter-spacing:14px">拆开第 90 格</div>
+    <div id="s18box" style="position:absolute;left:50%;top:300px;width:520px;height:520px;margin-left:-260px;border-radius:48px;
+      background:linear-gradient(180deg,#FFD87A,#C9932E);box-shadow:0 0 120px rgba(245,196,81,.35),inset 0 0 0 2px rgba(255,255,255,.35);
+      display:flex;align-items:center;justify-content:center;overflow:hidden">
+      <div id="s18in" style="text-align:center;color:#1B1204">
+        <div class="hd" style="font-size:150px;line-height:1">0.6%</div>
+        <div class="hd" style="font-size:150px;line-height:1;margin-top:-2px">1.6%</div>
+        <div class="hd" style="font-size:150px;line-height:1;margin-top:-2px">90</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- S19 三个数 -->
+  <div class="sc" id="s19">
+    <div style="position:absolute;left:0;right:0;top:190px;text-align:center" class="lbl">第 90 格里</div>
+    <div style="position:absolute;left:0;right:0;top:290px;display:flex;justify-content:center;gap:110px">
+      <div style="text-align:center"><div class="hd" id="s19a" style="font-size:210px;color:#C9D2DE">0.6%</div><div class="nt" style="font-size:34px;color:#8B94A8;letter-spacing:8px;margin-top:6px">单抽</div></div>
+      <div style="text-align:center"><div class="hd" id="s19b" style="font-size:210px;color:#F5C451">1.6%</div><div class="nt" style="font-size:34px;color:#8B94A8;letter-spacing:8px;margin-top:6px">综合</div></div>
+      <div style="text-align:center"><div class="hd" id="s19c" style="font-size:210px;color:#E2563F">90</div><div class="nt" style="font-size:34px;color:#8B94A8;letter-spacing:8px;margin-top:6px">保底</div></div>
+    </div>
+    <div class="hd" id="s19t" style="position:absolute;left:0;right:0;top:640px;text-align:center;font-size:104px;letter-spacing:4px">那一格里，装的是概率。</div>
+  </div>
+
+  <!-- S20 回扣 -->
+  <div class="sc" id="s20">
+    <div style="position:absolute;left:0;right:0;top:300px;text-align:center">
+      <div class="hd" id="s20t" style="font-size:300px;color:#F5C451;letter-spacing:8px;text-shadow:0 0 80px rgba(245,196,81,.4)">差一点</div>
+      <div class="hd" id="s20s" style="font-size:96px;color:#D9B761;margin-top:20px;letter-spacing:4px">差的不是运气，</div>
+    </div>
+  </div>
+
+  <!-- S21 是设计 -->
+  <div class="sc" id="s21">
+    <div id="s21g" style="position:absolute;left:50%;top:130px;margin-left:-276px;display:grid;grid-template-columns:repeat(10,48px);gap:8px"></div>
+    <div class="hd" id="s21t" style="position:absolute;left:0;right:0;top:690px;text-align:center;font-size:230px;color:#F5C451;letter-spacing:8px">是设计。</div>
+  </div>
+
+  <!-- S22 问句 -->
+  <div class="sc" id="s22">
+    <div style="position:absolute;left:0;right:0;top:300px;text-align:center">
+      <div class="hd" id="s22q" style="font-size:140px;line-height:1.34;letter-spacing:4px">你上一次十连，<br>是第几抽？</div>
+    </div>
+    <div id="s22box" style="position:absolute;left:50%;top:820px;transform:translateX(-50%);width:900px;height:96px;border-radius:48px;
+      background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 2px rgba(255,255,255,.14);display:flex;align-items:center;padding:0 40px">
+      <span id="s22hint" class="nt" style="font-size:38px;color:#7C869A;letter-spacing:2px">说一个数字</span>
+      <span id="s22cur" style="display:inline-block;width:3px;height:44px;background:#F5C451;margin-left:10px"></span>
+    </div>
+  </div>
+
+  <!-- S23 落版 -->
+  <div class="sc" id="s23">
+    <div style="position:absolute;left:0;right:0;top:400px;text-align:center">
+      <div class="hd" id="s23t" style="font-size:200px;letter-spacing:10px">《差一点》</div>
+      <div class="nt" id="s23s" style="font-size:36px;color:#7C869A;letter-spacing:12px;margin-top:30px">知识短片　·　抽卡手记 01</div>
+    </div>
+  </div>
+
+  <div id="vig"></div>
+  <div id="grain"></div>
+  <div id="flash"></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const cl=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
+const eo=x=>1-Math.pow(1-x,3);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const eob=x=>{const c=1.9;return 1+ (c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2);};
+const S=(t,a,b)=>cl((t-a)/(b-a));
+
+function makeChars(el){
+  const txt=el.textContent;el.textContent='';
+  [...txt].forEach(ch=>{
+    const s=document.createElement('span');s.className='ch';
+    s.textContent=ch===' '?'\u00a0':ch;el.appendChild(s);
+  });
+  return [...el.querySelectorAll('.ch')];
+}
+function rise(spans,lt,t0,gap,dur,dy,blur,st){
+  spans.forEach((s,i)=>{
+    const p=cl(S(lt,t0+i*gap,t0+i*gap+dur)),e=eo(p);
+    s.style.opacity=p;
+    s.style.transform=(st||'')+' translateY('+((1-e)*(dy||36))+'px)';
+    s.style.filter=p<1?'blur('+((1-p)*(blur||8))+'px)':'none';
+  });
+}
+function slam(spans,lt,t0,gap,dur,from,blur){
+  spans.forEach((s,i)=>{
+    const p=cl(S(lt,t0+i*gap,t0+i*gap+dur)),e=eo(p);
+    const k=(from||1.4)+(1-(from||1.4))*e;
+    s.style.opacity=cl(p*2.4);
+    s.style.transform='scale('+k.toFixed(3)+')';
+    s.style.filter=p<1?'blur('+((1-p)*(blur===undefined?10:blur))+'px)':'none';
+  });
+}
+function shake(t,c,amp,dur){
+  const d=t-c; if(d<0||d>dur) return [0,0];
+  const a=Math.exp(-d/(dur/3.2))*amp;
+  return [Math.sin(d*62)*a, Math.cos(d*74)*a*0.7];
+}
+
+/* ---------- 元素准备 ---------- */
+const cards=[]; (function(){
+  const row=$('s4row');
+  for(let i=0;i<10;i++){
+    const c=document.createElement('div');c.className='card';
+    const pur=(i===6);
+    c.innerHTML='<div class="inner"><div class="face back"></div>'+
+      '<div class="face front '+(pur?'purple':'blue')+'"><div class="em">'+(pur?'✦':'◆')+'</div><div class="star">'+(pur?'★★★★★':'★★★')+'</div></div></div>';
+    row.appendChild(c);cards.push(c);
+  }
+})();
+(function(){ // S3 卡片扇
+  const fan=$('s3fan');
+  for(let i=0;i<10;i++){
+    const c=document.createElement('div');c.className='card';
+    c.style.position='absolute';c.style.left='-75px';c.style.top='-106px';
+    c.innerHTML='<div class="face back" style="position:absolute;inset:0"></div>';
+    fan.appendChild(c);
+  }
+})();
+const cells90={};
+['s8g','s15g','s16g','s17g','s21g'].forEach(id=>{
+  const g=$(id);const arr=[];
+  const n=(id==='s8g')?90:90;
+  for(let i=0;i<n;i++){const d=document.createElement('div');
+    d.style.cssText='width:'+(id==='s8g'?'42px':'48px')+';height:'+(id==='s8g'?'42px':'48px')+';border-radius:'+(id==='s8g'?'50%':'9px')+';background:#151A24';
+    g.appendChild(d);arr.push(d);}
+  cells90[id]=arr;
+});
+(function(){ // S14 dots
+  const w=$('s14dots');
+  for(let i=0;i<70;i++){
+    const d=document.createElement('div');
+    d.style.cssText='position:absolute;width:10px;height:10px;border-radius:50%;background:#F5C451;left:'+(1120+(i%10)*26)+'px;top:'+(300+Math.floor(i/10)*26)+'px';
+    w.appendChild(d);
+  }
+})();
+(function(){ // S1 小字
+  $('s1s').textContent='还差 1 抽。';
+})();
+
+const T=[0,2.09,4.17,6.26,8.35,10.43,12.52,14.61,16.70,18.78,20.87,22.96,25.04,27.13,29.22,31.30,33.39,35.48,37.57,39.65,41.74,43.83,45.91,48.00];
+// S1..S23 起点 T[0..23]；每段 1 小节（2.087s）
+
+const sc={};
+let pageChars={};
+function ini(id){ sc[id]=$(id); }
+
+const E={};
+
+function apply(t){
+  const bg=$('bg'),leak=$('leak'),flash=$('flash');
+
+  // 相机 & 光
+  let dim=0.62, bgx=0, bgy=0, leakA=0.42, leakX=0, leakY=0;
+
+  const scenes=[
+  // S1
+  {id:'s1',a:T[0],b:T[1],d:0.55,fn:(lt)=>{
+    const t1=$('s1t');
+    const p=eo(S(lt,0,0.9));
+    t1.style.transform='scale('+(1.16-0.16*p)+')';
+    t1.style.filter='blur('+((1-p)*16)+'px)';
+    t1.style.opacity=cl((lt-0.02)/0.08)*(0.9+0.1*Math.sin(lt*7));
+    $('s1lbl').style.opacity=S(lt,0.55,0.95);
+    const s=$('s1s');
+    if(!s.__c){s.__c=makeChars(s);}
+    rise(s.__c,lt,0.95,0.05,0.3,26,8);
+    // 时间上的扫描光条
+    return 1;
+  }},
+  // S2
+  {id:'s2',a:T[1],b:T[2],d:0.6,fn:(lt)=>{
+    const p=eo(S(lt,0.1,1.25));
+    const v=Math.round(89*p);
+    $('s2fill').style.width=(v/90*100)+'%';
+    $('s2num').innerHTML=v+'<tspan style="font-size:56px;color:#8B94A8"> / 90</tspan>';
+    $('s2last').style.opacity=lt>1.25?cl((lt-1.25)/0.2)*(0.55+0.45*Math.sin((lt-1.25)*13)):0;
+    const t=$('s2t');
+    t.style.opacity=S(lt,1.3,1.5);
+    t.style.transform='scale('+(1.14-0.14*eo(S(lt,1.3,1.62)))+')';
+    $('s2s').style.opacity=S(lt,1.5,1.7);
+    $('s2p').style.opacity=S(lt,1.65,1.85);
+    return S(lt,0,0.12)*(1-S(lt,1.95,2.07));
+  }},
+  // S3
+  {id:'s3',a:T[2],b:T[3],d:0.5,fn:(lt)=>{
+    const fan=$('s3fan');
+    [...fan.children].forEach((c,i)=>{
+      const p=eob(cl(S(lt,0.05+i*0.035,0.55+i*0.035)));
+      const ang=(i-4.5)*4.2;
+      const x=(i-4.5)*96*(0.4+0.6*cl(p));
+      const y=-Math.abs(i-4.5)*12-70*(1-cl(p));
+      c.style.transform='translate('+x+'px,'+(y+160*(1-cl(p)))+'px) rotate('+(ang*(0.3+0.7*cl(p)))+'deg) scale('+(0.85+0.15*cl(p))+')';
+      c.style.opacity=cl(p*2.4);
+    });
+    const btn=document.getElementById('s3btn');
+    const press=S(lt,1.0,1.12);
+    const relax=S(lt,1.12,1.3);
+    btn.style.transform='translateX(-50%) scale('+(1-0.06*press*(1-relax))+')';
+    const rip=$('s3rip');
+    const rp=S(lt,1.02,1.5);
+    rip.style.opacity=(1-rp)*0.7;
+    rip.style.transform='scale('+(1+0.35*rp)+')';
+    return S(lt,0,0.12)*(1-S(lt,1.97,2.07));
+  }},
+  // S4 翻牌
+  {id:'s4',a:T[3],b:T[4],d:0.5,fn:(lt)=>{
+    const z=1+0.14*(1-eo(cl(S(lt,0,0.35))));
+    $('s4').style.transform='scale('+z.toFixed(4)+')';
+    cards.forEach((c,i)=>{
+      const p=cl(S(lt,0.08+i*0.07,0.08+i*0.07+0.34));
+      const e=eio(p);
+      c.querySelector('.inner').style.transform='rotateY('+(180*e)+'deg)';
+      c.style.transform='translateY('+(-18*Math.sin(p*Math.PI))+'px)';
+    });
+    const pur=cards[6];
+    const pg=cl(S(lt,1.25,1.5));
+    pur.style.filter='drop-shadow(0 0 '+(34*pg)+'px rgba(160,130,255,'+(0.85*pg)+'))';
+    pur.style.transform='translateY('+(-14*pg)+'px) scale('+(1+0.08*pg)+')';
+    const t=$('s4t');
+    t.style.opacity=S(lt,1.35,1.55);
+    t.style.transform='scale('+(1.1-0.1*eo(S(lt,1.35,1.65)))+')';
+    $('s4s').style.opacity=S(lt,1.7,1.9);
+    return S(lt,0,0.12);
+  }},
+  // S5 还差1抽
+  {id:'s5',a:T[4],b:T[5],d:0.5,fn:(lt)=>{
+    const z=1+0.06*(1-eo(cl(S(lt,0,0.25))));
+    $('s5').style.transform='scale('+z.toFixed(4)+')';
+    const t=$('s5t');
+    const p=cl(S(lt,0.02,0.3)),e=eo(p);
+    t.style.opacity=cl(p*2.5);
+    t.style.transform='scale('+(1.5-0.5*e)+')';
+    t.style.filter=p<1?'blur('+((1-p)*14)+'px)':'none';
+    $('s5s').style.opacity=S(lt,0.5,0.75);
+    $('s5fill').style.width=(98.9*eo(S(lt,0.2,1.5)))+'%';
+    $('s5tick').style.opacity=0.5+0.5*Math.sin(lt*16);
+    return S(lt,0,0.08)*(1-S(lt,1.95,2.07));
+  }},
+  // S6 0.6%
+  {id:'s6',a:T[5],b:T[6],d:0.5,fn:(lt)=>{
+    const p=eo(S(lt,0.15,1.2));
+    const frac=0.006*p;
+    const C=2*Math.PI*230;
+    $('s6arc').setAttribute('stroke-dasharray',(frac*C)+' '+C);
+    const ang=-Math.PI/2+frac*2*Math.PI;
+    const dot=$('s6dot');
+    dot.setAttribute('cx',270+230*Math.cos(ang));
+    dot.setAttribute('cy',270+230*Math.sin(ang));
+    dot.setAttribute('opacity',p>0.05?1:0);
+    $('s6n').textContent=(0.6*p).toFixed(1)+'%';
+    $('s6n').style.transform='scale('+(1.08-0.08*eo(S(lt,0.1,0.6)))+')';
+    return S(lt,0,0.12)*(1-S(lt,1.95,2.07));
+  }},
+  // S7 1.6%
+  {id:'s7',a:T[6],b:T[7],d:0.48,fn:(lt)=>{
+    const p=eo(S(lt,0.1,1.0));
+    const frac=(0.006+0.010*p);
+    const C=2*Math.PI*230;
+    $('s7arc').setAttribute('stroke-dasharray',(frac*C)+' '+C);
+    const t=$('s7t');
+    if(!t.__c){t.__c=makeChars(t);}
+    rise(t.__c,lt,0.85,0.045,0.3,34,10);
+    $('s7n').style.transform='scale('+(1.1-0.1*eo(S(lt,0.1,0.6)))+')';
+    return S(lt,0,0.12)*(1-S(lt,1.95,2.07));
+  }},
+  // S8 熄灯
+  {id:'s8',a:T[7],b:T[8],d:0.34,fn:(lt)=>{
+    const arr=cells90['s8g'];
+    arr.forEach((d,i)=>{
+      const tp=0.05+ (i/90)*1.05;
+      const off=cl(S(lt,tp,tp+0.14));
+      const on=1-off;
+      d.style.background=on>0.05?'rgba(245,196,81,'+(0.2+0.8*on)+')':'#10141C';
+      d.style.boxShadow=on>0.5?'0 0 14px rgba(245,196,81,.45)':'none';
+      d.style.opacity=0.3+0.7*cl(S(lt,0,i*0.004+0.05));
+    });
+    // 最后一格（索引 89）常亮红
+    const last=arr[89];
+    last.style.background='#E2563F';
+    last.style.boxShadow='0 0 '+(10+14*Math.abs(Math.sin(lt*9)))+'px rgba(226,86,63,'+(0.55+0.45*Math.abs(Math.sin(lt*9)))+')';
+    $('s8t').style.opacity=S(lt,0.9,1.3);
+    return S(lt,0,0.12);
+  }},
+  // S9 DROP 差一点
+  {id:'s9',a:T[8],b:T[9],d:0.36,fn:(lt)=>{
+    const z=1+0.10*(1-eo(cl(S(lt,0,0.3))));
+    $('s9').style.transform='scale('+z.toFixed(4)+')';
+    const t=$('s9t');
+    if(!t.__c){t.__c=makeChars(t);}
+    const p=cl(S(lt,0,0.24)),e=eo(p);
+    const k=1.42-0.42*e;
+    t.style.transform='scale('+k+')';
+    t.style.opacity=1;
+    t.style.filter='blur('+((1-p)*11)+'px)';
+    const ch=t.__c;
+    ch.forEach((s,i)=>{
+      const q=cl(S(lt,i*0.035,i*0.035+0.2));
+      s.style.transform='translateY('+((1-eo(q))*-40)+'px)';
+      s.style.opacity=cl(q*2);
+    });
+    $('s9echo1').style.opacity=cl((lt-0.1)/0.2)*0.22;
+    $('s9echo2').style.opacity=cl((lt-0.16)/0.25)*0.13;
+    const rp=cl(S(lt,0.02,0.9)),rp2=cl(S(lt,0.1,1.05));
+    $('s9ring').style.opacity=(1-rp)*0.8;
+    $('s9ring').style.transform='scale('+(0.35+0.65*rp)+')';
+    $('s9ring2').style.opacity=(1-rp2)*0.6;
+    $('s9ring2').style.transform='scale('+(0.45+0.7*rp2)+')';
+    $('s9s').style.opacity=S(lt,0.55,0.85);
+    return S(lt,0,0.1);
+  }},
+  // S10 三次
+  {id:'s10',a:T[9],b:T[10],d:0.42,fn:(lt)=>{
+    const mq=$('s10mqi');
+    mq.style.transform='translateX('+(-((lt*230)%1600))+'px)';
+    const rows=[...$('s10').querySelectorAll('.hd')].slice(0,3);
+    // 前三行 + 标题（querySelectorAll 顺序含 .hd 标题与三行）
+    $('s10r3').style.transform='scale('+(1+0.04*Math.sin(lt*10))+')';
+    return S(lt,0,0.12)*(1-S(lt,1.95,2.07));
+  }},
+  // S11 78/32
+  {id:'s11',a:T[10],b:T[11],d:0.46,fn:(lt)=>{
+    const p1=eo(S(lt,0.3,1.2)),p2=eo(S(lt,0.5,1.35));
+    $('s11b1').style.width=(78*p1)+'%';
+    $('s11b2').style.width=(32*p2)+'%';
+    $('s11t').style.opacity=S(lt,1.3,1.65);
+    $('s11t').style.transform='translateY('+((1-S(lt,1.3,1.65))*18)+'px)';
+    return S(lt,0,0.12)*(1-S(lt,1.95,2.07));
+  }},
+  // S12 大脑
+  {id:'s12',a:T[11],b:T[12],d:0.4,fn:(lt)=>{
+    const net=$('s12net');
+    if(!net.__built){
+      let h='';
+      const pts=[];
+      for(let i=0;i<26;i++){pts.push([120+((i*193)%1700), 90+((i*271)%900)]);}
+      for(let i=0;i<pts.length;i++)for(let j=i+1;j<pts.length;j++){
+        const dx=pts[i][0]-pts[j][0],dy=pts[i][1]-pts[j][1];
+        if(Math.hypot(dx,dy)<330){
+          h+='<line class="nl" data-a="'+i+'" data-b="'+j+'" x1="'+pts[i][0]+'" y1="'+pts[i][1]+'" x2="'+pts[j][0]+'" y2="'+pts[j][1]+'" stroke="rgba(245,196,81,.35)" stroke-width="1"/>';
+        }
+      }
+      pts.forEach((p,i)=>{h+='<circle class="nd" cx="'+p[0]+'" cy="'+p[1]+'" r="4" fill="rgba(200,210,230,.55)"/>';});
+      net.innerHTML=h; net.__built=1;
+      net.__lines=[...net.querySelectorAll('.nl')]; net.__dots=[...net.querySelectorAll('.nd')];
+    }
+    net.__dots.forEach((d,i)=>{d.setAttribute('opacity',0.25+0.75*Math.pow(0.5+0.5*Math.sin(lt*3.4+i*1.7),3));});
+    net.__lines.forEach((l,i)=>{l.setAttribute('opacity',0.15+0.85*Math.pow(0.5+0.5*Math.sin(lt*2.1+i*0.9),4));});
+    const a=$('s12a'),b=$('s12b');
+    if(!a.__c){a.__c=makeChars(a);b.__c=makeChars(b);}
+    rise(a.__c,lt,0.15,0.035,0.32,40,10);
+    rise(b.__c,lt,0.95,0.04,0.34,40,10);
+    return S(lt,0,0.12)*(1-S(lt,1.95,2.07));
+  }},
+  // S13 70
+  {id:'s13',a:T[12],b:T[13],d:0.42,fn:(lt)=>{
+    let v=70*eo(S(lt,0.1,0.9));
+    if(lt>1.35){
+      const back=eo(S(lt,1.35,1.85));
+      const snap=S(lt,1.9,2.0);
+      v=70-24*back*(1-snap);
+      if(lt>2.0) v=70+Math.sin((lt-2.0)*70)*1.2*(1-S(lt,2.0,2.15));
+    }
+    $('s13num').innerHTML=Math.round(v)+'<span style="font-size:110px;color:#8B94A8"> / 90</span>';
+    $('s13fill').style.width=(v/90*100)+'%';
+    const t=$('s13t');
+    t.style.opacity=S(lt,1.2,1.5);
+    t.style.transform='translateY('+((1-S(lt,1.2,1.5))*18)+'px)';
+    return S(lt,0,0.12)*(1-S(lt,1.95,2.07));
+  }},
+  // S14 白抽了
+  {id:'s14',a:T[13],b:T[14],d:0.4,fn:(lt)=>{
+    const a=$('s14a'),b=$('s14b');
+    if(!a.__c){a.__c=makeChars(a);b.__c=makeChars(b);}
+    rise(a.__c,lt,0.1,0.05,0.3,40,10);
+    rise(b.__c,lt,0.45,0.035,0.3,40,10);
+    [...$('s14dots').children].forEach((d,i)=>{
+      const p=cl(S(lt,0.5+i*0.012,0.9+i*0.012));
+      d.style.transform='translate('+((i%10)*8*p)+'px,'+(-60*p)+'px)';
+      d.style.opacity=(1-p)*0.9;
+    });
+    return S(lt,0,0.12)*(1-S(lt,1.95,2.07));
+  }},
+  // S15 90 格波
+  {id:'s15',a:T[14],b:T[15],d:0.48,fn:(lt)=>{
+    const z=1+0.08*(1-eo(cl(S(lt,0,0.35))));
+    $('s15').style.transform='scale('+z.toFixed(4)+')';
+    const arr=cells90['s15g'];
+    arr.forEach((d,i)=>{
+      const col=i%10,row=Math.floor(i/10);
+      const tp=0.06+(col+row)*0.05;
+      const p=cl(S(lt,tp,tp+0.2));
+      d.style.background=p>0.5?'linear-gradient(180deg,#FFD87A,#C9932E)':'#151A24';
+      d.style.opacity=0.25+0.75*p;
+      d.style.boxShadow=p>0.62?'0 0 16px rgba(245,196,81,.35)':'none';
+    });
+    $('s15t').style.opacity=S(lt,1.25,1.55);
+    $('s15t').style.transform='scale('+(1.06-0.06*eo(S(lt,1.25,1.6)))+')';
+    return S(lt,0,0.12)*(1-S(lt,1.95,2.07));
+  }},
+  // S16 不是良心
+  {id:'s16',a:T[15],b:T[16],d:0.32,fn:(lt)=>{
+    const t=$('s16t') ;if(!t.__c){t.__c=makeChars(t);}
+    slam(t.__c,lt,0.05,0.03,0.24,1.3,10);
+    t.style.transform='scale('+(1+0.03*lt).toFixed(4)+')';
+    return S(lt,0,0.1)*(1-S(lt,1.95,2.07));
+  }},
+  // S17 是让你敢开始
+  {id:'s17',a:T[16],b:T[17],d:0.34,fn:(lt)=>{
+    const t=$('s17t');if(!t.__c){t.__c=makeChars(t);}
+    rise(t.__c,lt,0.1,0.035,0.32,40,10);
+    const arr=cells90['s17g'];
+    arr.forEach((d,i)=>{
+      const on=0.35+0.35*Math.sin(lt*2.6 - i*0.12);
+      d.style.background=on>0.2?'linear-gradient(180deg,#FFD87A,#C9932E)':'#151A24';
+      d.style.opacity=0.35+0.5*on;
+    });
+    return S(lt,0,0.1)*(1-S(lt,1.95,2.07));
+  }},
+  // S18 第90格
+  {id:'s18',a:T[17],b:T[18],d:0.36,fn:(lt)=>{
+    const p=eo(S(lt,0.0,0.55));
+    const box=$('s18box');
+    box.style.transform='scale('+(0.25+0.75*p)+') rotate('+((1-p)*-18)+'deg)';
+    box.style.opacity=cl(lt/0.12);
+    $('s18in').style.opacity=S(lt,0.35,0.6);
+    $('s18in').style.transform='scale('+(1.2-0.2*eo(S(lt,0.35,0.7)))+')';
+    $('s18l').style.opacity=S(lt,0.4,0.7);
+    return S(lt,0,0.08)*(1-S(lt,1.95,2.07));
+  }},
+  // S19 三个数
+  {id:'s19',a:T[18],b:T[19],d:0.38,fn:(lt)=>{
+    ['a','b','c'].forEach((x,i)=>{
+      const el=$('s19'+x);
+      const p=eo(S(lt,0.1+i*0.12,0.5+i*0.12));
+      el.style.opacity=cl(p*2.5);
+      el.style.transform='translateY('+((1-p)*30)+'px) scale('+(0.9+0.1*p)+')';
+    });
+    const t=$('s19t');if(!t.__c){t.__c=makeChars(t);}
+    rise(t.__c,lt,0.7,0.028,0.3,34,10);
+    return S(lt,0,0.1)*(1-S(lt,1.95,2.07));
+  }},
+  // S20 回扣
+  {id:'s20',a:T[19],b:T[20],d:0.36,fn:(lt)=>{
+    const p=eo(S(lt,0,0.5));
+    const t=$('s20t');
+    t.style.opacity=cl(lt/0.1);
+    t.style.transform='scale('+(1.14-0.14*p)+')';
+    $('s20s').style.opacity=S(lt,0.6,0.9);
+    return S(lt,0,0.1)*(1-S(lt,1.95,2.07));
+  }},
+  // S21 是设计
+  {id:'s21',a:T[20],b:T[21],d:0.34,fn:(lt)=>{
+    $('s21').style.transform='scale('+(1+0.08*(1-eo(cl(S(lt,0,0.25))))).toFixed(4)+')';
+    const t=$('s21t');if(!t.__c){t.__c=makeChars(t);}
+    slam(t.__c,lt,0.04,0.04,0.24,1.35,12);
+    const arr=cells90['s21g'];
+    arr.forEach((d,i)=>{
+      const on=Math.pow(0.5+0.5*Math.sin(lt*7-i*0.2),3);
+      d.style.background=on>0.25?'rgba(245,196,81,'+(0.15+0.5*on)+')':'#151A24';
+    });
+    return S(lt,0,0.1)*(1-S(lt,1.95,2.07));
+  }},
+  // S22 问句
+  {id:'s22',a:T[21],b:T[22],d:0.36,fn:(lt)=>{
+    const q=$('s22q');
+    const p=eo(S(lt,0.08,0.5));
+    q.style.opacity=cl(lt/0.1);
+    q.style.transform='translateY('+((1-p)*26)+'px)';
+    $('s22box').style.opacity=S(lt,0.6,0.9);
+    $('s22cur').style.opacity=0.35+0.65*(Math.sin(lt*9)>0?1:0);
+    return 1;
+  }},
+  // S23 落版
+  {id:'s23',a:T[22],b:T[23],d:0.26,fn:(lt)=>{
+    const p=eo(S(lt,0.05,0.6));
+    const t=$('s23t');
+    t.style.opacity=cl(lt/0.14);
+    t.style.transform='scale('+(1.08-0.08*p)+')';
+    $('s23s').style.opacity=S(lt,0.5,0.85);
+    return (1-S(lt,1.75,2.0));
+  }}
+  ];
+
+  let active=null;
+  scenes.forEach(s=>{
+    const el=$(s.id);
+    if(t>=s.a-0.001&&t<s.b-0.001){el.style.opacity=s.fn(t-s.a);dim=s.d;active=s;el.style.visibility='visible';}
+    else{el.style.opacity=0;el.style.visibility='hidden';}
+  });
+
+  // 相机：全程缓推 + DROP 震屏
+  let sx=0,sy=0,k;
+  k=1.0+0.045*(t/48);
+  const dn=t-T[8];
+  if(dn>=0&&dn<0.55){
+    const a=Math.exp(-dn/0.13)*14;
+    sx+=Math.sin(dn*70)*a; sy+=Math.cos(dn*56)*a*0.75;
+  }
+  const d2=t-T[18];
+  if(d2>=0&&d2<0.4){const a=Math.exp(-d2/0.1)*7;sx+=Math.sin(d2*66)*a;}
+  // 每镜的轻微手持漂移
+  sx+=Math.sin(t*0.9)*1.6; sy+=Math.cos(t*0.7)*1.2;
+  $('stage').style.transform='translate('+sx.toFixed(2)+'px,'+sy.toFixed(2)+'px) scale('+k.toFixed(4)+')';
+
+  // 背景
+  const bscale=1.12+0.06*(t/48);
+  bg.style.transform='translate('+(-18+36*(t/48)).toFixed(1)+'px,'+(-8+16*(t/48)).toFixed(1)+'px) scale('+bscale.toFixed(4)+')';
+  bg.style.filter='brightness('+dim+') saturate(1.05)';
+  leak.style.opacity=leakA*(0.75+0.25*Math.sin(t*1.1));
+  leak.style.transform='translate('+(Math.sin(t*0.35)*30).toFixed(1)+'px,'+(Math.cos(t*0.28)*24).toFixed(1)+'px)';
+
+  // 闪白
+  let f=0;
+  [T[1],T[2],T[3],T[4],T[5],T[6],T[8],T[9],T[10],T[11],T[12],T[13],T[14],T[15],T[16],T[17],T[18],T[19],T[20],T[21],T[22]].forEach(c=>{
+    const dt=t-c;
+    if(dt>=0){
+      const big=(c===T[8]);
+      const amp=big?0.20:(c===T[18]?0.12:0.05);
+      const len=big?0.32:(c===T[18]?0.28:0.18);
+      if(dt<len) f=Math.max(f,amp*Math.pow(1-dt/len,2));
+    }
+  });
+  flash.style.opacity=f;
+}
+window.__setT=ms=>apply(ms/1000);
+window.__ready=true;
+apply(0);
+</script>
+</body>
+</html>

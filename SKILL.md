@@ -4,7 +4,7 @@ description: "用代码动画制作「vibe 知识视频」（AI 科普动效视�
 license: MIT
 compatibility: "需要 Python 3.9+ 与 ffmpeg/ffprobe；渲染需要 Node.js 22+ 与 Remotion（或 Manim / HyperFrames 等引擎，按系列选定）。默认以 DeepSeek API 为模型后端：Claude Code / Codex / OpenCode 等宿主可通过 Anthropic 兼容端点接入（见 assets/deepseek/claude-code-env.sh），也可用 scripts/ds.py 直接调用。"
 metadata:
-  version: "0.6.3"
+  version: "0.6.4"
   author: "vibe-video-deepseek"
   model: "DeepSeek-V4.1-Flash / DeepSeek-V4-Pro"
 allowed-tools: Read Write Edit Glob Grep Bash
@@ -23,6 +23,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 
 | 任务 | 走法 | 先读 |
 |---|---|---|
+| 无旁白静默短片 / 要原创配乐 | 快车道：复制 `assets/silent-film/template.html` → 按 10 条规矩写 SCENES → `music_synth.py` 出四段曲 → `html_film.py` 逐帧渲 + −14 LUFS 归一 | [assets/silent-film/README.md](assets/silent-film/README.md)、[21](references/21-motion-refs.md) |
 | 60 秒内短片 / 一句话试水 | **快车道**：不建工程，直接按「参考 → 提示词 → 出片 → 自审」做（模板见 [examples/short-video-prompt.md](examples/short-video-prompt.md)） | [references/00-overview.md](references/00-overview.md) §快车道 |
 | 3 分钟以上长片 / 要可维护 | 完整流水线，六节点逐个过门（见下） | [00](references/00-overview.md) |
 | 拿到参考片要拆解 | `ref_extract.py` 抽帧 + 帧差找峰值 → 按 [03](references/03-style.md) 写拆片报告 | [03](references/03-style.md) |
@@ -211,6 +212,8 @@ python3 $T/scripts/check_project.py --project $P --final
 | `scripts/ds.py` | DeepSeek 客户端：chat/vision/JSON、TTS、ASR、缓存命中与成本统计 |
 | `scripts/tts_edge.py` | edge-tts 句级配音（无 DEEPSEEK_API_KEY 时的备选；带 WordBoundary 字级时间，text_hash 幂等） |
 | `scripts/make_ass.py` | timeline.json → out/captions.ass（烧录用，1080p 安全边距，按分辨率缩放） |
+| `scripts/html_film.py` | **静默片渲染器**：单 HTML（`window.__setT(ms)`/`__ready`）→ Playwright 逐帧 JPEG → ffmpeg 合成；`--audio` 自动 loudnorm −14 LUFS + 立体声；`--crf/--fps/--keep-frames` |
+| `scripts/music_synth.py` | **原创四段编曲**（build/drop/break/drop2/outro，假 sidechain、riser、impact、多抽头混响）；`--section a,b,kind` 按小节、`--sfx` 打点（whoosh/tick/card/thud/ding/impact） |
 | `scripts/build_final.py` | 分段直拼 + 旁白/配乐/音效混音（-14 LUFS / 限幅）+ 烧字幕 + 成片编码 |
 | `scripts/synth_audio.py` | 自制配乐/音效合成模板（零外部素材，numpy/scipy）：按章编曲六型（night/lab/groove/build/drive/resolve）+ 旋律动机表 + 混响/延迟/侧链泵感/riser+impact，自归一 -19 LUFS |
 | `scripts/bench_scan.py` | 对标基准扫描：切点/镜头分位、响度（LUFS/TP/LRA）、停顿占比、前 12s hook 与全片联系表 |

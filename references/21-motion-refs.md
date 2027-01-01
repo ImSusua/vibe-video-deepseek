@@ -60,6 +60,15 @@ hook(时钟/地点) → 一个物件出现 → 物件被操作(按/翻/扫) → 
 | 落点 | drop 16.70 =「差一点」；drop2 37.57 =「那一格里」 | drop 7.2 = 对比条；drop2 26.4 =「多少小时？」 |
 | 响度 | −15.1 LUFS / 立体声 | −14.5 LUFS / 立体声 |
 
+## 4.1 已落进 skill 的可复用件（v0.6.4）
+
+| 件 | 位置 |
+|---|---|
+| 静默片骨架（3 镜：时钟 → 锚词 slam → 格阵点亮） | `assets/silent-film/template.html` + `README.md`（10 条硬规矩） |
+| 逐帧渲染器（Playwright + loudnorm −14 LUFS + 立体声） | `scripts/html_film.py` |
+| 四段原创编曲（build/drop/break/drop2/outro） | `scripts/music_synth.py` |
+| 两条真实成片源（23 镜 / 14 镜） | `examples/silent-film/chayidian-v2.html`、`zhiban-v2.html` |
+
 ## 5. 还没做（下次优先）
 
 1. `match-cut` 严格版：8px 红刻度 → 环指针 → 第 90 格边线，做形状连续，不做「同母题」。
