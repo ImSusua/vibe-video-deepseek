@@ -4,7 +4,7 @@ description: "用代码动画制作「vibe 知识视频」（AI 科普动效视�
 license: MIT
 compatibility: "需要 Python 3.9+ 与 ffmpeg/ffprobe；渲染需要 Node.js 22+ 与 Remotion（或 Manim / HyperFrames 等引擎，按系列选定）。默认以 DeepSeek API 为模型后端：Claude Code / Codex / OpenCode 等宿主可通过 Anthropic 兼容端点接入（见 assets/deepseek/claude-code-env.sh），也可用 scripts/ds.py 直接调用。"
 metadata:
-  version: "0.6.2"
+  version: "0.6.3"
   author: "vibe-video-deepseek"
   model: "DeepSeek-V4.1-Flash / DeepSeek-V4-Pro"
 allowed-tools: Read Write Edit Glob Grep Bash
@@ -43,6 +43,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 | 写场景时的预防 | 写完 `seg-*.js` 先 `scene_lint.py`（2 秒）→ `layout_audit --sweep 0.5` → 再渲染；规则入 N4/N5 门禁 | [06 §3.4](references/06-motion.md)、[11 §2.16](references/11-pitfalls.md) |
 | 分镜写不下 / 字来不及读 / 旁白在说画面停着 | `storyboard_lint.py`（60 字/8 字/14 字/总字数预算/首句 2 秒钩子）→ 写完场景按「文字停留公式 + 每句一个动作」→ `motion_sync.py` 量静止句（≥1/3 退回） | [18](references/18-lovideo-absorption.md)、[19](references/19-npm-skill-absorption.md)、[06 §3.5–3.6](references/06-motion.md)、[11 §2.18–2.19](references/11-pitfalls.md) |
 | 交付前量「像不像 PPT」/ 空画面 / 蓝紫底 | `film_gate.py`（只读 mp4，三条门禁 + 报告）；知识片用 `--profile explainer` | [15 §7](references/15-explanation-design.md)、[11 §2.13](references/11-pitfalls.md) |
+| 别像 PPT：静默短片每屏只换字、没有物件/镜头/转场 | 先过 9 条体检（≤2.4s/镜 · 构图轮换 · 每 3 屏 1 件道具 · 3 种入场 · 镜头缩放 · ≥3 种转场 · 字体分工 · 数字滚动 · 背景呼吸）→ 再套静默镜头模板 | [21](references/21-motion-refs.md) |
 | 选题太大众 / 没有记忆点 / 想改静默叙事 | 用「身份·处境·黑话」三判据选垂直人群 → 定 2–4 字锚词 → 一条视觉母题 ≥3 次 → 四幕+回扣 → 结尾抛可回答的问题 | [20](references/20-anchor-rhythm-bands.md) |
 | 找素材：图标/字体/音效/配乐/实拍/3D | 先查开源清单与许可红线 → `fetch_assets.py icon/search` 取图标并写 CREDITS | [13-open-assets.md](references/13-open-assets.md) |
 
@@ -188,6 +189,7 @@ python3 $T/scripts/check_project.py --project $P --final
 | [18-lovideo-absorption.md](references/18-lovideo-absorption.md) | 插件吸收（dsh-lovideo）：分镜硬校验、文字停留公式、画面跟着旁白动、联系表 10 条缺陷、铺满围栏、多画幅、风格包协议、参考片蒸馏、改片指令表 |
 | [19-npm-skill-absorption.md](references/19-npm-skill-absorption.md) | GitHub/npm 检索结论（vibe-video-generator V7.5 查无同名）+ npm `vibe-knowledge-video` 吸收：音频指纹连锁失效、全局最优拍点吸附、首句 2 秒钩子、主动作单调、120 BPM 自测基准 |
 | [20-anchor-rhythm-bands.md](references/20-anchor-rhythm-bands.md) | 节奏带（冥想/信息/蒙太奇，字秒与刀分）、四幕+回扣、锚词法（2–4 字 + 四个量化动作）、六叙事原型、垂直选题三判据、模型味四来源、静默知识电影口径、观众视角 12 项自评 |
+| [21-motion-refs.md](references/21-motion-refs.md) | 静默短片「PPT 体检」9 条、opus-motion-library / snapcn / Remotion 可借动效清单、静默镜头模板、差一点 v2 / 值班 v2 执行记账 |
 | [PIPELINE.md](references/PIPELINE.md) | 文件契约、命令参考、排障 |
 
 ## 脚本索引
