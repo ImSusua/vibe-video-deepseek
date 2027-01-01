@@ -4,7 +4,7 @@ description: "用代码动画制作「vibe 知识视频」（AI 科普动效视�
 license: MIT
 compatibility: "需要 Python 3.9+ 与 ffmpeg/ffprobe；渲染需要 Node.js 22+ 与 Remotion（或 Manim / HyperFrames 等引擎，按系列选定）。默认以 DeepSeek API 为模型后端：Claude Code / Codex / OpenCode 等宿主可通过 Anthropic 兼容端点接入（见 assets/deepseek/claude-code-env.sh），也可用 scripts/ds.py 直接调用。"
 metadata:
-  version: "0.6.10"
+  version: "0.6.11"
   author: "vibe-video-deepseek"
   model: "DeepSeek-V4.1-Flash / DeepSeek-V4-Pro"
 allowed-tools: Read Write Edit Glob Grep Bash
@@ -23,7 +23,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 
 | 任务 | 走法 | 先读 |
 |---|---|---|
-| 无旁白静默短片 / 要配乐 | 快车道：复制 `assets/silent-film/template.html` → 按 10 条规矩写 SCENES → **配乐默认用参考曲《We Never (Remix)》**（`bgm_cut.py` 按小节映射剪辑 + 画面 `TIME_SCALE` 对齐 112.907 BPM 网格；只有明确要规避版权才用 `music_synth.py` 自己编）→ 渲前 `preview_film.py --shots` → `html_film.py` 逐帧渲 + −14 LUFS 归一 → 渲完必跑 `qc_film.py` 抽帧目检 | [assets/silent-film/README.md](assets/silent-film/README.md)、[16](references/16-beat-sync.md) §16.8、[21](references/21-motion-refs.md)、[22 §8](references/22-visual-quality.md) |
+| 无旁白静默短片 / 要配乐 | 快车道：复制 `assets/silent-film/template.html` → 按 10 条规矩写 SCENES → **配乐默认用参考曲《We Never (Remix)》**（`bgm_cut.py` 按小节映射剪辑 → `bgm_polish.py` 段落均衡 + 画面 `TIME_SCALE` 对齐 112.907 BPM 网格；只有明确要规避版权才用 `music_synth.py` 自己编）→ 渲前 `preview_film.py --shots` → `html_film.py` 逐帧渲 + −14 LUFS 归一 → 渲完必跑 `qc_film.py` 抽帧目检 | [assets/silent-film/README.md](assets/silent-film/README.md)、[16](references/16-beat-sync.md) §16.8、[21](references/21-motion-refs.md)、[22 §8](references/22-visual-quality.md) |
 | 60 秒内短片 / 一句话试水 | **快车道**：不建工程，直接按「参考 → 提示词 → 出片 → 自审」做（模板见 [examples/short-video-prompt.md](examples/short-video-prompt.md)） | [references/00-overview.md](references/00-overview.md) §快车道 |
 | 3 分钟以上长片 / 要可维护 | 完整流水线，六节点逐个过门（见下） | [00](references/00-overview.md) |
 | 拿到参考片要拆解 | `ref_extract.py` 抽帧 + 帧差找峰值 → 按 [03](references/03-style.md) 写拆片报告 | [03](references/03-style.md) |
@@ -45,6 +45,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 | 分镜写不下 / 字来不及读 / 旁白在说画面停着 | `storyboard_lint.py`（60 字/8 字/14 字/总字数预算/首句 2 秒钩子）→ 写完场景按「文字停留公式 + 每句一个动作」→ `motion_sync.py` 量静止句（≥1/3 退回） | [18](references/18-lovideo-absorption.md)、[19](references/19-npm-skill-absorption.md)、[06 §3.5–3.6](references/06-motion.md)、[11 §2.18–2.19](references/11-pitfalls.md) |
 | 交付前量「像不像 PPT」/ 空画面 / 蓝紫底 | `film_gate.py`（只读 mp4，三条门禁 + 报告）；知识片用 `--profile explainer` | [15 §7](references/15-explanation-design.md)、[11 §2.13](references/11-pitfalls.md) |
 | 静默片配乐不对味 / 自己编的曲不像「那种片」 | **默认就是《We Never (Remix)》**：`bgm_cut.py --map "成片小节:原曲小节"` 按小节重排 + 叠 SFX，画面 `const TS=bar_ms/设计小节长; __setT(ms)=>apply(ms/1000/TS)`；±2% 内可 atempo，超 5% 别拉伸改缩放画面 | [16](references/16-beat-sync.md) §16.8 |
+| 配乐忽高忽低 / 像切歌 / 把画面盖住 | 根因是 `--map` 跨段硬拼 + 原曲 drop 整段搬来（相邻小节差 5~6 dB）→ 主体改成**一段连续小节** + `bgm_polish.py --in cut.wav --out bgm.wav --arc "17.01=1.2,36.14=1.2" --warn 2.5`（慢包络均衡，保留鼓点）；验收：逐小节相邻差 ≤1.5 dB、std ≤0.5 dB，再重测 LUFS 补到 −14.0 | [16](references/16-beat-sync.md) §16.8、[22 §6](references/22-visual-quality.md) |
 | 别像 PPT：静默短片每屏只换字、没有物件/镜头/转场 | 先过 9 条体检（≤2.4s/镜 · 构图轮换 · 每 3 屏 1 件道具 · 3 种入场 · 镜头缩放 · ≥3 种转场 · 字体分工 · 数字滚动 · 背景呼吸）→ 再套静默镜头模板 | [21](references/21-motion-refs.md) |
 | 选题太大众 / 没有记忆点 / 想改静默叙事 | 用「身份·处境·黑话」三判据选垂直人群 → 定 2–4 字锚词 → 一条视觉母题 ≥3 次 → 四幕+回扣 → 结尾抛可回答的问题 | [20](references/20-anchor-rhythm-bands.md) |
 | 要底图 / 不要全靠生成 | **实拍优先：能用实拍就用实拍**——`python3 $T/scripts/photo_search.py "<英文词>" -n 12 [--download 3 --out assets/real]`（Commons 免 key，只留 CC0/PD/CC BY）→ 裁切调色直接用；只有实拍不可得（虚构卡面/虚构 UI）才生成并写明理由；登记 `CREDITS-photos.md` | [17 §2.5](references/17-visual-assets.md)、[22 §5.0](references/22-visual-quality.md) |
@@ -221,6 +222,7 @@ python3 $T/scripts/check_project.py --project $P --final
 | `scripts/tts_edge.py` | edge-tts 句级配音（无 DEEPSEEK_API_KEY 时的备选；带 WordBoundary 字级时间，text_hash 幂等） |
 | `scripts/make_ass.py` | timeline.json → out/captions.ass（烧录用，1080p 安全边距，按分辨率缩放） |
 | `scripts/bgm_cut.py` | **外部 BGM 段落重排（卡点剪）**：`--map "0-6:0-6,7:6,8-21:7-20,22:73"` 把原曲按小节剪成配合画面的结构（跳剪处 4ms 零长度淡接，不漂移）；`--sfx/--sfx-scale/--sfx-gain` 叠音效；印出成片逐小节能量核对 drop |
+| `scripts/bgm_polish.py` | **BGM 段落均衡（防「忽高忽低」）**：`--in cut.wav --out bgm.wav --arc "17.01=1.2,36.14=1.2" --warn 2.5` —— 0.35s RMS 慢包络 AGC（±6 dB、0.3s 平滑，只压慢包络保留鼓点），首尾增益渐回 0 dB 不抵消淡入淡出；印前后逐小节 RMS、相邻差与 std，超阈值报 WARN |
 | `scripts/html_film.py` | **静默片渲染器**：单 HTML（`window.__setT(ms)`/`__ready`）→ Playwright 逐帧 JPEG → ffmpeg 合成；`--audio` 自动 loudnorm −14 LUFS + 立体声；`--crf/--fps/--keep-frames` |
 | `scripts/music_synth.py` | **原创四段编曲**（build/drop/break/drop2/outro，假 sidechain、riser、impact、多抽头混响）；`--section a,b,kind` 按小节、`--sfx` 打点（whoosh/tick/card/thud/ding/impact） |
 | `scripts/build_final.py` | 分段直拼 + 旁白/配乐/音效混音（-14 LUFS / 限幅）+ 烧字幕 + 成片编码 |

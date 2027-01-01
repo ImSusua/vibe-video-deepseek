@@ -197,6 +197,7 @@ scripts/
   html_film.py                   单 HTML 帧驱动渲染器：Playwright 逐帧 → ffmpeg（--audio 自动归一 -14 LUFS）
   music_synth.py                 四段原创编曲合成器（build/drop/break/drop2/outro）+ SFX（规避版权时才用）
   bgm_cut.py                     把外部 BGM 按小节重排成配合画面的结构（--map 跳剪、--sfx 打点、印逐小节能量）
+  bgm_polish.py                  BGM 段落均衡：0.35s 慢包络 AGC 压掉忽高忽低（--arc 留小弧），印前后逐小节 RMS 与跳变
   photo_search.py                实拍优先：搜 Wikimedia Commons / Pexels / Pixabay / Unsplash 的真实照片，下载即写 CREDITS-photos.md
   preview_film.py                编译期预览：从 HTML 秒级抽静帧 + 3 列 640px 联系表（--shots 按镜 / --times）
   qc_film.py                     渲后强制抽帧验收：mp4 按镜抽帧 + 大格联系表 + report.md（p1/p99/对比 + GRAY?/DARK? 提示 + 签核表）
@@ -211,6 +212,7 @@ examples/
   silent-film/v4/                静默短片 v4 样例：core.css + core.js + 两条成片 HTML（23/16 镜）+ 10 张底图
   silent-film/v5/                v5 实拍版：6 张 Commons 实拍替换底图 + CREDITS-photos.md
   silent-film/v6/                v6 夜化版：实拍底图夜化四步 + 空病床/窗外夜景 + 4 处版式修复（抽帧验收后）
+  silent-film/v7/                v7 音频返工：连续映射 + bgm_polish 均衡，只换音轨（视频流 copy 自 v6）
 assets/
   pack/                          本地开放素材包（17.6MB / 149 文件，全 CC0·OFL·ISC）：字体 10 / 贴图 7 / 图标 100 / 音效 32
   silent-film/                   静默短片最小骨架 template.html + 写场景 10 条硬规矩
@@ -226,7 +228,8 @@ assets/
 - **静默片工具链**：`scripts/html_film.py`（单 HTML 逐帧渲染）、`scripts/bgm_cut.py`（把《We Never (Remix)》按小节重排对齐画面结构，`--map "成片小节:原曲小节"` + `--sfx`，印逐小节能量验收）、`scripts/music_synth.py`（规避版权时的四段编曲备选）；`assets/silent-film/`（最小骨架 + 10 条硬规矩）；`examples/silent-film/v4/`（《差一点》23 镜 / 《值班》16 镜成片源）。
 - **反 PPT 体检**：[references/21-motion-refs.md](references/21-motion-refs.md) 9 条量化体检（≤2.4s/镜、构图轮换、每 3 屏 1 件道具、3 种入场、镜头缩放、≥3 种转场、字体分工、数字滚动、背景呼吸）；[20](references/20-anchor-rhythm-bands.md) 锚词法与垂直选题；[16 §16.8](references/16-beat-sync.md) 静默片配乐走法。
 - **渲前预览 + 渲后必抽帧**（v0.6.9）：改完版式先 `preview_film.py --shots`（秒级静帧）；每次渲染完必须 `qc_film.py` 按镜抽帧出 3 列 640px 大格联系表并逐镜目检签核——见 [references/22-visual-quality.md](references/22-visual-quality.md) §8。
-- 完整变更见 [CHANGELOG.md](CHANGELOG.md)（v0.6.0 → v0.6.9）。
+- **BGM 段落均衡**（v0.6.11）：`scripts/bgm_polish.py` 用 0.35s 慢包络把「跨段硬拼 + 原曲 drop」造成的 5~6 dB 段落台阶压平（只压慢包络、保留鼓点），`--arc` 在每个情绪高点留 +1.2 dB 小弧；验收 `--warn 2.5` 要求相邻小节 ≤1.5 dB、std ≤0.5 dB。见 [16 §16.8](references/16-beat-sync.md)，样例 `examples/silent-film/v7/`。
+- 完整变更见 [CHANGELOG.md](CHANGELOG.md)（v0.6.0 → v0.6.11）。
 
 ## 关于开源项目的分工
 

@@ -23,9 +23,10 @@
 ```bash
 # 1) 渲前预览（秒级）：每镜 72% 一帧，3 列 640px 联系表
 python3 /root/vibe-video-deepseek/scripts/preview_film.py chayidian.html --shots --out _preview
-# 2) 渲染 + 配乐（BGM 复用 ../v4/out/ban_bgm.wav / zhi_bgm.wav，或按 ../README.md 的 bgm_cut 参数生成）
+# 2) 渲染 + 配乐：v6 交付时用的是 v4 的旧床（已弃用，忽高忽低）；新配乐按 ../v7/README.md 的
+#    「连续段映射 + bgm_polish 均衡」生成，再重测 LUFS 定 volume。下面以 v7 床为例：
 python3 /root/vibe-video-deepseek/scripts/html_film.py --html chayidian.html --out out/ban_v6_silent.mp4 --dur 48.89 --crf 17
-ffmpeg -y -i out/ban_v6_silent.mp4 -i out/ban_bgm.wav -map 0:v:0 -map 1:a:0 -c:v copy -af volume=-2.4dB \
+ffmpeg -y -i out/ban_v6_silent.mp4 -i out/ban_bgm.wav -map 0:v:0 -map 1:a:0 -c:v copy -af volume=-1.3dB \
   -c:a aac -ac 2 -ar 44100 -b:a 192k -shortest -movflags +faststart out/chayidian-v6.mp4
 # 3) 渲后强制抽帧验收 → 打开 sheet_*.jpg 逐格看 → report.md 签核
 python3 /root/vibe-video-deepseek/scripts/qc_film.py --video out/chayidian-v6.mp4 --bar 2.12564 --count 23
