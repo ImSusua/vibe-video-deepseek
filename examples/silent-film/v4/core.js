@@ -17,10 +17,19 @@ function KB(plate, lt, dur, s0, s1, dx = 0, dy = 0) {
   const x = lerp(dx, -dx, p), y = lerp(dy, -dy, p);
   plate.style.transform = `scale(${s.toFixed(4)}) translate(${x.toFixed(3)}%,${y.toFixed(3)}%)`;
 }
-/* 遮罩上推（逐行） */
+/* 遮罩上推（逐行）
+ * 旧写法 translateY((1-eo(p))*110%) 的 110% 是相对「文字自身高度」，
+ * 当 .mr 容器比文字高（如 height:330px 装 297px 的字）时，初始位置只有 1.1×字高，
+ * 仍有 10–40% 的字露在遮罩里——还没到入场时间就露出一截。
+ * 现在按「容器高度 + 余量」用 px 位移，且 p<=0 直接 visibility:hidden 兜底。 */
 function rise(el, p, dy = 110) {
   const c = el.firstElementChild;
-  if (c) c.style.transform = `translateY(${((1 - eo(p)) * dy).toFixed(2)}%)`;
+  if (!c) return;
+  const q = cl(p);
+  if (q <= 0) { el.style.visibility = 'hidden'; c.style.transform = 'translateY(0px)'; return; }
+  el.style.visibility = 'visible';
+  const h = Math.max(el.clientHeight, c.offsetHeight) + 16;
+  c.style.transform = `translateY(${((1 - eo(q)) * h).toFixed(2)}px)`;
 }
 /* 透明度 */
 function op(el, p) { el.style.opacity = cl(p).toFixed(3); }

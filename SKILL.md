@@ -4,7 +4,7 @@ description: "用代码动画制作「vibe 知识视频」（AI 科普动效视�
 license: MIT
 compatibility: "需要 Python 3.9+ 与 ffmpeg/ffprobe；渲染需要 Node.js 22+ 与 Remotion（或 Manim / HyperFrames 等引擎，按系列选定）。默认以 DeepSeek API 为模型后端：Claude Code / Codex / OpenCode 等宿主可通过 Anthropic 兼容端点接入（见 assets/deepseek/claude-code-env.sh），也可用 scripts/ds.py 直接调用。"
 metadata:
-  version: "0.6.9"
+  version: "0.6.10"
   author: "vibe-video-deepseek"
   model: "DeepSeek-V4.1-Flash / DeepSeek-V4-Pro"
 allowed-tools: Read Write Edit Glob Grep Bash
@@ -50,7 +50,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 | 要底图 / 不要全靠生成 | **实拍优先：能用实拍就用实拍**——`python3 $T/scripts/photo_search.py "<英文词>" -n 12 [--download 3 --out assets/real]`（Commons 免 key，只留 CC0/PD/CC BY）→ 裁切调色直接用；只有实拍不可得（虚构卡面/虚构 UI）才生成并写明理由；登记 `CREDITS-photos.md` | [17 §2.5](references/17-visual-assets.md)、[22 §5.0](references/22-visual-quality.md) |
 | 画面素材差 / 只有黑底大字 / 没有纹理与好字 | 先取 `assets/pack/`（17.6MB：得意黑+思源宋黑+文楷子集、纸/纸板/混凝土/灰尘划痕、Lucide 100 图标、32 个 CC0 音效）→ 照片做底 + 纸/颗粒叠层 + 四种字体分工 + 编辑排版九版式；渲前过 10 条自检 | [22](references/22-visual-quality.md)、[13 §9](references/13-open-assets.md)、`assets/pack/README.md` |
 | 要重做静默短片视觉（v4 纸感/胶片/编辑排版） | 抄 `examples/silent-film/v4/`（core.css + core.js + 两条 23/16 镜 HTML，直接按 112.907 BPM 小节网格写 `T(n)=n×BAR`） | [22](references/22-visual-quality.md) §5 |
-| 改完版式/底图要开渲前先看 | `python3 $T/scripts/preview_film.py film.html --shots`（每镜 72% 一帧；`--lead 0.5,0.85` 一镜两张；`--times 0.6,18.6` 指定时刻）→ 看 sheet 再决定渲不渲 | [22 §8](references/22-visual-quality.md) |
+| 改完版式/底图要开渲前先看 | `python3 $T/scripts/preview_film.py film.html --shots --audit`（每镜 72% 一帧；`--audit` 逐镜起点查 .mr 是否提前露字；`--lead 0.5,0.85` 一镜两张；`--times` 指定时刻）→ 看 sheet 再决定渲不渲 | [22 §8](references/22-visual-quality.md) |
 | 渲染完 / 要交片前 | **必跑** `python3 $T/scripts/qc_film.py --video out/x.mp4 --bar 2.12564 --count 23`（或 `--times/--fps/--shots`）→ 打开 `sheet_*.jpg` 逐格看、看 `report.md` 的 GRAY?/DARK? → 签核；没跑 = 未完成 | [22 §8](references/22-visual-quality.md) |
 | 找素材：图标/字体/音效/配乐/实拍/3D | 先查开源清单与许可红线 → `fetch_assets.py icon/search` 取图标并写 CREDITS | [13-open-assets.md](references/13-open-assets.md) |
 
@@ -227,6 +227,6 @@ python3 $T/scripts/check_project.py --project $P --final
 | `scripts/synth_audio.py` | 自制配乐/音效合成模板（零外部素材，numpy/scipy）：按章编曲六型（night/lab/groove/build/drive/resolve）+ 旋律动机表 + 混响/延迟/侧链泵感/riser+impact，自归一 -19 LUFS |
 | `scripts/bench_scan.py` | 对标基准扫描：切点/镜头分位、响度（LUFS/TP/LRA）、停顿占比、前 12s hook 与全片联系表 |
 | `scripts/fetch_assets.py` | 开源素材助手：`list` 清单 / `search` 搜 Iconify 图标 / `icon` 下 SVG 并写 CREDITS.md（含许可） |
-| `scripts/preview_film.py` | **编译期预览**：直接从 HTML 抽任意时刻静帧（`--shots` 按 `window.__SHOTS` 每镜 72%、`--lead` 多值、`--times`、`--every`），拼 3 列 640px 联系表；秒级，不渲染整片 |
+| `scripts/preview_film.py` | **编译期预览**：直接从 HTML 抽任意时刻静帧（`--shots` 按 `window.__SHOTS` 每镜 72%、`--lead` 多值、`--times`、`--every`；`--audit` 逐镜起点查 .mr 遮罩是否提前露字），拼 3 列 640px 联系表；秒级，不渲染整片 |
 | `scripts/qc_film.py` | **成品后强制抽帧验收**：从 mp4 按 `--bar+--count`（一镜一小节）/`--times`/`--fps`/`--shots` 抽帧 → `frames/` 原图 + `sheet_*.jpg` 大格联系表 + `report.md`（每帧 p1/p50/p99/对比/亮度，GRAY?/DARK? 自动提示 + 人工签核表）；**渲完必跑，未跑=未完成** |
 | `scripts/photo_search.py` | **找实拍（实拍优先）**：Wikimedia Commons（免 key，REST 搜索 + 分类）或 Pexels/Pixabay/Unsplash（env key）搜真实照片；默认只列 CC0/PD/CC BY，`--download` 自动写 `CREDITS-photos.md` + `photo-manifest.json` |

@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.6.10 — rise 遮罩提前露字修复 + preview --audit（2027-01-01 晚二改）
+- 修 `core.js` 的 `rise()`（v4/v5/v6 样例与 template 系引擎）：
+  - 旧写法 `translateY((1-eo(p))*110%)` 的 110% 相对「字自身高度」，`.mr` 容器比字高时初始位移不够，镜头开场就露出 10–34% 的字（差一点 S5/S10/S12/S18/S20 共 10 处，最重 S12「白抽了」露 34%）
+  - 新写法：按「容器高度 + 16px 余量」用 px 位移；`p<=0` 时 `el.style.visibility='hidden'` 兜底，`p>0` 恢复 visible
+- `scripts/preview_film.py` 新增 `--audit`（配 `--shots`）：逐镜起点（a+0.01s）在浏览器里量每个 `.mr` 子元素与遮罩的交叠比例，>2% 即报「未入场先露字」并给修法；旧版报 10 处、修复后 0 处。顺带修了 --audit 里误用变量名覆盖 browser 的 bug
+- `references/22-visual-quality.md`：§6 排错表加「遮罩上推的字还没到时间就露一截」；§5.2 加 v6.1 记账；§8.1 预览命令加 `--audit`；§8.2 判据加「audit 无告警」
+- `SKILL.md`：version 0.6.10；速查表「渲前 preview」行与脚本索引补 `--audit`
+- 工程 v6 两条片重渲（差一点 48.89s 54.2MB / 值班 34.01s 36.6MB），重新 mux、重跑 `qc_film.py` 签核
+
 ## v0.6.9 — 渲前预览 + 渲后必抽帧验收（2027-01-01 晚）
 - 新增 `scripts/preview_film.py`（**编译期预览**）：直接从 HTML 抽任意时刻静帧（`--shots` 按 `window.__SHOTS` 每镜 72%、`--lead 0.5,0.85` 一镜多张、`--times`、`--every`），拼 3 列 × 640px 联系表；秒级，不渲染整片
 - 新增 `scripts/qc_film.py`（**渲后强制抽帧验收**）：mp4 → 按 `--bar+--count`（一镜一小节）/ `--times` / `--fps` / `--shots` 抽帧 → `frames/` 原图 + `sheet_*.jpg`（3 列 × 640px，带 #/时间）+ `report.md`（每帧 p1/p50/p99/对比/均值，GRAY?/DARK? 提示 + 人工签核表）
