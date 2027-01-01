@@ -9,6 +9,7 @@
 | `scripts/bgm_cut.py` | **默认配乐路线**：按小节映射把参考曲剪成配合画面的结构 + 叠 SFX + 印逐小节能量 |
 | `scripts/music_synth.py` | 备选：四段原创编曲（build/drop/break/drop2/outro）+ riser + 落点 + 音效（仅在要规避版权时用） |
 | `examples/silent-film/` | 两条真实成片源（23 镜 / 14 镜），照它抄 |
+| `examples/silent-film/v4/` | **v4 视觉样例**（core.css 八层叠层 + core.js 引擎 + 《差一点》23 镜 / 《值班》16 镜 + 10 张底图）：纸感/胶片/编辑排版，直接按小节网格写 `T(n)=n×BAR`，不用 `TIME_SCALE`；配套 [22](../../references/22-visual-quality.md) |
 
 ## 起步命令
 

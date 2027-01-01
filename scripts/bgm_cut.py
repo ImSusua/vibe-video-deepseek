@@ -131,9 +131,17 @@ def main() -> None:
     if a.sfx:
         sys.path.insert(0, str(Path(__file__).resolve().parent))
         try:
-            from audio_synth2 import add_sfx  # 同目录；skill 下没有该模块时由调用方先放
+            add_sfx = None
+            for mod in ("music_synth", "audio_synth2"):
+                try:
+                    add_sfx = __import__(mod).add_sfx
+                    break
+                except Exception:
+                    continue
+            if add_sfx is None:
+                raise ImportError("同目录需要 music_synth.py")
         except Exception as e:  # noqa
-            raise SystemExit(f"需要 audio_synth2.py 提供 add_sfx: {e}")
+            raise SystemExit(f"需要 music_synth.py 提供 add_sfx: {e}")
         cues = []
         for item in a.sfx.split(","):
             item = item.strip()

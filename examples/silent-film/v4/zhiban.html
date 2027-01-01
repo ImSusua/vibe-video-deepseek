@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>值班 · v4</title>
+<link rel="stylesheet" href="core.css">
+<style>
+  #s4{background:#EDE4D2 url('assets/pack/textures/paper-006.jpg') center/cover}
+  #s4::after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 30% 25%,rgba(255,252,240,.4),rgba(120,110,90,.25) 90%)}
+  #s8{background:#06100F url('assets/pack/textures/paper-006.jpg') center/cover;background-blend-mode:overlay}
+  #s8 .veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 50%,rgba(6,16,15,.35),rgba(4,10,10,.92) 82%)}
+  .cell{width:92px;height:92px;border-radius:10px;background:rgba(111,227,210,.05);box-shadow:inset 0 0 0 1px rgba(111,227,210,.16)}
+  .cell.on{background:#5FE0CE;box-shadow:0 0 26px rgba(95,224,206,.45)}
+  .cell.off{background:rgba(242,231,211,.04);box-shadow:inset 0 0 0 1px rgba(242,231,211,.12)}
+  .stamp-teal{border-color:#2F9E94;color:#2F9E94}
+  #s3 .head{position:absolute;left:136px;top:196px;font-family:'SerifSC';font-size:88px;color:#F2E7D3;letter-spacing:4px}
+</style></head>
+<body>
+<div id="stage">
+
+<!-- ============ S0 23:00 ============ -->
+<section class="shot" id="s0">
+  <div class="plate" id="p0" style="background-image:url(assets/img/ward-room.jpg);background-position:58% 46%;filter:brightness(1.7) contrast(1.05) saturate(1.05)"></div>
+  <div class="scrim" style="background:linear-gradient(90deg,rgba(4,9,9,.94) 0%,rgba(4,9,9,.8) 24%,rgba(4,9,9,.16) 54%,rgba(4,9,9,.06) 100%)"></div>
+  <div class="scrim b"></div>
+  <div class="kick tsh" id="s0k" style="position:absolute;left:136px;top:132px;color:#8FA8A6">夜班 · 规培医生</div>
+  <div class="mr" id="s0t" style="position:absolute;left:112px;top:210px;height:360px">
+    <i class="bebas" style="font-size:376px;line-height:.86;letter-spacing:2px;color:#F2E7D3;display:block;text-shadow:0 16px 70px rgba(0,0,0,.74)">23:00</i>
+  </div>
+  <div style="position:absolute;left:140px;top:660px;display:flex;align-items:center;gap:26px">
+    <div id="s0line" style="width:0;height:3px;background:#5FE0CE"></div>
+    <div class="mr" id="s0k2"><i class="kai" style="font-size:64px;color:#DDE6E2">还没下班。</i></div>
+  </div>
+  <div class="kick" id="s0f" style="position:absolute;left:140px;bottom:92px;letter-spacing:.3em;color:#8FA8A6">值班室 · 灯还亮着</div>
+</section>
+
+<!-- ============ S1 24 格 ============ -->
+<section class="shot" id="s1">
+  <div style="position:absolute;left:0;top:0;width:50%;height:100%;overflow:hidden">
+    <div class="plate" id="p1" style="inset:0;background-image:url(assets/img/ward-roster.jpg);background-position:44% 50%;filter:brightness(1.35)"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(90deg,rgba(4,9,9,.28) 0%,rgba(4,9,9,.06) 40%,rgba(4,10,10,.96) 100%)"></div>
+  </div>
+  <div style="position:absolute;left:50%;top:0;width:50%;height:100%;background:radial-gradient(ellipse at 62% 45%,#0A1B1A 0%,#06100F 58%,#040A0A 100%)"></div>
+  <div class="kick" style="position:absolute;left:1000px;top:126px;color:#7FA09C;letter-spacing:.32em">排班表 · 示意</div>
+  <div style="position:absolute;left:996px;top:186px;display:flex;align-items:flex-end;gap:16px">
+    <span class="bebas" style="font-size:260px;line-height:.84;color:#5FE0CE">24</span>
+    <span class="serif" style="font-size:86px;color:#F2E7D3;padding-bottom:16px">格</span>
+  </div>
+  <div class="serif" style="position:absolute;left:1002px;top:470px;font-size:56px;color:#E7EFEC">一天，被切成 24 格。</div>
+  <div id="s1g" style="position:absolute;left:1000px;top:580px;display:grid;grid-template-columns:repeat(8,74px);gap:12px"></div>
+  <div class="kai" style="position:absolute;left:1002px;bottom:92px;font-size:44px;color:#8FA8A6">每一格，一小时。</div>
+  <div class="kick" style="position:absolute;left:136px;bottom:92px;color:#8FA8A6">周三 · 排班表</div>
+</section>
+
+<!-- ============ S2 18 小时 ============ -->
+<section class="shot" id="s2">
+  <div class="plate" id="p2" style="background-image:url(assets/img/ward-corridor.jpg);background-position:56% 50%;filter:brightness(1.35)"></div>
+  <div class="scrim l"></div><div class="scrim b"></div>
+  <div class="kick" style="position:absolute;left:136px;top:132px;color:#8FA8A6">连续在院</div>
+  <div style="position:absolute;left:112px;top:236px;display:flex;align-items:flex-end;gap:18px">
+    <span class="bebas tsh" id="s2n" style="font-size:390px;line-height:.82;color:#F2E7D3">0</span>
+    <span class="serif" style="font-size:120px;color:#5FE0CE;padding-bottom:26px">小时</span>
+  </div>
+  <div class="serif" style="position:absolute;left:140px;top:690px;font-size:88px;color:#F2E7D3">你还没下班。</div>
+  <div class="kick" style="position:absolute;left:140px;bottom:92px;color:#8FA8A6;letter-spacing:.28em">从早上查房，到夜里收病人</div>
+</section>
+
+<!-- ============ S3 DROP 35.9 vs 22.7 ============ -->
+<section class="shot" id="s3">
+  <div class="plate" id="p3" style="background-image:url(assets/img/ward-coat.jpg);background-position:58% 50%;filter:brightness(1.05)"></div>
+  <div class="scrim c"></div><div class="scrim b"></div>
+  <div class="kick" style="position:absolute;left:136px;top:112px;color:#8FA8A6">严重医疗差错 · 每 100 名住院医</div>
+  <div class="head" id="s3h">多睡一点，会怎样？</div>
+  <div style="position:absolute;left:136px;top:372px;width:1500px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <div class="serif" style="font-size:64px;color:#F2E7D3">传统排班</div>
+      <div class="bebas" id="s3n1" style="font-size:190px;line-height:.86;color:#E2563F">0%</div>
+    </div>
+    <div style="position:relative;height:34px;background:rgba(242,231,211,.12);border-radius:6px;margin-top:6px">
+      <div id="s3b1" style="position:absolute;left:0;top:0;height:34px;width:0;border-radius:6px;background:linear-gradient(90deg,#B33A2C,#E2563F)"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:64px">
+      <div class="serif" style="font-size:64px;color:#F2E7D3">缩短排班</div>
+      <div class="bebas" id="s3n2" style="font-size:190px;line-height:.86;color:#5FE0CE">0%</div>
+    </div>
+    <div style="position:relative;height:34px;background:rgba(242,231,211,.12);border-radius:6px;margin-top:6px">
+      <div id="s3b2" style="position:absolute;left:0;top:0;height:34px;width:0;border-radius:6px;background:linear-gradient(90deg,#2E8C86,#5FE0CE)"></div>
+    </div>
+  </div>
+  <div class="kick" style="position:absolute;left:140px;bottom:84px;color:#7F9894;letter-spacing:.2em">Landrigan et al. 2004, NEJM · 29 家 ICU · 2932 名住院医 · 随访 1 年</div>
+</section>
+
+<!-- ============ S4 少睡一点 ============ -->
+<section class="shot" id="s4">
+  <div class="kick" style="position:absolute;left:140px;top:122px;color:#5E6F6B;letter-spacing:.34em">NEJM · 2004</div>
+  <div class="mr" id="s4a" style="position:absolute;left:132px;top:250px;height:210px">
+    <i class="serif" style="font-size:150px;line-height:1.15;color:#101C1B;display:block">少睡一点，</i>
+  </div>
+  <div class="mr" id="s4b" style="position:absolute;left:132px;top:446px;height:260px">
+    <i class="serif" style="font-size:164px;line-height:1.14;color:#101C1B;display:block">错就<span style="color:#1E8F85">多</span>一点。</i>
+  </div>
+  <div id="s4u" style="position:absolute;left:142px;top:740px;width:0;height:9px;background:#1E8F85"></div>
+  <div class="kai" id="s4n" style="position:absolute;left:142px;top:792px;font-size:48px;color:#43514E">同一批人，两种排班，一年随访。</div>
+</section>
+
+<!-- ============ S5 倦怠三词 ============ -->
+<section class="shot" id="s5">
+  <div class="plate" id="p5" style="background-image:url(assets/img/ward-room.jpg);background-position:46% 50%;filter:brightness(1.15)"></div>
+  <div class="scrim l"></div>
+  <div class="kick" style="position:absolute;left:136px;top:120px;color:#8FA8A6">倦怠的三个信号 · Maslach</div>
+  <div style="position:absolute;left:132px;top:196px">
+    <div class="mr w5" style="height:190px"><i style="display:flex;align-items:baseline;gap:30px"><span class="serif" style="font-size:160px;color:#F2E7D3;display:block">耗竭</span><span class="kai" style="font-size:46px;color:#8FA8A6">情绪耗尽</span></i></div>
+    <div class="mr w5" style="height:190px"><i style="display:flex;align-items:baseline;gap:30px"><span class="serif" style="font-size:160px;color:#F2E7D3;display:block">疏离</span><span class="kai" style="font-size:46px;color:#8FA8A6">把人当病例</span></i></div>
+    <div class="mr w5" style="height:190px"><i style="display:flex;align-items:baseline;gap:30px"><span class="serif" style="font-size:160px;color:#F2E7D3;display:block">无感</span><span class="kai" style="font-size:46px;color:#8FA8A6">做了也没用</span></i></div>
+  </div>
+  <div class="kick" style="position:absolute;left:138px;bottom:92px;color:#7F9894">Maslach Burnout Inventory · 三个维度，缺一不可</div>
+</section>
+
+<!-- ============ S6 不睡整觉 ============ -->
+<section class="shot" id="s6">
+  <div class="plate" id="p6" style="background-image:url(assets/img/ward-corridor.jpg);background-position:40% 50%;filter:brightness(1.1)"></div>
+  <div class="scrim c"></div><div class="scrim b"></div>
+  <div class="kick" style="position:absolute;left:0;right:0;top:130px;text-align:center;color:#8FA8A6;letter-spacing:.32em">夜班 · 第 2 年</div>
+  <div class="mr" id="s6a" style="position:absolute;left:0;right:0;top:350px;text-align:center;height:210px">
+    <i class="serif" style="font-size:150px;line-height:1.2;color:#F2E7D3;display:block;letter-spacing:4px">我学会了不睡整觉。</i>
+  </div>
+  <div class="kai" id="s6n" style="position:absolute;left:0;right:0;top:600px;text-align:center;font-size:52px;color:#A7BDB9">不是段子。是排班表教出来的。</div>
+</section>
+
+<!-- ============ S7 是代价 ============ -->
+<section class="shot" id="s7">
+  <div class="plate" id="p7" style="background-image:url(assets/img/ward-coat.jpg);background-position:50% 46%;filter:brightness(.9)"></div>
+  <div class="scrim c"></div>
+  <div class="kick" style="position:absolute;left:0;right:0;top:126px;text-align:center;color:#8FA8A6;letter-spacing:.36em">代价</div>
+  <div class="mr" id="s7a" style="position:absolute;left:0;right:0;top:300px;text-align:center;height:230px">
+    <i class="serif" style="font-size:190px;line-height:1.12;color:#F2E7D3;display:block;letter-spacing:8px">不是坚强，</i>
+  </div>
+  <div class="mr" id="s7b" style="position:absolute;left:0;right:0;top:520px;text-align:center;height:300px">
+    <i class="serif" style="font-size:250px;line-height:1.1;color:#5FE0CE;display:block;letter-spacing:10px;text-shadow:0 0 80px rgba(95,224,206,.35)">是代价。</i>
+  </div>
+</section>
+
+<!-- ============ S8 18 格 / 6 格 ============ -->
+<section class="shot" id="s8">
+  <div class="veil"></div>
+  <div style="position:absolute;left:132px;top:150px">
+    <div class="kick" style="color:#7FA09C;letter-spacing:.3em">24 小时里</div>
+    <div style="margin-top:24px;display:flex;align-items:baseline;gap:22px">
+      <span class="bebas" id="s8n" style="font-size:280px;line-height:.84;color:#5FE0CE">0</span>
+      <span class="serif" style="font-size:100px;color:#F2E7D3">格在岗</span>
+    </div>
+  </div>
+  <div id="s8g" style="position:absolute;left:986px;top:246px;display:grid;grid-template-columns:repeat(6,96px);gap:14px"></div>
+  <div style="position:absolute;left:986px;bottom:118px;font-family:'SerifSC';font-size:72px;color:#F2E7D3">剩下的 6 格，是睡觉。</div>
+  <div class="kick" style="position:absolute;left:136px;bottom:92px;color:#7F9894;letter-spacing:.26em">排班示意 · 不代表所有科室</div>
+</section>
+
+<!-- ============ S9 那个名字 ============ -->
+<section class="shot" id="s9">
+  <div style="position:absolute;right:0;top:0;width:46%;height:100%;overflow:hidden">
+    <div class="plate" id="p9" style="inset:0;background-image:url(assets/img/ward-roster.jpg);background-position:68% 50%;filter:brightness(1.4)"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(90deg,#06100F 0%,rgba(6,16,15,.4) 26%,rgba(6,16,15,.06) 100%)"></div>
+  </div>
+  <div class="scrim l" style="right:46%"></div>
+  <div class="kick" style="position:absolute;left:136px;top:132px;color:#8FA8A6">值班表上</div>
+  <div class="mr" id="s9a" style="position:absolute;left:132px;top:300px;height:220px">
+    <i class="serif" style="font-size:164px;line-height:1.16;color:#F2E7D3;display:block">那个名字，</i>
+  </div>
+  <div class="kai" id="s9n" style="position:absolute;left:140px;top:552px;font-size:56px;color:#A7BDB9">不是工号，不是床位。</div>
+</section>
+
+<!-- ============ S10 是一个人 ============ -->
+<section class="shot" id="s10">
+  <div class="plate" id="p10" style="background-image:url(assets/img/ward-coat.jpg);background-position:42% 50%;filter:brightness(.9)"></div>
+  <div class="scrim c"></div><div class="scrim hard" style="opacity:.3"></div>
+  <div id="s10t" class="mr" style="position:absolute;left:0;right:0;top:330px;height:420px;text-align:center">
+    <i class="serif" style="display:inline-block;font-size:330px;line-height:.95;letter-spacing:16px;color:#F2E7D3;text-shadow:0 0 90px rgba(95,224,206,.35),0 20px 80px rgba(0,0,0,.72)">是一个人。</i>
+  </div>
+  <div class="kick" id="s10n" style="position:absolute;left:0;right:0;bottom:112px;text-align:center;color:#A7BDB9;letter-spacing:.3em">不是一个床位 · 不是一个编号</div>
+</section>
+
+<!-- ============ S11 最长的班 ============ -->
+<section class="shot" id="s11">
+  <div class="plate" id="p11" style="background-image:url(assets/img/ward-dawn.jpg);background-position:50% 52%;filter:brightness(1.25)"></div>
+  <div class="scrim c"></div><div class="scrim b"></div>
+  <div class="kick" style="position:absolute;left:0;right:0;top:128px;text-align:center;color:#8FA8A6;letter-spacing:.36em">天亮之前</div>
+  <div class="mr" id="s11a" style="position:absolute;left:0;right:0;top:380px;text-align:center;height:200px">
+    <i class="serif" style="font-size:130px;line-height:1.2;color:#F2E7D3;display:block;letter-spacing:6px">你最长的一个班，</i>
+  </div>
+</section>
+
+<!-- ============ S12 DROP2 多少小时 ============ -->
+<section class="shot" id="s12">
+  <div class="plate" id="p12" style="background-image:url(assets/img/ward-corridor.jpg);background-position:50% 54%;filter:brightness(1.2)"></div>
+  <div class="scrim c"></div>
+  <div class="kick" style="position:absolute;left:0;right:0;top:118px;text-align:center;color:#8FA8A6;letter-spacing:.4em">评论区</div>
+  <div id="s12t" class="mr" style="position:absolute;left:0;right:0;top:318px;height:380px;text-align:center">
+    <i style="display:inline-block;font-family:'SerifSC';font-size:300px;line-height:1.06;letter-spacing:12px;color:#5FE0CE;text-shadow:0 0 90px rgba(95,224,206,.35),0 20px 80px rgba(0,0,0,.72)">多少小时？</i>
+  </div>
+  <div class="kai" id="s12n" style="position:absolute;left:0;right:0;bottom:118px;text-align:center;font-size:52px;color:#A7BDB9">说一个数字，我们替你把这一夜记下来。</div>
+</section>
+
+<!-- ============ S13 说一个数字 ============ -->
+<section class="shot" id="s13">
+  <div class="plate" id="p13" style="background-image:url(assets/img/ward-dawn.jpg);background-position:50% 50%;filter:brightness(1.15)"></div>
+  <div class="scrim c"></div><div class="scrim hard" style="opacity:.28"></div>
+  <div style="position:absolute;left:0;right:0;top:390px;text-align:center">
+    <div class="serif" id="s13a" style="font-size:118px;color:#F2E7D3;letter-spacing:6px">评论区，</div>
+    <div class="serif" id="s13b" style="margin-top:34px;font-size:150px;color:#5FE0CE;letter-spacing:8px">说一个数字。</div>
+  </div>
+</section>
+
+<!-- ============ S14 落版 ============ -->
+<section class="shot" id="s14">
+  <div class="plate" id="p14" style="background-image:url(assets/img/ward-dawn.jpg);background-position:50% 50%;filter:brightness(.85)"></div>
+  <div class="scrim c"></div><div class="scrim hard" style="opacity:.55"></div>
+  <div style="position:absolute;left:0;right:0;top:370px;text-align:center">
+    <div id="s14t" class="serif" style="font-size:168px;line-height:1.1;color:#F2E7D3;letter-spacing:8px">《值班》</div>
+    <div id="s14s" class="kick" style="margin-top:44px;letter-spacing:.44em;color:#5FE0CE">规培医生 · 夜班手记 01</div>
+  </div>
+  <div class="stamp stamp-teal" id="s14st" style="left:1300px;top:210px;font-size:44px;white-space:nowrap;transform-origin:50% 50%">23:00 — 08:00</div>
+  <div id="s14n" style="position:absolute;left:0;right:0;bottom:92px;text-align:center;font-family:'Mono';font-size:20px;letter-spacing:.14em;color:#8FA8A6">数据：Landrigan et al. 2004, NEJM　·　排班为示意</div>
+</section>
+
+<!-- ============ S15 尾 ============ -->
+<section class="shot" id="s15">
+  <div class="plate" id="p15" style="background-image:url(assets/img/ward-dawn.jpg);background-position:50% 50%;filter:brightness(.85)"></div>
+  <div class="scrim c"></div><div class="scrim hard" style="opacity:.55"></div>
+  <div style="position:absolute;left:0;right:0;top:370px;text-align:center">
+    <div class="serif" style="font-size:168px;line-height:1.1;color:#F2E7D3;letter-spacing:8px">《值班》</div>
+    <div class="kick" style="margin-top:44px;letter-spacing:.44em;color:#5FE0CE">规培医生 · 夜班手记 01</div>
+  </div>
+  <div class="stamp stamp-teal" style="left:1300px;top:210px;font-size:44px;white-space:nowrap">23:00 — 08:00</div>
+  <div style="position:absolute;left:0;right:0;bottom:92px;text-align:center;font-family:'Mono';font-size:20px;letter-spacing:.14em;color:#8FA8A6">数据：Landrigan et al. 2004, NEJM　·　排班为示意</div>
+  <div style="position:absolute;inset:0;background:#040A0A" id="s15fade"></div>
+</section>
+
+</div>
+
+<div id="hud"><div class="tl"><span class="dot" style="background:#5FE0CE;box-shadow:0 0 12px #5FE0CE"></span><span>夜班手记 01</span></div><div class="br">规培医生</div></div>
+<div id="leak"></div>
+<div id="grain"></div>
+<div id="dust"></div>
+<div id="vignette"></div>
+<div id="flash"></div>
+
+<script src="core.js"></script>
+<script>
+const T = n => n * BAR;
+
+(function(){
+  const g=$('s1g');
+  for(let i=0;i<24;i++){const d=document.createElement('div');d.className='cell';d.style.width='74px';d.style.height='74px';g.appendChild(d);}
+  const g2=$('s8g');
+  for(let i=0;i<24;i++){const d=document.createElement('div');d.className='cell';d.id='z'+i;g2.appendChild(d);}
+})();
+
+const SHOTS = [
+{a:T(0), b:T(1), el:$('s0'), fn(lt,dur){
+  KB($('p0'),lt,dur,1.14,1.22,0.7,0.4);
+  op($('s0k'), pr(lt,0.02,0.4));
+  rise($('s0t'), pr(lt,0.10,0.66));
+  $('s0line').style.width=(eo(pr(lt,0.62,1.05))*64)+'px';
+  rise($('s0k2'), pr(lt,0.66,1.12));
+  op($('s0f'), pr(lt,0.9,1.3));
+}},
+{a:T(1), b:T(2), el:$('s1'), fn(lt,dur){
+  KB($('p1'),lt,dur,1.10,1.04,0,0.2);
+  const p=pr(lt,0.15,1.3);
+  const n=Math.round(eo(p)*24);
+  const cells=$('s1g').children;
+  for(let i=0;i<24;i++){ cells[i].className='cell'+(i<n?' on':''); }
+}},
+{a:T(2), b:T(3), el:$('s2'), fn(lt,dur){
+  KB($('p2'),lt,dur,1.14,1.06,0.5,0.2);
+  const p=eio(pr(lt,0.12,1.3));
+  $('s2n').textContent=Math.round(p*18);
+}},
+{a:T(3), b:T(4), el:$('s3'), fn(lt,dur){
+  KB($('p3'),lt,dur,1.16,1.06,0,0.2);
+  const p=eio(pr(lt,0.14,1.2));
+  $('s3n1').textContent=(p*35.9).toFixed(1)+'%';
+  $('s3b1').style.width=(p*35.9/40*100)+'%';
+  const q=eio(pr(lt,0.38,1.45));
+  $('s3n2').textContent=(q*22.7).toFixed(1)+'%';
+  $('s3b2').style.width=(q*22.7/40*100)+'%';
+}},
+{a:T(4), b:T(5), el:$('s4'), fn(lt,dur){
+  rise($('s4a'), pr(lt,0.06,0.5));
+  rise($('s4b'), pr(lt,0.46,0.92));
+  $('s4u').style.width=(eo(pr(lt,0.95,1.35))*820)+'px';
+  op($('s4n'), pr(lt,1.12,1.5));
+}},
+{a:T(5), b:T(6), el:$('s5'), fn(lt,dur){
+  KB($('p5'),lt,dur,1.14,1.06,0.4,0.3);
+  document.querySelectorAll('.w5').forEach((e,i)=>{ rise(e, pr(lt,0.12+i*0.42,0.52+i*0.42)); });
+}},
+{a:T(6), b:T(7), el:$('s6'), fn(lt,dur){
+  KB($('p6'),lt,dur,1.14,1.05,0.5,0.2);
+  rise($('s6a'), pr(lt,0.08,0.56));
+  op($('s6n'), pr(lt,0.95,1.3));
+}},
+{a:T(7), b:T(8), el:$('s7'), fn(lt,dur){
+  KB($('p7'),lt,dur,1.14,1.05,0,0.2);
+  rise($('s7a'), pr(lt,0.05,0.5));
+  rise($('s7b'), pr(lt,0.48,0.95));
+}},
+{a:T(8), b:T(9), el:$('s8'), fn(lt,dur){
+  const p=pr(lt,0.15,1.35);
+  const n=Math.round(eo(p)*18);
+  $('s8n').textContent=n;
+  const cells=$('s8g').children;
+  for(let i=0;i<24;i++){ cells[i].className='cell'+(i<n?' on':(p>=1?' off':'')); }
+}},
+{a:T(9), b:T(10), el:$('s9'), fn(lt,dur){
+  KB($('p9'),lt,dur,1.10,1.03,0,0.3);
+  rise($('s9a'), pr(lt,0.06,0.55));
+  op($('s9n'), pr(lt,0.9,1.3));
+}},
+{a:T(10), b:T(11), el:$('s10'), fn(lt,dur){
+  KB($('p10'),lt,dur,1.14,1.04,0,0.2);
+  const p=pr(lt,0.02,0.46);
+  const t=$('s10t'); t.style.opacity=cl(p*3);
+  const inner=t.firstElementChild;
+  inner.style.transform=`scale(${lerp(1.3,1,eo5(p))})`;
+  inner.style.filter=p<1?`blur(${(1-p)*14}px)`:'none';
+  op($('s10n'), pr(lt,0.7,1.1));
+}},
+{a:T(11), b:T(12), el:$('s11'), fn(lt,dur){
+  KB($('p11'),lt,dur,1.06,1.14,0,0.3);
+  rise($('s11a'), pr(lt,0.08,0.58));
+}},
+{a:T(12), b:T(13), el:$('s12'), fn(lt,dur){
+  KB($('p12'),lt,dur,1.18,1.06,0,0.2);
+  const p=pr(lt,0.0,0.46);
+  const t=$('s12t'); t.style.opacity=cl(p*3);
+  const inner=t.firstElementChild;
+  inner.style.transform=`scale(${lerp(1.26,1,eo5(p))})`;
+  inner.style.filter=p<1?`blur(${(1-p)*14}px)`:'none';
+  op($('s12n'), pr(lt,0.72,1.12));
+}},
+{a:T(13), b:T(14), el:$('s13'), fn(lt,dur){
+  KB($('p13'),lt,dur,1.06,1.12,0,0.2);
+  const p=pr(lt,0.06,0.5), q=pr(lt,0.4,0.86);
+  $('s13a').style.opacity=p; $('s13a').style.transform=`translateY(${(1-eo(p))*22}px)`;
+  $('s13b').style.opacity=q; $('s13b').style.transform=`translateY(${(1-eo(q))*22}px)`;
+}},
+{a:T(14), b:T(15), el:$('s14'), fn(lt,dur){
+  KB($('p14'),lt,dur,1.06,1.12,0,0.2);
+  $('hud').style.opacity=0;
+  const p=pr(lt,0.06,0.62);
+  $('s14t').style.opacity=cl(p*1.8);
+  $('s14t').style.transform=`translateY(${(1-eo(p))*20}px)`;
+  op($('s14s'), pr(lt,0.42,0.82));
+  stampIn($('s14st'), pr(lt,0.82,1.16));
+  op($('s14n'), pr(lt,1.0,1.35));
+}},
+{a:T(15), b:T(16), el:$('s15'), fn(lt,dur){
+  KB($('p15'),lt,dur,1.12,1.16,0,0.1);
+  $('hud').style.opacity=0;
+  $('s15fade').style.opacity=pr(lt,1.15,dur-0.05);
+}}
+];
+
+initFilm(SHOTS,{
+  flash:[
+    {t:T(3),amp:0.48,d:0.42},{t:T(4),amp:0.10,d:0.14},
+    {t:T(7),amp:0.10,d:0.14},{t:T(10),amp:0.12,d:0.18},
+    {t:T(12),amp:0.42,d:0.4},{t:T(14),amp:0.16,d:0.22}
+  ],
+  shake:[{t:T(3),amp:14,d:0.6},{t:T(10),amp:9,d:0.45},{t:T(12),amp:12,d:0.55}],
+  whip:{4:true,9:true,11:true,14:true}
+});
+</script>
+</body></html>

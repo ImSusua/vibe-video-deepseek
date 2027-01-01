@@ -1,5 +1,16 @@
 # Changelog
 
+## v0.6.7 — 画面品质层：纸感 / 胶片 / 编辑排版（2027-01-01）
+- 新增 `references/22-visual-quality.md`：
+  - 参考项目硬规范：remotion-cinema-kit（Zero Boxed Cards、调色板、衬线排印参数、mono 相机、真重叠转场）+ video-shotcraft（素材优先、语言从题材生长、一镜一手法、全片整画面冲击 ≤3、确定性渲染、每轮抽帧）
+  - 八层叠层配方表（底图 brightness 拉起 → 方向性 scrim → 纸纹 → SVG 颗粒 → 灰尘 → 漏光 → 暗角 → 闪白/震屏）与 6 种 scrim 选法
+  - 字体分工表（SerifSC/得意黑锚词、SansSC 正文、Kai 批注、Bebas 数字、Grotesk/Mono 小标）+ 层级三条硬规矩
+  - 九种编辑版式 + 暗/纸交替节奏；v4 执行记账；抽帧排错 7 坑；渲前 10 条自检
+- 新增 `examples/silent-film/v4/`：`core.css`、`core.js`、`chayidian.html`（23 镜 / 48.89s）、`zhiban.html`（16 镜 / 34.01s）、10 张 2400px 底图、README（怎么跑 / 新片只改三处）
+- `scripts/bgm_cut.py`：`add_sfx` 改为依次尝试 `music_synth` / `audio_synth2` 导入，修「No module named audio_synth2」
+- `SKILL.md`：version 0.6.7；速查表「画面素材差」行补 22 与 10 条自检，新增「重做静默短片视觉（v4）」行；参考索引加 22
+- 工程 `_vertical-samples/v4/`：《差一点》v4（48.89s）与《值班》v4（34.01s）成片 + 封面，−14.0 LUFS / −2.6 dBFS 真峰值
+
 ## v0.6.6 — 本地开放素材包（2027-01-01）
 - 新增 `assets/pack/`（17.6MB / 149 文件，全 CC0·OFL·ISC，可商用可再分发）：
   - `fonts/` 10 款：得意黑、思源宋体/黑体 Bold 子集（6942 字）、霞鹜文楷子集、Bebas Neue、DM Serif Display、Playfair Display、Space Grotesk、Inter、JetBrains Mono（含 OFL 全文）

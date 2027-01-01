@@ -4,7 +4,7 @@ description: "用代码动画制作「vibe 知识视频」（AI 科普动效视�
 license: MIT
 compatibility: "需要 Python 3.9+ 与 ffmpeg/ffprobe；渲染需要 Node.js 22+ 与 Remotion（或 Manim / HyperFrames 等引擎，按系列选定）。默认以 DeepSeek API 为模型后端：Claude Code / Codex / OpenCode 等宿主可通过 Anthropic 兼容端点接入（见 assets/deepseek/claude-code-env.sh），也可用 scripts/ds.py 直接调用。"
 metadata:
-  version: "0.6.6"
+  version: "0.6.7"
   author: "vibe-video-deepseek"
   model: "DeepSeek-V4.1-Flash / DeepSeek-V4-Pro"
 allowed-tools: Read Write Edit Glob Grep Bash
@@ -47,7 +47,8 @@ allowed-tools: Read Write Edit Glob Grep Bash
 | 静默片配乐不对味 / 自己编的曲不像「那种片」 | **默认就是《We Never (Remix)》**：`bgm_cut.py --map "成片小节:原曲小节"` 按小节重排 + 叠 SFX，画面 `const TS=bar_ms/设计小节长; __setT(ms)=>apply(ms/1000/TS)`；±2% 内可 atempo，超 5% 别拉伸改缩放画面 | [16](references/16-beat-sync.md) §16.8 |
 | 别像 PPT：静默短片每屏只换字、没有物件/镜头/转场 | 先过 9 条体检（≤2.4s/镜 · 构图轮换 · 每 3 屏 1 件道具 · 3 种入场 · 镜头缩放 · ≥3 种转场 · 字体分工 · 数字滚动 · 背景呼吸）→ 再套静默镜头模板 | [21](references/21-motion-refs.md) |
 | 选题太大众 / 没有记忆点 / 想改静默叙事 | 用「身份·处境·黑话」三判据选垂直人群 → 定 2–4 字锚词 → 一条视觉母题 ≥3 次 → 四幕+回扣 → 结尾抛可回答的问题 | [20](references/20-anchor-rhythm-bands.md) |
-| 画面素材差 / 只有黑底大字 / 没有纹理与好字 | 先取 `assets/pack/`（17.6MB：得意黑+思源宋黑+文楷子集、纸/纸板/混凝土/灰尘划痕、Lucide 100 图标、32 个 CC0 音效）→ 照片做底 + 纸/颗粒叠层 + 四种字体分工 | [13 §9](references/13-open-assets.md)、`assets/pack/README.md` |
+| 画面素材差 / 只有黑底大字 / 没有纹理与好字 | 先取 `assets/pack/`（17.6MB：得意黑+思源宋黑+文楷子集、纸/纸板/混凝土/灰尘划痕、Lucide 100 图标、32 个 CC0 音效）→ 照片做底 + 纸/颗粒叠层 + 四种字体分工 + 编辑排版九版式；渲前过 10 条自检 | [22](references/22-visual-quality.md)、[13 §9](references/13-open-assets.md)、`assets/pack/README.md` |
+| 要重做静默短片视觉（v4 纸感/胶片/编辑排版） | 抄 `examples/silent-film/v4/`（core.css + core.js + 两条 23/16 镜 HTML，直接按 112.907 BPM 小节网格写 `T(n)=n×BAR`） | [22](references/22-visual-quality.md) §5 |
 | 找素材：图标/字体/音效/配乐/实拍/3D | 先查开源清单与许可红线 → `fetch_assets.py icon/search` 取图标并写 CREDITS | [13-open-assets.md](references/13-open-assets.md) |
 
 ## 六个审阅节点（硬门，不过不进下一步）
@@ -193,6 +194,7 @@ python3 $T/scripts/check_project.py --project $P --final
 | [19-npm-skill-absorption.md](references/19-npm-skill-absorption.md) | GitHub/npm 检索结论（vibe-video-generator V7.5 查无同名）+ npm `vibe-knowledge-video` 吸收：音频指纹连锁失效、全局最优拍点吸附、首句 2 秒钩子、主动作单调、120 BPM 自测基准 |
 | [20-anchor-rhythm-bands.md](references/20-anchor-rhythm-bands.md) | 节奏带（冥想/信息/蒙太奇，字秒与刀分）、四幕+回扣、锚词法（2–4 字 + 四个量化动作）、六叙事原型、垂直选题三判据、模型味四来源、静默知识电影口径、观众视角 12 项自评 |
 | [21-motion-refs.md](references/21-motion-refs.md) | 静默短片「PPT 体检」9 条、opus-motion-library / snapcn / Remotion 可借动效清单、静默镜头模板、差一点 v2 / 值班 v2 执行记账（v3 换回参考曲 + TIME_SCALE） |
+| [22-visual-quality.md](references/22-visual-quality.md) | 画面品质：remotion-cinema-kit / video-shotcraft 硬规范、八层叠层配方（scrim/纸纹/颗粒/灰尘/暗角/漏光/闪白）、字体分工与层级、九种编辑版式、v4（差一点 23 镜 / 值班 16 镜）执行记账、抽帧排错 7 坑、渲前 10 条自检 |
 | [PIPELINE.md](references/PIPELINE.md) | 文件契约、命令参考、排障 |
 
 ## 脚本索引
