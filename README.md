@@ -197,6 +197,7 @@ scripts/
   html_film.py                   单 HTML 帧驱动渲染器：Playwright 逐帧 → ffmpeg（--audio 自动归一 -14 LUFS）
   music_synth.py                 四段原创编曲合成器（build/drop/break/drop2/outro）+ SFX（规避版权时才用）
   bgm_cut.py                     把外部 BGM 按小节重排成配合画面的结构（--map 跳剪、--sfx 打点、印逐小节能量）
+  photo_search.py                实拍优先：搜 Wikimedia Commons / Pexels / Pixabay / Unsplash 的真实照片，下载即写 CREDITS-photos.md
   vvcommon.py                    公共函数（TOML/JSON、YAML 精简解析、narration 解析、ffmpeg 选择）
 assets/
   *.tmpl                         立项/剧本/风格规范/元素表/分镜模板
@@ -206,20 +207,22 @@ assets/
 examples/
   short-video-prompt.md          快车道一句话提示词模板与示例
   silent-film/v4/                静默短片 v4 样例：core.css + core.js + 两条成片 HTML（23/16 镜）+ 10 张底图
+  silent-film/v5/                v5 实拍版：6 张 Commons 实拍替换底图 + CREDITS-photos.md
 assets/
   pack/                          本地开放素材包（17.6MB / 149 文件，全 CC0·OFL·ISC）：字体 10 / 贴图 7 / 图标 100 / 音效 32
   silent-film/                   静默短片最小骨架 template.html + 写场景 10 条硬规矩
 ```
 
-## v0.6.x：静默短片工具包 + 本地开放素材包 + 画面品质层
+## v0.6.x：静默短片工具包 + 本地开放素材包 + 画面品质层 + 实拍优先
 
 三条静默片（无旁白、纯屏幕文字 + 图形 + 配乐）把工具链补齐，并把「素材差、像 PPT」的教训写成规范：
 
 - **[assets/pack/](assets/pack/README.md)**（v0.6.6）：**随仓库分发的离线素材包**（17.6MB / 149 文件，全部 CC0·OFL·ISC，可商用可再分发）——得意黑、思源宋/黑 Bold 子集（6942 字）、霞鹜文楷子集、Bebas Neue、DM Serif、Playfair、Space Grotesk、Inter、JetBrains Mono；ambientCG 纸 3 张 / 纸板 / 暗混凝土 / 灰尘与划痕叠加层；Lucide 100 图标；Kenney Interface 22 + CardSounds 10 个音效。逐文件 sha256/许可/来源见 `MANIFEST.json`，署名见 `CREDITS.md`。
 - **[references/22-visual-quality.md](references/22-visual-quality.md)**（v0.6.7）：**画面品质**——remotion-cinema-kit（Zero Boxed Cards、调色板、衬线排印、mono 相机、真重叠转场）与 video-shotcraft 的硬规范；八层叠层（底图 → 方向性 scrim → 纸纹 → SVG 颗粒 → 灰尘 → 漏光 → 暗角 → 闪白）；字体四分工与层级；九种编辑版式；抽帧排错 7 坑；渲前 10 条自检。
+- **实拍优先**（v0.6.8）：`scripts/photo_search.py` 免 key 搜 Wikimedia Commons 的 CC0/PD/CC BY 实拍照片（REST 搜索 + 分类，Pexels/Pixabay/Unsplash 有 key 可选），下载自动写 `CREDITS-photos.md`；规则「能用实拍就用实拍，生成只补虚构物」见 [references/17-visual-assets.md](references/17-visual-assets.md) §2.5，样例 `examples/silent-film/v5/`。
 - **静默片工具链**：`scripts/html_film.py`（单 HTML 逐帧渲染）、`scripts/bgm_cut.py`（把《We Never (Remix)》按小节重排对齐画面结构，`--map "成片小节:原曲小节"` + `--sfx`，印逐小节能量验收）、`scripts/music_synth.py`（规避版权时的四段编曲备选）；`assets/silent-film/`（最小骨架 + 10 条硬规矩）；`examples/silent-film/v4/`（《差一点》23 镜 / 《值班》16 镜成片源）。
 - **反 PPT 体检**：[references/21-motion-refs.md](references/21-motion-refs.md) 9 条量化体检（≤2.4s/镜、构图轮换、每 3 屏 1 件道具、3 种入场、镜头缩放、≥3 种转场、字体分工、数字滚动、背景呼吸）；[20](references/20-anchor-rhythm-bands.md) 锚词法与垂直选题；[16 §16.8](references/16-beat-sync.md) 静默片配乐走法。
-- 完整变更见 [CHANGELOG.md](CHANGELOG.md)（v0.6.0 → v0.6.7）。
+- 完整变更见 [CHANGELOG.md](CHANGELOG.md)（v0.6.0 → v0.6.8）。
 
 ## 关于开源项目的分工
 

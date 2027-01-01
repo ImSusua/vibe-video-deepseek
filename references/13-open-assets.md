@@ -250,3 +250,4 @@
 2. **中文字体四分工**：标题（得意黑/思源宋）≠ 正文（黑体）≠ 数字（Bebas）≠ 批注（文楷）。同一屏最多两种中文字体，靠字号/字重/颜色做层级。
 3. **子集字掉字要检查**：招牌字、生僻字、日文假名可能不在 6942 字子集内，渲染前先 `document.fonts.check` 或肉眼抽帧核对；需要时用 `fonttools pyftsubset` 重做子集。
 4. **合规**：包内全为 CC0/OFL/ISC；不要往包里塞商业唱片、Pexels/Unsplash 照片、非 CC0 音效（它们的许可不允许「再分发素材库」）。
+5. **场景照片不进 pack，进工程；而且实拍优先**：pack 只放通用底料（纸/颗粒/图标/字/音效）；具体场景（医院走廊、床、手机、白大褂）**能用实拍就用实拍**——用 `scripts/photo_search.py` 搜 Wikimedia Commons 的 CC0/PD/CC BY 实拍，下载即写 `CREDITS-photos.md`；只有实拍不可得（虚构卡面/虚构 UI）才生成（见 [17 §2.5](17-visual-assets.md)、[22 §5.0](22-visual-quality.md)）。

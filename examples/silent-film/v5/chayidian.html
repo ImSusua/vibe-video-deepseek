@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<title>差一点 · v4</title>
+<link rel="stylesheet" href="core.css">
+<style>
+  #s3{background:#0B0D14 url('assets/pack/textures/concrete-034.jpg') center/cover}
+  #s3 .veil{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 46%,rgba(11,13,20,.55),rgba(5,7,12,.96) 78%)}
+  #s14{background:#070910 url('assets/pack/textures/paper-003.jpg') center/cover;background-blend-mode:overlay}
+  #s14 .veil{position:absolute;inset:0;background:radial-gradient(ellipse at 32% 50%,rgba(7,9,16,.35),rgba(5,7,12,.9) 80%)}
+  #s16{background:#0A0B12 url('assets/pack/textures/paper-006.jpg') center/cover;background-blend-mode:overlay}
+  #s16 .veil{position:absolute;inset:0;background:linear-gradient(90deg,rgba(5,6,10,.8),rgba(5,6,10,.35) 60%,rgba(5,6,10,.85))}
+  #s18,#s5{background:#EDE3D0 url('assets/pack/textures/paper-006.jpg') center/cover}
+  #s18::after,#s5::after{content:'';position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 30% 30%,rgba(255,250,235,.35),rgba(140,110,70,.22) 90%);pointer-events:none}
+  .cell{width:56px;height:56px;border-radius:8px;background:rgba(233,180,76,.07);
+        box-shadow:inset 0 0 0 1px rgba(233,180,76,.18)}
+  .cell.lit{background:#E9B44C;box-shadow:0 0 22px rgba(233,180,76,.35)}
+  .cell.dim{box-shadow:inset 0 0 0 1px rgba(242,231,211,.14)}
+  .chip{width:34px;height:44px;border-radius:5px;background:#2B3560;box-shadow:inset 0 0 0 1px rgba(233,180,76,.55)}
+  .chip.p{background:#6E4BD8;box-shadow:0 0 18px rgba(138,108,255,.55),inset 0 0 0 1px rgba(233,180,76,.7)}
+</style></head>
+<body>
+<div id="stage">
+
+<!-- ============ S0 02:14 ============ -->
+<section class="shot" id="s0">
+  <div class="plate" id="p0" style="background-image:url(assets/img/real-bed11-night.jpg);background-position:50% 50%;filter:brightness(1.0) contrast(1.0) saturate(1.0)"></div>
+  <div class="scrim" style="background:linear-gradient(90deg,rgba(5,7,12,.93) 0%,rgba(5,7,12,.8) 24%,rgba(5,7,12,.16) 54%,rgba(5,7,12,.06) 100%)"></div><div class="scrim b"></div>
+  <div class="kick tsh" id="s0k" style="position:absolute;left:136px;top:132px">02:14 · 抽卡玩家</div>
+  <div class="mr" id="s0t" style="position:absolute;left:116px;top:214px;height:350px">
+    <i class="bebas" style="font-size:372px;line-height:.86;letter-spacing:2px;color:#F2E7D3;display:block;text-shadow:0 16px 70px rgba(0,0,0,.72)">02:14</i>
+  </div>
+  <div style="position:absolute;left:140px;top:648px;display:flex;align-items:center;gap:26px">
+    <div id="s0line" style="width:0;height:3px;background:#E9B44C"></div>
+    <div class="mr" id="s0k2"><i class="kai" style="font-size:64px;color:#E4DCCB">就再抽一次。</i></div>
+  </div>
+  <div class="kick" id="s0f" style="position:absolute;left:140px;bottom:92px;letter-spacing:.3em;color:#939DB1">保底 90 抽　·　已抽 89</div>
+</section>
+
+<!-- ============ S1 89/90 ============ -->
+<section class="shot" id="s1">
+  <div class="plate" id="p1" style="background-image:url(assets/img/pull-screen.jpg);background-position:58% 46%"></div>
+  <div class="scrim l"></div><div class="scrim b"></div>
+  <div class="kick tsh" style="position:absolute;left:136px;top:132px">保底进度</div>
+  <div style="position:absolute;left:120px;top:250px;display:flex;align-items:flex-end;gap:10px">
+    <span class="bebas tsh" id="s1n" style="font-size:330px;line-height:.82;color:#E9B44C">0</span>
+    <span class="bebas" style="font-size:104px;line-height:1;color:#8C97AC;padding-bottom:18px">/ 90</span>
+  </div>
+  <div class="mr" id="s1t" style="position:absolute;left:140px;top:640px"><i class="serif" style="font-size:78px;color:#F2E7D3">还差 <span style="color:#E9B44C">1</span> 抽。</i></div>
+  <div style="position:absolute;left:140px;bottom:150px;width:1480px">
+    <div style="position:relative;height:16px;border-radius:8px;background:rgba(242,231,211,.13)">
+      <div id="s1bar" style="position:absolute;left:0;top:0;height:16px;width:0;border-radius:8px;background:linear-gradient(90deg,#B9822F,#F2C46A)"></div>
+      <div id="s1tip" style="position:absolute;top:-12px;left:0;width:32px;height:40px;margin-left:-16px;border-radius:16px;background:#F6CF7E;box-shadow:0 0 26px rgba(246,207,126,.6);opacity:0"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:18px;font-family:'Mono';font-size:20px;color:#7F8AA0">
+      <span>0</span><span>45</span><span>90</span>
+    </div>
+  </div>
+  <div class="cnk" style="position:absolute;left:1140px;bottom:96px;color:#7E8AA0">保底 = 90 抽必出最高稀有度</div>
+</section>
+
+<!-- ============ S2 十连 ============ -->
+<section class="shot" id="s2">
+  <div class="plate" id="p2" style="background-image:url(assets/img/pull-cards.jpg);background-position:52% 52%"></div>
+  <div class="scrim l"></div><div class="scrim b"></div>
+  <div class="kick tsh" style="position:absolute;left:136px;top:132px">十连 ×1</div>
+  <div class="mr" id="s2t" style="position:absolute;left:110px;top:230px;height:330px">
+    <i class="serif" style="font-size:330px;line-height:.9;color:#F2E7D3;display:block;letter-spacing:6px;text-shadow:0 14px 60px rgba(0,0,0,.7)">十连</i>
+  </div>
+  <div style="position:absolute;left:140px;bottom:150px;display:flex;align-items:center;gap:26px" id="s2c">
+    <div style="display:flex;gap:8px">
+      <div class="chip"></div><div class="chip"></div><div class="chip"></div><div class="chip"></div><div class="chip"></div>
+      <div class="chip p"></div>
+      <div class="chip"></div><div class="chip"></div><div class="chip"></div><div class="chip"></div>
+    </div>
+    <div class="kai" style="font-size:54px;color:#E4DCCB">9 张蓝，1 张紫。</div>
+  </div>
+  <div class="kick" style="position:absolute;right:110px;bottom:110px;color:#929DB3">第 89 抽 · 还是蓝</div>
+</section>
+
+<!-- ============ S3 小票 ============ -->
+<section class="shot" id="s3">
+  <div class="veil"></div>
+  <div class="paper-card" id="s3r" style="left:480px;top:120px;width:960px;height:840px;transform-origin:50% 40%">
+    <div style="position:absolute;left:64px;right:64px;top:56px;font-family:'Mono';font-size:24px;letter-spacing:.16em;color:#5F5340">GACHA · NIGHT RECEIPT</div>
+    <div style="position:absolute;left:64px;right:64px;top:100px;border-top:2px dashed rgba(60,45,25,.35)"></div>
+    <div style="position:absolute;left:64px;right:64px;top:150px;font-family:'Mono';font-size:38px;line-height:2.0;color:#241C12">
+      <div id="s3a" style="display:flex;justify-content:space-between"><span>十连 ×1</span><span>9 蓝 · 1 紫</span></div>
+      <div id="s3b" style="display:flex;justify-content:space-between"><span>保底进度</span><span>89 / 90</span></div>
+      <div id="s3c" style="display:flex;justify-content:space-between"><span>离 金</span><span style="color:#B8402C">1 抽</span></div>
+    </div>
+    <div style="position:absolute;left:64px;right:64px;top:486px;border-top:2px dashed rgba(60,45,25,.35)"></div>
+    <div style="position:absolute;left:64px;right:64px;top:530px;display:flex;justify-content:space-between;align-items:flex-end">
+      <div>
+        <div style="font-family:'Grotesk';font-size:22px;letter-spacing:.28em;color:#7A6B55">TOTAL</div>
+        <div class="bebas" style="font-size:150px;line-height:.9;color:#1A1712">¥ 648</div>
+      </div>
+      <div class="bebas" style="font-size:120px;line-height:.9;color:#B8402C">89/90</div>
+    </div>
+    <div style="position:absolute;left:64px;bottom:54px;right:64px;border-top:1px solid rgba(60,45,25,.25);padding-top:18px;font-family:'Mono';font-size:20px;color:#7A6B55">概率为游戏公示 · 示意小票</div>
+    <div class="stamp" id="s3s" style="right:70px;bottom:130px;font-size:78px;transform-origin:50% 50%">差 1 抽</div>
+  </div>
+</section>
+
+<!-- ============ S4 0.6% / 1.6% ============ -->
+<section class="shot" id="s4">
+  <div class="plate" id="p4" style="background-image:url(assets/img/pull-screen.jpg);background-position:40% 50%"></div>
+  <div class="scrim c"></div><div class="scrim t"></div>
+  <div class="kick" style="position:absolute;left:0;right:0;top:118px;text-align:center;letter-spacing:.4em">概率公示</div>
+  <div style="position:absolute;left:200px;top:330px;width:620px">
+    <div class="kick" style="font-size:24px;color:#C7A86A">单抽</div>
+    <div class="bebas" id="s4n1" style="font-size:300px;line-height:.86;color:#E9B44C;text-shadow:0 10px 60px rgba(0,0,0,.65)">0.0%</div>
+    <div class="cnk" style="margin-top:18px;color:#C3C9D6">≈ 1 / 167</div>
+  </div>
+  <div style="position:absolute;left:958px;top:372px;width:1px;height:430px;background:rgba(242,231,211,.24)"></div>
+  <div style="position:absolute;left:1100px;top:330px;width:640px">
+    <div class="kick" style="font-size:24px;color:#98A4BC">综合 · 含保底</div>
+    <div class="bebas" id="s4n2" style="font-size:300px;line-height:.86;color:#F2E7D3;text-shadow:0 10px 60px rgba(0,0,0,.65)">0.0%</div>
+    <div class="cnk" style="margin-top:18px;color:#C3C9D6">≈ 1 / 63</div>
+  </div>
+  <div class="kick" style="position:absolute;left:0;right:0;bottom:96px;text-align:center;color:#7F8AA0;letter-spacing:.24em">公示里的 1.6%，是抽到保底的平均值</div>
+</section>
+
+<!-- ============ S5 公示写着 ============ -->
+<section class="shot" id="s5">
+  <div class="kick" style="position:absolute;left:140px;top:120px;color:#7A6B55;letter-spacing:.34em">PROBABILITY · 01</div>
+  <div class="mr" id="s5a" style="position:absolute;left:132px;top:236px;height:200px">
+    <i class="serif" style="font-size:150px;line-height:1.16;color:#1A1712;display:block">公示写着 <span class="bebas" style="font-size:200px;line-height:.8;letter-spacing:2px">1.6%</span>，</i>
+  </div>
+  <div class="mr" id="s5b" style="position:absolute;left:132px;top:440px;height:260px">
+    <i style="display:flex;align-items:baseline;gap:26px;white-space:nowrap">
+      <span class="serif" style="font-size:150px;line-height:1.16;color:#1A1712">你抽的是</span>
+      <span class="bebas" style="font-size:270px;line-height:.8;color:#C63D2B;letter-spacing:2px">0.6%</span>
+      <span class="serif" style="font-size:150px;line-height:1.16;color:#1A1712">。</span>
+    </i>
+  </div>
+  <div id="s5u" style="position:absolute;left:140px;top:724px;width:0;height:8px;background:#C63D2B"></div>
+  <div class="kai" id="s5n" style="position:absolute;left:144px;top:782px;font-size:46px;color:#5A4F3F">综合概率含 90 抽保底；单抽，始终是 0.6%。</div>
+  <div style="position:absolute;right:130px;bottom:96px;font-family:'Mono';font-size:21px;letter-spacing:.18em;color:#8A7B63">N = 90 · HARD PITY</div>
+</section>
+
+<!-- ============ S6 43 / 66 / 89 ============ -->
+<section class="shot" id="s6">
+  <div style="position:absolute;right:0;top:0;width:44%;height:100%;overflow:hidden">
+    <div class="plate" id="p6" style="inset:0;background-image:url(assets/img/pull-cards.jpg);background-position:64% 55%"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(90deg,#070910 0%,rgba(7,9,16,.35) 30%,rgba(7,9,16,0) 100%)"></div>
+  </div>
+  <div class="scrim l" style="right:44%"></div>
+  <div class="kick" style="position:absolute;left:136px;top:132px;color:#8C97AC">你记得的三次</div>
+  <div style="position:absolute;left:136px;top:262px;width:900px">
+    <div class="mr r6" style="height:150px"><i style="display:flex;align-items:baseline;gap:26px"><span style="font-family:'SansSC';font-size:38px;letter-spacing:.18em;color:#8C97AC;width:120px">第 <span class="bebas" style="font-size:86px;color:#E9B44C">43</span> 抽</span><span class="serif" style="font-size:104px;color:#F2E7D3">差 1。</span></i></div>
+    <div class="mr r6" style="height:150px"><i style="display:flex;align-items:baseline;gap:26px"><span style="font-family:'SansSC';font-size:38px;letter-spacing:.18em;color:#8C97AC;width:120px">第 <span class="bebas" style="font-size:86px;color:#E9B44C">66</span> 抽</span><span class="serif" style="font-size:104px;color:#F2E7D3">差 1。</span></i></div>
+    <div class="mr r6" style="height:150px"><i style="display:flex;align-items:baseline;gap:26px"><span style="font-family:'SansSC';font-size:38px;letter-spacing:.18em;color:#D8A79B;width:120px">第 <span class="bebas" style="font-size:86px;color:#E2563F">89</span> 抽</span><span class="serif" style="font-size:104px;color:#E2563F">差 1。</span></i></div>
+  </div>
+  <div class="kai" id="s6n" style="position:absolute;left:140px;bottom:120px;font-size:46px;color:#A9B2C4">三次都差一抽。这不叫倒霉，这叫设计。</div>
+</section>
+
+<!-- ============ S7 就这一次 ============ -->
+<section class="shot" id="s7">
+  <div class="plate" id="p7" style="background-image:url(assets/img/pull-screen.jpg);background-position:60% 40%"></div>
+  <div class="scrim c"></div>
+  <div style="position:absolute;left:0;right:0;top:320px;text-align:center">
+    <div id="s7a" class="serif" style="font-size:170px;color:#F2E7D3;letter-spacing:6px;text-shadow:0 14px 60px rgba(0,0,0,.75)">就这一次。</div>
+    <div id="s7b" class="kai" style="margin-top:44px;font-size:62px;color:#B7C0D2">—— 你每次都这么说。</div>
+  </div>
+</section>
+
+<!-- ============ S8 DROP 差一点 ============ -->
+<section class="shot" id="s8" style="background:#07080E url('assets/pack/textures/paper-006.jpg') center/cover;background-blend-mode:overlay">
+  <div style="position:absolute;right:70px;top:64px;width:720px;height:500px;overflow:hidden;box-shadow:0 44px 110px rgba(0,0,0,.65);outline:1px solid rgba(233,180,76,.28)">
+    <div class="plate" id="p8" style="inset:0;background-image:url(assets/img/pull-gold.jpg);background-position:50% 50%;filter:brightness(1.16) contrast(1.04)"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,7,12,0) 55%,rgba(5,7,12,.55) 100%)"></div>
+  </div>
+  <div class="kick" id="s8k" style="position:absolute;left:136px;top:110px;letter-spacing:.42em;color:#D9BE8B">89 / 90</div>
+  <div id="s8t" class="mr" style="position:absolute;left:100px;top:536px;height:380px">
+    <i class="serif" style="display:inline-block;font-size:372px;line-height:.9;letter-spacing:12px;color:#F1BE5B;text-shadow:0 0 90px rgba(233,180,76,.45),0 20px 80px rgba(0,0,0,.7)">差一点</i>
+  </div>
+  <div id="s8s" class="kai" style="position:absolute;left:140px;top:912px;font-size:54px;color:#E4DCCB">差 1 抽，就是差一点。</div>
+  <div id="s8f" class="kick" style="position:absolute;right:76px;bottom:80px;color:#8E96A8;letter-spacing:.3em">第 89 抽 · 保底在下一抽</div>
+</section>
+
+<!-- ============ S9 近失效应 ============ -->
+<section class="shot" id="s9">
+  <div style="position:absolute;left:0;top:0;width:57%;height:100%;background:#EDE3D0 url('assets/pack/textures/paper-006.jpg') center/cover"></div>
+  <div style="position:absolute;right:0;top:0;width:43%;height:100%;overflow:hidden">
+    <div class="plate" id="p9" style="inset:0;background-image:url(assets/img/pull-cards.jpg);background-position:40% 50%"></div>
+    <div style="position:absolute;inset:0;background:linear-gradient(90deg,#EDE3D0 0%,rgba(237,227,208,.25) 18%,rgba(5,7,12,.28) 100%)"></div>
+  </div>
+  <div class="kick" style="position:absolute;left:136px;top:120px;color:#7A6B55;letter-spacing:.34em">NEAR-MISS · 近失效应</div>
+  <div class="serif" style="position:absolute;left:132px;top:214px;font-size:104px;color:#1A1712">“就差一点”</div>
+  <div class="kai" style="position:absolute;left:136px;top:340px;font-size:46px;color:#5A4F3F">大脑会把它当成“快成了”，而不是“没中”。</div>
+  <div style="position:absolute;left:136px;top:470px;width:900px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline">
+      <div class="serif" style="font-size:58px;color:#1A1712">差 1 抽</div>
+      <div class="bebas" id="s9n1" style="font-size:140px;line-height:.9;color:#C63D2B">0%</div>
+    </div>
+    <div style="position:relative;height:26px;background:rgba(60,45,25,.12);border-radius:4px;margin-top:4px">
+      <div id="s9b1" style="position:absolute;left:0;top:0;height:26px;width:0;background:#C63D2B;border-radius:4px"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:46px">
+      <div class="serif" style="font-size:58px;color:#1A1712">差得远</div>
+      <div class="bebas" id="s9n2" style="font-size:140px;line-height:.9;color:#6B6152">0%</div>
+    </div>
+    <div style="position:relative;height:26px;background:rgba(60,45,25,.12);border-radius:4px;margin-top:4px">
+      <div id="s9b2" style="position:absolute;left:0;top:0;height:26px;width:0;background:#8B8172;border-radius:4px"></div>
+    </div>
+  </div>
+  <div style="position:absolute;left:136px;bottom:86px;font-family:'Mono';font-size:20px;letter-spacing:.06em;color:#8A7B63">Clark et al. 2009 · near-miss（近失）的奖赏反应 · 示意</div>
+</section>
+
+<!-- ============ S10 大脑把 ============ -->
+<section class="shot" id="s10">
+  <div class="plate" id="p10" style="background-image:url(assets/img/pull-screen.jpg);background-position:34% 50%;filter:blur(6px)"></div>
+  <div class="scrim c"></div>
+  <div style="position:absolute;left:130px;top:120px;font-family:'DMSerif';font-size:360px;line-height:.6;color:rgba(242,231,211,.16)">“</div>
+  <div class="mr" id="s10a" style="position:absolute;left:132px;top:300px;height:190px">
+    <i class="serif" style="font-size:146px;line-height:1.16;color:#F2E7D3;display:block">大脑把「<span style="color:#E9B44C">差一点</span>」</i>
+  </div>
+  <div class="mr" id="s10b" style="position:absolute;left:132px;top:480px;height:200px">
+    <i class="serif" style="font-size:146px;line-height:1.16;color:#F2E7D3;display:block">当成了「<span style="color:#E2563F">快成了</span>」。</i>
+  </div>
+  <div class="kick" id="s10n" style="position:absolute;left:138px;bottom:120px;letter-spacing:.26em;color:#8C97AC">REWARD · 多巴胺在“快要”的时候最高</div>
+</section>
+
+<!-- ============ S11 沉没成本 69/90 ============ -->
+<section class="shot" id="s11">
+  <div class="plate" id="p11" style="background-image:url(assets/img/pull-cards.jpg);background-position:30% 62%"></div>
+  <div class="scrim l"></div><div class="scrim b"></div>
+  <div class="kick" style="position:absolute;left:136px;top:132px">沉没成本</div>
+  <div style="position:absolute;left:120px;top:240px;display:flex;align-items:flex-end;gap:10px">
+    <span class="bebas tsh" id="s11n" style="font-size:330px;line-height:.82;color:#F2E7D3">0</span>
+    <span class="bebas" style="font-size:100px;line-height:1;color:#8C97AC;padding-bottom:18px">/ 90</span>
+  </div>
+  <div class="serif" style="position:absolute;left:140px;top:612px;font-size:74px;color:#F2E7D3">前面 69 抽，已经花出去了。</div>
+  <div class="kai" id="s11n2" style="position:absolute;left:140px;top:716px;font-size:52px;color:#B7C0D2">再抽 21 次，就保底。</div>
+  <div style="position:absolute;left:140px;bottom:150px;width:1420px">
+    <div style="position:relative;height:14px;border-radius:7px;background:rgba(242,231,211,.13)">
+      <div id="s11bar" style="position:absolute;left:0;top:0;height:14px;width:0;border-radius:7px;background:linear-gradient(90deg,#B9822F,#F2C46A)"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;margin-top:16px;font-family:'Mono';font-size:20px;color:#7F8AA0"><span>0</span><span>69 / 90</span><span>90</span></div>
+  </div>
+</section>
+
+<!-- ============ S12 退回去 ============ -->
+<section class="shot" id="s12">
+  <div class="plate" id="p12" style="background-image:url(assets/img/pull-screen.jpg);background-position:70% 50%"></div>
+  <div class="scrim l"></div><div class="scrim c"></div>
+  <div class="mr" id="s12a" style="position:absolute;left:132px;top:250px;height:190px">
+    <i class="serif" style="font-size:150px;line-height:1.12;color:#F2E7D3;display:block">退回去，</i>
+  </div>
+  <div class="mr" id="s12b" style="position:absolute;left:132px;top:430px;height:220px">
+    <i class="serif" style="font-size:122px;line-height:1.18;color:#F2E7D3;display:block">前面 <span class="bebas" style="font-size:190px;line-height:.8;color:#E9B44C">70</span> 抽就白抽了。</i>
+  </div>
+  <div class="kai" id="s12n" style="position:absolute;left:140px;bottom:120px;font-size:48px;color:#AEB8CA">这不是钱的问题，是“我已经走了这么远”。</div>
+</section>
+
+<!-- ============ S13 等回本 ============ -->
+<section class="shot" id="s13">
+  <div class="plate" id="p13" style="background-image:url(assets/img/real-morning11.jpg);background-position:50% 50%"></div>
+  <div class="scrim c"></div><div class="scrim b"></div>
+  <div class="kick" style="position:absolute;left:0;right:0;top:118px;text-align:center;letter-spacing:.36em;color:#8C97AC">SUNK COST · 沉没成本</div>
+  <div style="position:absolute;left:0;right:0;top:330px;text-align:center">
+    <div class="mr" id="s13a"><i class="serif" style="font-size:126px;line-height:1.25;color:#F2E7D3;display:block">你不是在等金，</i></div>
+    <div class="mr" id="s13b"><i class="serif" style="font-size:126px;line-height:1.25;color:#F2E7D3;display:block">你是在等<span style="color:#E9B44C">回本</span>。</i></div>
+  </div>
+</section>
+
+<!-- ============ S14 90 格 ============ -->
+<section class="shot" id="s14">
+  <div class="veil"></div>
+  <div id="s14g" style="position:absolute;left:140px;top:242px;display:grid;grid-template-columns:repeat(10,56px);gap:12px"></div>
+  <div style="position:absolute;left:900px;top:250px;width:900px">
+    <div class="kick" style="color:#C7A86A">90 抽保底</div>
+    <div class="mr" id="s14t" style="margin-top:34px"><i class="serif" style="font-size:146px;line-height:1.1;color:#F2E7D3;display:block">还差 <span class="bebas" style="font-size:200px;line-height:.8;color:#E9B44C">21</span> 格。</i></div>
+    <div class="kai" style="margin-top:44px;font-size:50px;color:#AEB8CA">前面 69 格已经点亮，没人舍得关掉。</div>
+    <div class="kick" style="margin-top:60px;color:#7F8AA0;letter-spacing:.24em">每一格 = 一抽</div>
+  </div>
+</section>
+
+<!-- ============ S15 第 90 抽必出 ============ -->
+<section class="shot" id="s15">
+  <div class="plate" id="p15" style="background-image:url(assets/img/pull-gold.jpg);background-position:52% 58%"></div>
+  <div class="scrim c"></div><div class="scrim b"></div>
+  <div class="kick" style="position:absolute;left:136px;top:132px;color:#D9BE8B">第 90 抽</div>
+  <div class="mr" id="s15t" style="position:absolute;left:120px;top:230px;height:430px">
+    <i class="serif" style="font-size:400px;line-height:.9;color:#F1BE5B;display:block;letter-spacing:10px;text-shadow:0 0 90px rgba(233,180,76,.45),0 20px 80px rgba(0,0,0,.7)">必出。</i>
+  </div>
+  <div class="kai" id="s15n" style="position:absolute;left:140px;bottom:120px;font-size:52px;color:#DCD3C0">不管前面出了什么，第 90 抽，一定给。</div>
+</section>
+
+<!-- ============ S16 不是良心 ============ -->
+<section class="shot" id="s16">
+  <div class="veil"></div>
+  <div class="kick" id="s16k" style="position:absolute;left:136px;top:132px;color:#C7A86A">保底机制 · PITY SYSTEM</div>
+  <div style="position:absolute;left:120px;top:300px;height:400px" class="mr">
+    <i id="s16t" style="font-family:'SerifSC';font-size:340px;line-height:.95;color:#F2E7D3;display:block;letter-spacing:8px;white-space:nowrap">不是<span style="color:#E2563F">良心</span>。</i>
+  </div>
+  <div id="s16line" style="position:absolute;left:1000px;top:590px;height:7px;width:0;background:#E2563F;transform:rotate(-8deg);transform-origin:0 50%"></div>
+  <div class="kai" id="s16n" style="position:absolute;left:140px;bottom:130px;font-size:56px;color:#B9C2D3">保底不是慈善，是转化率。</div>
+</section>
+
+<!-- ============ S17 DROP2 是让你敢开始 ============ -->
+<section class="shot" id="s17">
+  <div class="plate" id="p17" style="background-image:url(assets/img/pull-screen.jpg);background-position:62% 44%"></div>
+  <div class="scrim c"></div>
+  <div class="kick" style="position:absolute;left:0;right:0;top:118px;text-align:center;letter-spacing:.4em;color:#C7A86A">设计 · DESIGN</div>
+  <div id="s17t" class="mr" style="position:absolute;left:0;right:0;top:330px;height:320px;text-align:center">
+    <i class="serif" style="display:inline-block;font-size:212px;line-height:1.1;letter-spacing:8px;color:#F1BE5B;text-shadow:0 0 80px rgba(233,180,76,.4),0 18px 70px rgba(0,0,0,.72)">是让你敢开始。</i>
+  </div>
+  <div id="s17n" class="kai" style="position:absolute;left:0;right:0;bottom:120px;text-align:center;font-size:54px;color:#DCD3C0">90 抽保底，让你觉得“再抽一次”是理性的。</div>
+</section>
+
+<!-- ============ S18 定价 ============ -->
+<section class="shot" id="s18">
+  <div class="kick" style="position:absolute;left:140px;top:120px;color:#7A6B55;letter-spacing:.34em">PRICING · 定价</div>
+  <div class="mr" id="s18a" style="position:absolute;left:132px;top:238px;height:200px">
+    <i class="serif" style="font-size:150px;line-height:1.18;color:#1A1712;display:block">概率不是运气，</i>
+  </div>
+  <div class="mr" id="s18b" style="position:absolute;left:132px;top:436px;height:280px">
+    <i class="serif" style="font-size:230px;line-height:1.1;color:#1A1712;display:block">是<span style="color:#C63D2B">定价</span>。</i>
+  </div>
+  <div id="s18u" style="position:absolute;left:142px;top:720px;width:0;height:10px;background:#1A1712"></div>
+  <div class="kai" id="s18n" style="position:absolute;left:144px;top:776px;font-size:48px;color:#5A4F3F">0.6% 的单抽，90 抽的保底，648 的十连。</div>
+  <div style="position:absolute;right:130px;bottom:96px;font-family:'Mono';font-size:21px;letter-spacing:.18em;color:#8A7B63">EXPECTED VALUE ≈ 1 / 63</div>
+</section>
+
+<!-- ============ S19 问句 ============ -->
+<section class="shot" id="s19">
+  <div class="plate" id="p19" style="background-image:url(assets/img/real-bed11-night.jpg);background-position:50% 50%"></div>
+  <div class="scrim c"></div>
+  <div class="kick" style="position:absolute;left:0;right:0;top:126px;text-align:center;letter-spacing:.4em;color:#C7A86A">评论区</div>
+  <div style="position:absolute;left:0;right:0;top:304px;text-align:center">
+    <div class="mr" id="s19a"><i class="serif" style="font-size:118px;line-height:1.3;color:#F2E7D3;display:block">你上一次十连，</i></div>
+    <div class="mr" id="s19b"><i class="serif" style="font-size:170px;line-height:1.22;color:#F1BE5B;display:block;text-shadow:0 0 70px rgba(233,180,76,.35)">是第几抽？</i></div>
+  </div>
+  <div class="kai" id="s19n" style="position:absolute;left:0;right:0;bottom:110px;text-align:center;font-size:50px;color:#B9C2D3">说一个数字。</div>
+</section>
+
+<!-- ============ S20 回扣 ============ -->
+<section class="shot" id="s20">
+  <div class="plate" id="p20" style="background-image:url(assets/img/pull-cards.jpg);background-position:50% 50%"></div>
+  <div class="scrim c"></div><div class="scrim hard" style="opacity:.35"></div>
+  <div style="position:absolute;left:0;right:0;top:300px;text-align:center">
+    <div id="s20a" class="mr" style="height:260px"><i class="serif" style="font-size:250px;line-height:1.05;color:#F1BE5B;display:block;letter-spacing:10px">差一点，</i></div>
+    <div id="s20b" class="mr" style="height:240px;margin-top:6px"><i class="serif" style="font-size:180px;line-height:1.1;color:#F2E7D3;display:block;letter-spacing:6px">不是运气，是设计。</i></div>
+  </div>
+</section>
+
+<!-- ============ S21 落版 ============ -->
+<section class="shot" id="s21">
+  <div class="plate" id="p21" style="background-image:url(assets/img/real-morning11.jpg);background-position:50% 50%"></div>
+  <div class="scrim c"></div><div class="scrim hard" style="opacity:.42"></div>
+  <div style="position:absolute;left:0;right:0;top:392px;text-align:center">
+    <div id="s21t" class="serif" style="font-size:168px;line-height:1.1;color:#F2E7D3;letter-spacing:8px">《差一点》</div>
+    <div id="s21s" class="kick" style="margin-top:44px;letter-spacing:.44em;color:#C7A86A">抽卡玩家 · 夜记 01</div>
+  </div>
+  <div class="stamp" id="s21st" style="left:1400px;top:220px;font-size:66px;transform-origin:50% 50%">第 90 抽</div>
+  <div style="position:absolute;left:0;right:0;bottom:92px;text-align:center;font-family:'Mono';font-size:20px;letter-spacing:.16em;color:#8C97AC">概率为示意 · 以游戏公示为准</div>
+</section>
+
+<!-- ============ S22 尾 ============ -->
+<section class="shot" id="s22">
+  <div class="plate" id="p22" style="background-image:url(assets/img/real-morning11.jpg);background-position:50% 50%"></div>
+  <div class="scrim c"></div><div class="scrim hard" style="opacity:.42"></div>
+  <div style="position:absolute;left:0;right:0;top:392px;text-align:center">
+    <div class="serif" style="font-size:168px;line-height:1.1;color:#F2E7D3;letter-spacing:8px">《差一点》</div>
+    <div class="kick" style="margin-top:44px;letter-spacing:.44em;color:#C7A86A">抽卡玩家 · 夜记 01</div>
+  </div>
+  <div class="stamp" style="left:1400px;top:220px;font-size:66px">第 90 抽</div>
+  <div style="position:absolute;inset:0;background:#05070C" id="s22fade"></div>
+</section>
+
+</div>
+
+<div id="hud"><div class="tl"><span class="dot"></span><span>夜记 01</span></div><div class="br">抽卡玩家</div></div>
+<div id="leak"></div>
+<div id="grain"></div>
+<div id="dust"></div>
+<div id="vignette"></div>
+<div id="flash"></div>
+
+<script src="core.js"></script>
+<script>
+const T = n => n * BAR;
+const SH_MAX = 23;
+
+/* 90 格阵 */
+(function(){
+  const g=$('s14g');
+  for(let i=0;i<90;i++){const d=document.createElement('div');d.className='cell';d.id='c'+i;g.appendChild(d);}
+})();
+
+const SHOTS = [
+{a:T(0), b:T(1), el:$('s0'), fn(lt,dur){
+  KB($('p0'),lt,dur,1.14,1.22,0.7,0.4);
+  op($('s0k'), pr(lt,0.02,0.4));
+  rise($('s0t'), pr(lt,0.10,0.66));
+  $('s0line').style.width = (eo(pr(lt,0.62,1.05))*64)+'px';
+  rise($('s0k2'), pr(lt,0.66,1.12));
+  op($('s0f'), pr(lt,0.9,1.3));
+}},
+{a:T(1), b:T(2), el:$('s1'), fn(lt,dur){
+  KB($('p1'),lt,dur,1.12,1.19,-0.5,0.3);
+  const p=eio(pr(lt,0.12,1.5));
+  $('s1n').textContent = Math.round(p*89);
+  $('s1bar').style.width = (p*89/90*100)+'%';
+  $('s1tip').style.left = (p*89/90*100)+'%';
+  $('s1tip').style.opacity = pr(lt,0.3,0.8);
+  rise($('s1t'), pr(lt,1.25,1.7));
+}},
+{a:T(2), b:T(3), el:$('s2'), fn(lt,dur){
+  KB($('p2'),lt,dur,1.18,1.10,-0.8,0.2);
+  rise($('s2t'), pr(lt,0.06,0.55));
+  const c=$('s2c'); c.style.opacity=pr(lt,0.55,0.95); moveY(c,pr(lt,0.55,1.0),26);
+}},
+{a:T(3), b:T(4), el:$('s3'), fn(lt,dur){
+  const r=$('s3r');
+  const p=eo5(pr(lt,0.04,0.5));
+  r.style.opacity=p;
+  r.style.transform=`translateY(${(1-p)*70}px) rotate(${lerp(-6,-1.6,p)}deg)`;
+  ['s3a','s3b','s3c'].forEach((id,i)=>{const e=$(id);const q=pr(lt,0.42+i*0.16,0.66+i*0.16);e.style.opacity=q;e.style.transform=`translateX(${(1-eo(q))*22}px)`;});
+  const s=$('s3s'); const q=pr(lt,1.05,1.32);
+  s.style.opacity=cl(q*2.4);
+  s.style.transform=`rotate(-7deg) scale(${lerp(1.9,1,eo5(q))})`;
+}},
+{a:T(4), b:T(5), el:$('s4'), fn(lt,dur){
+  KB($('p4'),lt,dur,1.14,1.06,0.6,0.2);
+  const p=eio(pr(lt,0.15,1.35));
+  $('s4n1').textContent=(p*0.6).toFixed(1)+'%';
+  $('s4n2').textContent=(p*1.6).toFixed(1)+'%';
+}},
+{a:T(5), b:T(6), el:$('s5'), fn(lt,dur){
+  rise($('s5a'), pr(lt,0.06,0.5));
+  rise($('s5b'), pr(lt,0.5,0.95));
+  $('s5u').style.width=(eo(pr(lt,0.95,1.35))*900)+'px';
+  op($('s5n'), pr(lt,1.1,1.5));
+}},
+{a:T(6), b:T(7), el:$('s6'), fn(lt,dur){
+  KB($('p6'),lt,dur,1.10,1.04,0,0.3);
+  document.querySelectorAll('.r6').forEach((e,i)=>{ rise(e, pr(lt,0.12+i*0.42,0.52+i*0.42)); });
+  op($('s6n'), pr(lt,1.5,1.85));
+}},
+{a:T(7), b:T(8), el:$('s7'), fn(lt,dur){
+  KB($('p7'),lt,dur,1.16,1.06,0.5,0.2);
+  const a=$('s7a'); const p=pr(lt,0.05,0.55);
+  a.style.opacity=cl(p*1.6);
+  a.style.transform=`scale(${lerp(1.12,1,eo5(p))})`;
+  a.style.filter=p<1?`blur(${(1-p)*10}px)`:'none';
+  const b=$('s7b'); const q=pr(lt,1.1,1.5);
+  b.style.opacity=q; b.style.transform=`translateY(${(1-eo(q))*18}px)`;
+}},
+{a:T(8), b:T(9), el:$('s8'), fn(lt,dur){
+  KB($('p8'),lt,dur,1.20,1.08,0,0.2);
+  const p=pr(lt,0.0,0.42);
+  const t=$('s8t'); t.style.opacity=cl(p*3);
+  const inner=t.firstElementChild;
+  inner.style.transform=`scale(${lerp(1.35,1,eo5(p))})`;
+  inner.style.filter=p<1?`blur(${(1-p)*16}px)`:'none';
+  op($('s8k'),pr(lt,0.0,0.25));
+  op($('s8s'),pr(lt,0.5,0.9));
+  op($('s8f'),pr(lt,0.9,1.3));
+}},
+{a:T(9), b:T(10), el:$('s9'), fn(lt,dur){
+  KB($('p9'),lt,dur,1.06,1.0,0,0.4);
+  const p=eio(pr(lt,0.18,1.25));
+  $('s9n1').textContent=Math.round(p*78)+'%'; $('s9b1').style.width=(p*78)+'%';
+  const q=eio(pr(lt,0.35,1.35));
+  $('s9n2').textContent=Math.round(q*32)+'%'; $('s9b2').style.width=(q*32)+'%';
+}},
+{a:T(10), b:T(11), el:$('s10'), fn(lt,dur){
+  KB($('p10'),lt,dur,1.14,1.04,0.4,0);
+  rise($('s10a'), pr(lt,0.06,0.5));
+  rise($('s10b'), pr(lt,0.42,0.88));
+  op($('s10n'), pr(lt,0.95,1.3));
+}},
+{a:T(11), b:T(12), el:$('s11'), fn(lt,dur){
+  KB($('p11'),lt,dur,1.12,1.05,0.5,0.2);
+  const p=eio(pr(lt,0.12,1.25));
+  $('s11n').textContent=Math.round(p*69);
+  $('s11bar').style.width=(p*69/90*100)+'%';
+  op($('s11n2'), pr(lt,1.05,1.45));
+}},
+{a:T(12), b:T(13), el:$('s12'), fn(lt,dur){
+  KB($('p12'),lt,dur,1.10,1.02,0.4,0.2);
+  rise($('s12a'), pr(lt,0.06,0.5));
+  rise($('s12b'), pr(lt,0.44,0.95));
+  op($('s12n'), pr(lt,1.15,1.5));
+}},
+{a:T(13), b:T(14), el:$('s13'), fn(lt,dur){
+  KB($('p13'),lt,dur,1.08,1.16,0,0.3);
+  rise($('s13a'), pr(lt,0.08,0.55));
+  rise($('s13b'), pr(lt,0.55,1.02));
+}},
+{a:T(14), b:T(15), el:$('s14'), fn(lt,dur){
+  const p=pr(lt,0.15,1.55);
+  for(let i=0;i<90;i++){
+    const c=$('c'+i);
+    const lit = i < Math.min(69, Math.round(eo(p)*69));
+    if(lit){ if(!c.classList.contains('lit')) c.className='cell lit'; }
+    else { if(c.className!=='cell dim') c.className='cell dim'; }
+  }
+  rise($('s14t'), pr(lt,0.5,0.95));
+}},
+{a:T(15), b:T(16), el:$('s15'), fn(lt,dur){
+  KB($('p15'),lt,dur,1.16,1.05,0,0.3);
+  rise($('s15t'), pr(lt,0.04,0.5));
+  op($('s15n'), pr(lt,0.7,1.1));
+}},
+{a:T(16), b:T(17), el:$('s16'), fn(lt,dur){
+  const p=pr(lt,0.05,0.5);
+  const t=$('s16t'); t.style.opacity=cl(p*2.2);
+  t.style.transform=`scale(${lerp(1.16,1,eo5(p))})`;
+  const q=eo(pr(lt,0.95,1.35));
+  $('s16line').style.width=(q*340)+'px';
+  op($('s16n'), pr(lt,1.1,1.45));
+  op($('s16k'), pr(lt,0.05,0.35));
+}},
+{a:T(17), b:T(18), el:$('s17'), fn(lt,dur){
+  KB($('p17'),lt,dur,1.16,1.06,-0.4,0.2);
+  const p=pr(lt,0.0,0.45);
+  const t=$('s17t'); t.style.opacity=cl(p*3);
+  const inner=t.firstElementChild;
+  inner.style.transform=`scale(${lerp(1.3,1,eo5(p))})`;
+  inner.style.filter=p<1?`blur(${(1-p)*14}px)`:'none';
+  op($('s17n'),pr(lt,0.7,1.1));
+}},
+{a:T(18), b:T(19), el:$('s18'), fn(lt,dur){
+  rise($('s18a'), pr(lt,0.06,0.5));
+  rise($('s18b'), pr(lt,0.5,0.98));
+  $('s18u').style.width=(eo(pr(lt,1.0,1.4))*760)+'px';
+  op($('s18n'), pr(lt,1.2,1.55));
+}},
+{a:T(19), b:T(20), el:$('s19'), fn(lt,dur){
+  KB($('p19'),lt,dur,1.12,1.04,0.5,0.2);
+  rise($('s19a'), pr(lt,0.06,0.5));
+  rise($('s19b'), pr(lt,0.46,0.92));
+  op($('s19n'), pr(lt,1.05,1.4));
+}},
+{a:T(20), b:T(21), el:$('s20'), fn(lt,dur){
+  KB($('p20'),lt,dur,1.14,1.05,0,0.3);
+  $('hud').style.opacity=1;
+  rise($('s20a'), pr(lt,0.05,0.5));
+  rise($('s20b'), pr(lt,0.46,0.95));
+}},
+{a:T(21), b:T(22), el:$('s21'), fn(lt,dur){
+  KB($('p21'),lt,dur,1.06,1.12,0,0.2);
+  $('hud').style.opacity=0;
+  const p=pr(lt,0.06,0.6);
+  const t=$('s21t'); t.style.opacity=cl(p*1.8); t.style.transform=`translateY(${(1-eo(p))*20}px)`;
+  op($('s21s'), pr(lt,0.4,0.8));
+  stampIn($('s21st'), pr(lt,0.8,1.15));
+}},
+{a:T(22), b:T(23), el:$('s22'), fn(lt,dur){
+  KB($('p22'),lt,dur,1.12,1.16,0,0.1);
+  $('hud').style.opacity=0;
+  const p=pr(lt,1.3,dur-0.05);
+  $('s22fade').style.opacity=p;
+}}
+];
+
+initFilm(SHOTS,{
+  flash:[
+    {t:T(4),amp:0.10,d:0.14},{t:T(8),amp:0.52,d:0.46},
+    {t:T(9),amp:0.10,d:0.14},{t:T(14),amp:0.10,d:0.14},
+    {t:T(17),amp:0.42,d:0.38},{t:T(18),amp:0.08,d:0.12},{t:T(21),amp:0.16,d:0.22}
+  ],
+  shake:[{t:T(8),amp:15,d:0.62},{t:T(17),amp:11,d:0.5},{t:T(15)+0.02,amp:6,d:0.35}],
+  whip:{9:true,15:true,19:true,21:true}
+});
+</script>
+</body></html>

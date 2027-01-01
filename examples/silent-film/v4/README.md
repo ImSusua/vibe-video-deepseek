@@ -1,6 +1,8 @@
 # silent-film v4 样例（纸感 / 胶片 / 编辑排版）
 
-两条真实成片源，配 [references/22-visual-quality.md](../../../references/22-visual-quality.md) 看：
+两条真实成片源，配 [references/22-visual-quality.md](../../../references/22-visual-quality.md) 看。
+
+> 底图全是生成图（v4 的做法）；**v5 已把其中 6 张换成实拍照片（17/39 镜实拍）**，见 [../v5/README.md](../v5/README.md)。
 
 | 文件 | 内容 |
 |---|---|

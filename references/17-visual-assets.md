@@ -41,7 +41,59 @@
 
 **授权记录**：下载即写进 `research/image-sources.md`（文件名 / 来源 URL / 作者 / 许可 / 用在哪段），片尾来源条从这份文件生成。
 
-> 本次实测：Openverse API 与 Wikimedia Commons 搜索接口在沙箱内多次 429/busy，**公开图检索不稳定**——所以把「生图」当主力，公开图只在能拿到明确许可时补位，不要把流程卡在搜图上。
+> 2027-01-01 实测更新：Openverse / Pexels / Pixabay / Unsplash 的网页与匿名 API 在沙箱里被 Cloudflare 拦或超时，**但 Wikimedia Commons 走 `w/rest.php/v1/search/page`（REST 搜索）+ `action=query` 取 imageinfo 是通的**——用 `scripts/photo_search.py` 即可匿名搜、看许可、下载、自动登记。规则见 §2.5。
+
+---
+
+## 2.5 实拍优先：能用实拍就用实拍（2027-01-01 起硬规矩）
+
+> 复盘：v4 两条静默片的 10 张底图全是 AI 生成，被用户点名「不一定全用图片生成啊，先去网络中搜索图片」，随后又纠正「不是先搜实拍再生成，我是说**尽量能用实拍就用实拍**」。
+> 真拍的质感（皮肤、布料、荧光灯、走廊反光）是生成图最容易露怯的地方。**默认答案就是实拍**：实拍能成立（场景真实 + 许可干净 + 构图裁得出字位）就用实拍；只有实拍真的不可得，才退回生成，并在清单里写明理由。
+
+**默认走实拍，生成是例外（不要理解成「先搜一遍、然后还是生成」）**
+
+1. **找实拍**：`python3 scripts/photo_search.py "<英文检索式>" -n 12`（默认 Wikimedia Commons，免 key；有 key 才走 Pexels/Pixabay/Unsplash）。
+2. **筛**：看 `--download K` 下来的联系表，按「构图留不留得出字的位置 / 分辨率 ≥1600 / 许可干净」三条挑；不够再换词（题材 + 场景 + 光线，如 `hospital corridor night`、`woman bed phone morning`）。
+3. **实拍不可得才生成**：三条硬理由之一才允许——① 主体是虚构的（游戏卡面/概率公示 UI/金卡/排班表）；② 图库没有可用许可的对应物；③ 实拍构图无论怎么裁都成立不了。生成图要写进清单并注明理由。
+
+**哪些用实拍 / 哪些才允许生成**
+
+| 镜头类型 | 先搜 | 例子（v5 实测） |
+|---|---|---|
+| 真实场所（走廊、病房、值班室、教室、街道） | ✅ 搜 | `hospital corridor` → CC0 医院走廊；`hospital room` → CC0 手术室全景 |
+| 真实人物动作（床上刷手机、穿白大褂、通勤） | ✅ 搜 | `woman bed phone` → CC BY 2.0 床上手机（裁切去脸 + 夜间调色） |
+| 真实自然/天光（清晨、雨、窗外） | ✅ 搜 | `dawn`、`window hospital` |
+| 虚构界面 / 游戏 UI（抽卡十连、概率公示、排班表） | ❌ 生成 | `pull-cards` `pull-screen` `ward-roster` |
+| 虚构物件（金卡、特定徽章） | ❌ 生成 | `pull-gold` |
+| 需要精确构图（左边必须空出 45% 放 372px 大字） | 搜到的图可裁则可，否则生成 | 生成图按「左暗右亮」出 |
+
+**`scripts/photo_search.py`（找实拍的工具，免 key）**
+
+```bash
+python3 scripts/photo_search.py --example                       # 8 组常用检索式
+python3 scripts/photo_search.py "hospital corridor" -n 8        # 只列：标题 / 尺寸 / 许可 / 作者 / 来源页
+python3 scripts/photo_search.py "corridor" --category "Hospital corridors" -n 8   # 走分类更准
+python3 scripts/photo_search.py "hospital room" -n 8 --download 3 --out assets/real
+# 结果自动写 assets/real/CREDITS-photos.md + photo-manifest.json（title/author/license/url/本地路径）
+# Pexels / Pixabay / Unsplash 需环境变量：PEXELS_API_KEY / PIXABAY_API_KEY / UNSPLASH_ACCESS_KEY
+```
+
+- 许可默认只留 **CC0 / Public Domain / CC BY**（`--license free`）；`BY-SA / NC / ND` 需显式 `--license all`，BY-SA 会让衍生帧同许可，商用片**别碰**。Pexels/Unsplash 可用但**不可再分发原图**（不要塞进 `assets/pack/`，只进工程并登记）。
+- 下载默认拿 2000px 缩略（Commons `iiurlwidth`），够 1080p 底图；要更大改 `imageinfo` 里的 `url` 原图。
+- 用之前先过「许可 + 脸」：人物正脸要么裁掉要么只当远景；CC BY 必须署名（写进 `CREDITS-photos.md`，发布文案照抄）。
+
+**进场处理（真照片 → 画面底图）**
+
+1. 统一裁成 16:9 → 2400×1371（PIL `crop + resize LANCZOS`），焦点按镜头定（文字放左 → 主体放右 55%）。
+2. **在图片里先调到位**（`Brightness/Contrast/Color` + 叠一层冷/暖色）：夜景压到 0.5–0.7、叠 10–24% 冷蓝；日景保留但降饱和。图里调完，CSS `filter` 只留 1.0–1.05，避免和 `brightness(1.7)` 叠加过曝。
+3. 每张仍走 v4 的八层叠层（scrim → 纸纹 → 颗粒 → 灰尘 → 漏光 → 暗角）——真照片同样需要 scrim 压出字位。
+
+**落地记录（v5《差一点》《值班》，2027-01-01）**
+
+- 6 张实拍替换了 v4 的 10 张生成图：床上手机（夜景/晨景两版）、医院走廊、手术室（当值班室）、白大褂（裁去脸）、病床与护士。
+- 覆盖：39 镜里 **17 镜用实拍底图**（差一点 S0/S13/S19/S21/S22；值班 S0/S2/S3/S5/S6/S7/S10/S11/S12/S13/S14/S15），15 镜仍是生成（全是虚构物：抽卡卡面、概率公示屏幕、金卡、排班表），7 镜为纯纸面/纯字。
+- 登记：`v5/CREDITS-photos.md`（6 条 title/author/license/来源页/改动说明 + 4 条「为什么只能生成」+ 7 张看过没用的备选）；CC BY 2.0 三张的署名写法也写在里面。
+- 卡点未动（BGM 与时间轴原样复用 v4 的 `ban_bgm.wav` / `zhi_bgm.wav`），只换底图与滤镜。
 
 ---
 

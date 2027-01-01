@@ -4,7 +4,7 @@ description: "用代码动画制作「vibe 知识视频」（AI 科普动效视�
 license: MIT
 compatibility: "需要 Python 3.9+ 与 ffmpeg/ffprobe；渲染需要 Node.js 22+ 与 Remotion（或 Manim / HyperFrames 等引擎，按系列选定）。默认以 DeepSeek API 为模型后端：Claude Code / Codex / OpenCode 等宿主可通过 Anthropic 兼容端点接入（见 assets/deepseek/claude-code-env.sh），也可用 scripts/ds.py 直接调用。"
 metadata:
-  version: "0.6.7"
+  version: "0.6.8"
   author: "vibe-video-deepseek"
   model: "DeepSeek-V4.1-Flash / DeepSeek-V4-Pro"
 allowed-tools: Read Write Edit Glob Grep Bash
@@ -47,6 +47,7 @@ allowed-tools: Read Write Edit Glob Grep Bash
 | 静默片配乐不对味 / 自己编的曲不像「那种片」 | **默认就是《We Never (Remix)》**：`bgm_cut.py --map "成片小节:原曲小节"` 按小节重排 + 叠 SFX，画面 `const TS=bar_ms/设计小节长; __setT(ms)=>apply(ms/1000/TS)`；±2% 内可 atempo，超 5% 别拉伸改缩放画面 | [16](references/16-beat-sync.md) §16.8 |
 | 别像 PPT：静默短片每屏只换字、没有物件/镜头/转场 | 先过 9 条体检（≤2.4s/镜 · 构图轮换 · 每 3 屏 1 件道具 · 3 种入场 · 镜头缩放 · ≥3 种转场 · 字体分工 · 数字滚动 · 背景呼吸）→ 再套静默镜头模板 | [21](references/21-motion-refs.md) |
 | 选题太大众 / 没有记忆点 / 想改静默叙事 | 用「身份·处境·黑话」三判据选垂直人群 → 定 2–4 字锚词 → 一条视觉母题 ≥3 次 → 四幕+回扣 → 结尾抛可回答的问题 | [20](references/20-anchor-rhythm-bands.md) |
+| 要底图 / 不要全靠生成 | **实拍优先：能用实拍就用实拍**——`python3 $T/scripts/photo_search.py "<英文词>" -n 12 [--download 3 --out assets/real]`（Commons 免 key，只留 CC0/PD/CC BY）→ 裁切调色直接用；只有实拍不可得（虚构卡面/虚构 UI）才生成并写明理由；登记 `CREDITS-photos.md` | [17 §2.5](references/17-visual-assets.md)、[22 §5.0](references/22-visual-quality.md) |
 | 画面素材差 / 只有黑底大字 / 没有纹理与好字 | 先取 `assets/pack/`（17.6MB：得意黑+思源宋黑+文楷子集、纸/纸板/混凝土/灰尘划痕、Lucide 100 图标、32 个 CC0 音效）→ 照片做底 + 纸/颗粒叠层 + 四种字体分工 + 编辑排版九版式；渲前过 10 条自检 | [22](references/22-visual-quality.md)、[13 §9](references/13-open-assets.md)、`assets/pack/README.md` |
 | 要重做静默短片视觉（v4 纸感/胶片/编辑排版） | 抄 `examples/silent-film/v4/`（core.css + core.js + 两条 23/16 镜 HTML，直接按 112.907 BPM 小节网格写 `T(n)=n×BAR`） | [22](references/22-visual-quality.md) §5 |
 | 找素材：图标/字体/音效/配乐/实拍/3D | 先查开源清单与许可红线 → `fetch_assets.py icon/search` 取图标并写 CREDITS | [13-open-assets.md](references/13-open-assets.md) |
@@ -223,3 +224,4 @@ python3 $T/scripts/check_project.py --project $P --final
 | `scripts/synth_audio.py` | 自制配乐/音效合成模板（零外部素材，numpy/scipy）：按章编曲六型（night/lab/groove/build/drive/resolve）+ 旋律动机表 + 混响/延迟/侧链泵感/riser+impact，自归一 -19 LUFS |
 | `scripts/bench_scan.py` | 对标基准扫描：切点/镜头分位、响度（LUFS/TP/LRA）、停顿占比、前 12s hook 与全片联系表 |
 | `scripts/fetch_assets.py` | 开源素材助手：`list` 清单 / `search` 搜 Iconify 图标 / `icon` 下 SVG 并写 CREDITS.md（含许可） |
+| `scripts/photo_search.py` | **找实拍（实拍优先）**：Wikimedia Commons（免 key，REST 搜索 + 分类）或 Pexels/Pixabay/Unsplash（env key）搜真实照片；默认只列 CC0/PD/CC BY，`--download` 自动写 `CREDITS-photos.md` + `photo-manifest.json` |

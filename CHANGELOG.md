@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.6.8 — 实拍优先：能用实拍就用实拍（2027-01-01）
+- 新增 `scripts/photo_search.py`（stdlib）：找实拍照片的工具
+  - `commons`（默认，免 key）：Wikimedia Commons **REST 搜索**（`w/rest.php/v1/search/page`，绕开 CirrusSearch 的 "too busy"）+ `action=query` 批量取 `imageinfo`；`--category` 走分类；失败自动回退全文搜索
+  - `pexels` / `pixabay` / `unsplash`：有 `PEXELS_API_KEY` / `PIXABAY_API_KEY` / `UNSPLASH_ACCESS_KEY` 才启用
+  - 默认只留 **CC0 / Public Domain / CC BY**（`--license free`），BY-SA / NC / ND 需 `--license all` 并标红；`--min-width` 默认 1600
+  - `--download K --out dir` 下载并自动写 `CREDITS-photos.md` + `photo-manifest.json`（title/author/license/来源页/本地路径）
+- `references/17-visual-assets.md` 新增 §2.5「实拍优先」：默认答案就是实拍（实拍能成立：场景真实 + 许可干净 + 构图裁得出字位）；只有主体虚构 / 无可用许可对应物 / 构图无论如何裁都不成立，才退回生成并写理由；进场处理（16:9 裁切 2400×1371、图里调色、CSS 滤镜收到 ~1.0）；`photo_search.py` 速查；v5 落地记录
+- `references/13-open-assets.md` §9 第 5 条：场景照片不进 pack、进工程，且实拍优先；`references/22-visual-quality.md` §5.0：底图来源原则 + v5 覆盖统计
+- `SKILL.md`：version 0.6.8；速查表加「要底图 / 不要全靠生成」一行；脚本索引加 `photo_search.py`
+- 新增 `examples/silent-film/v5/`：实拍版两条成片源 + 10 底图 + `CREDITS-photos.md` + README（与 v4 的差别只有底图与滤镜）
+- 工程 `_vertical-samples/v5/`：`chayidian-v5.mp4`（48.89s）与 `zhiban-v5.mp4`（34.01s），39 镜里 17 镜实拍底图、15 镜虚构物生成、7 镜纯纸面；BGM/卡点复用 v4；−14.0 LUFS / TP −2.6 dBFS
+
 ## v0.6.7 — 画面品质层：纸感 / 胶片 / 编辑排版（2027-01-01）
 - 新增 `references/22-visual-quality.md`：
   - 参考项目硬规范：remotion-cinema-kit（Zero Boxed Cards、调色板、衬线排印参数、mono 相机、真重叠转场）+ video-shotcraft（素材优先、语言从题材生长、一镜一手法、全片整画面冲击 ≤3、确定性渲染、每轮抽帧）
